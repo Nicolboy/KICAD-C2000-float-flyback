@@ -209,9 +209,9 @@ $$\Large P_{min} = \tfrac{1}{2} L\, I_{pk,min}^2\, f \approx 1{,}2\ \mathrm{W}$$
 ### 4.3 Seuil FAULT de l'ACS37100
 
 12,5 A (p.6), soit 10 à 15 A avec sa tolérance (chapitre 6). Cela couvre
-la saturation du MSD1514 (13,4 A d'après la première version de ce
-document, page de la fiche à confirmer ; le §3 de l'intention retient
-Isat − 10 % = 12,2 A) : ce n'est **pas** une protection de
+la saturation du MSD1514 (Isat à −10 % = 13,4 A, `msd1514.pdf` p.2, relu
+sur l'image de la page le 2026-11-28 ; les 12,2 A cités autrefois au §3 de
+l'intention appartenaient à la ligne 123ME) : ce n'est **pas** une protection de
 l'inductance. La protection reste la chaîne fixe locale à 8,39 A. Le FAULT
 n'a d'ailleurs aucune broche libre sur `J2`.
 

@@ -83,21 +83,33 @@ I_primaire_rms = I_on_rms×√D        3,37 A              2,84 A
 **Le câblage 6,3V/3A est le coin le plus contraignant** (Ipk et Irms les
 plus élevés) — c'est lui qui pilote le clamp (§6) et le MOSFET primaire.
 
-**Vérification vs MSD1514-103ME.** Le datasheet donne deux colonnes Irms :
-« both windings » (5,4A) et « one winding » (7,6A) — la première vise les
-topologies à conduction simultanée des deux enroulements (SEPIC/Zeta,
-diagrammes typiques du même datasheet p.1), la seconde le flyback où les
-deux enroulements conduisent en alternance, jamais ensemble. **C'est la
-colonne « one winding » qui s'applique ici** (le flyback est un des schémas
-typiques donnés pour ce composant, doc 1308-1 p.1).
+**Vérification vs MSD1514-103ME.** Le datasheet donne deux colonnes Irms
+(`msd1514.pdf` p.2, ligne MSD1514-103ME_, relevée sur l'image de la page) :
+« both windings » 4,8 A (note 6) et « one winding » 6,8 A (note 7).
 
-| | Calculé (coin 6,3V/3A) | Limite (one winding) | Marge |
+> **Corrigé le 2026-11-28.** Cette section citait 5,4 A, 7,6 A et
+> Isat = 12,2 A. Ces valeurs viennent de lignes voisines du tableau, que
+> `pdftotext -layout` décale : 5,4 A et 7,6 A appartiennent à la ligne
+> 472ME, 12,2 A à la ligne 123ME. Relu sur le rendu de la page :
+> Isat = 13,4 A à −10 %, 15,0 A à −20 % et 16,2 A à −30 %. Voir
+> `composants-datasheets/data/components/msd1514-103me.yaml`.
+
+Les deux colonnes correspondent au même échauffement de 40 °C, donc à la
+même perte cuivre totale : 2 × DCR × 4,8² ≈ DCR × 6,8² ≈ 46 × DCR. Dans un
+flyback, les deux enroulements conduisent en alternance, mais **ils
+chauffent tous les deux** à l'échelle thermique. Le bon critère est donc la
+somme des pertes des deux enroulements, et non chaque enroulement comparé
+seul à la colonne « one winding » :
+
+$$\Large I_{p,rms}^2 + I_{s,rms}^2 \leq 6{,}8^2 \approx 46\ A^2$$
+
+| | Calculé (coin 6,3 V / 3 A) | Limite | Marge |
 |---|---|---|---|
-| Irms primaire | 3,37 A | 7,6 A | ×2,26 |
+| Primaire et secondaire, somme des carrés | 3,37² + 4,45² = 31,2 A² | 46 A² | ×1,48 en pertes (×1,22 en courant) |
 
-Marge large, pas de point dur sur l'inductance côté courant. Isat au pire
-cas (Ipk=6,55A) est très en dessous de Isat-10% (12,2A) — pas de
-saturation.
+La marge est réelle mais plus étroite que celle annoncée avant correction
+(×2,26). Isat au pire cas (Ipk = 6,55 A) reste très en dessous de Isat à
+−10 % (13,4 A) : pas de saturation.
 
 ## 4. Étage secondaire — courants
 
@@ -111,9 +123,10 @@ I_off_rms = même formule que I_on_rms = 5,58 A  (mêmes Ipk/Ivalley, durée dif
 I_secondaire_rms = I_off_rms × √(1-D) = 5,58 × √0,636 = 4,45 A
 ```
 
-| | Calculé | Limite (one winding) | Marge |
-|---|---|---|---|
-| Irms secondaire | 4,45 A | 7,6 A | ×1,71 |
+L'échauffement se vérifie sur la somme primaire + secondaire (§3) :
+31,2 A² contre 46 A², marge ×1,48 en pertes. Ce calcul remplace l'ancienne
+ligne « 4,45 A contre 7,6 A, ×1,71 », dont la limite était prise sur la
+mauvaise ligne du tableau.
 
 ## 5. Contrainte en tension MOSFET primaire
 
