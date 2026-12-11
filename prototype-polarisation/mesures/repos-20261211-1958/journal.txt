@@ -1,1 +1,0 @@
-[19:58:43] Diagnostic au repos : V+ 3,3 V sur J1, PWM JAMAIS démarré.
