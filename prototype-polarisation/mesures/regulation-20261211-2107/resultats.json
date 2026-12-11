@@ -1,0 +1,57 @@
+{
+  "date": "2026-12-11T21:16:22",
+  "simulation": false,
+  "defaut": null,
+  "statut": "terminé",
+  "etalon_fb": [
+    38.22910108682532,
+    0.3562647001712483
+  ],
+  "modele": {
+    "K_V_par_D": 555.3793517271284,
+    "tau": 0.13843908820301976,
+    "source": "identification-20261211-2045"
+  },
+  "pi": {
+    "kp": 0.0012463470938602547,
+    "ti": 0.13843908820301976,
+    "ts": 0.04,
+    "tau_bf": 0.2,
+    "d_min": 0.02,
+    "d_max": 0.13,
+    "pas_max": 0.005
+  },
+  "marques": [
+    [
+      7.39100000000326,
+      "PI enclenché à D = 5.00%, VOUT = 47.0 V (consigne = VOUT)"
+    ],
+    [
+      7.39100000000326,
+      "rampe de consigne 47.0 -> 50.0 V à 20 V/s"
+    ],
+    [
+      11.547000000005937,
+      "rampe de consigne 50.0 -> 80.0 V à 20 V/s"
+    ],
+    [
+      59.484000000004016,
+      "charge branchée"
+    ],
+    [
+      70.39100000000326,
+      "charge débranchée"
+    ],
+    [
+      74.39100000000326,
+      "rampe de consigne 80.0 -> 50.0 V à 20 V/s"
+    ],
+    [
+      76.92200000000594,
+      "PI arrêté"
+    ]
+  ],
+  "performances": [],
+  "depassements": 0,
+  "periodes": 1738
+}

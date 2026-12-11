@@ -1,0 +1,114 @@
+{
+  "date": "2026-12-11T22:14:45",
+  "simulation": false,
+  "defaut": null,
+  "statut": "terminé",
+  "etalon_fb": [
+    38.22910108682532,
+    0.3562647001712483
+  ],
+  "modele": {
+    "K_V_par_D": 574.9943404036107,
+    "tau": 0.02985326352252589,
+    "source": "identification-20261211-2202"
+  },
+  "pi": {
+    "kp": 0.00025959615099490133,
+    "ti": 0.02985326352252589,
+    "ts": 0.04,
+    "tau_bf": 0.2,
+    "d_min": 0.02,
+    "d_max": 0.13,
+    "pas_max": 0.005
+  },
+  "marques": [
+    [
+      8.83078089999617,
+      "PI enclenché à D = 5.00%, VOUT = 23.3 V (consigne = VOUT)"
+    ],
+    [
+      8.830957999998645,
+      "rampe de consigne 23.3 -> 50.0 V à 20 V/s"
+    ],
+    [
+      14.191474699997343,
+      "rampe de consigne 50.0 -> 100.0 V à 20 V/s"
+    ],
+    [
+      20.711160099999688,
+      "échelon de consigne -> 80.0 V"
+    ],
+    [
+      24.751098799999454,
+      "échelon de consigne -> 90.0 V"
+    ],
+    [
+      28.791428199998336,
+      "échelon de consigne -> 70.0 V"
+    ],
+    [
+      32.83098849999806,
+      "échelon de consigne -> 80.0 V"
+    ],
+    [
+      36.87114649999421,
+      "rampe de consigne 80.0 -> 50.0 V à 20 V/s"
+    ],
+    [
+      39.430972099995415,
+      "PI arrêté"
+    ]
+  ],
+  "performances": [
+    {
+      "echelon": "échelon de consigne -> 80.0 V",
+      "t0": 20.711160099999688,
+      "v0": 99.98196618676633,
+      "consigne": 80.0,
+      "montee_10_90_s": 0.5598511999996845,
+      "depassement_pct": 2.173043210391845,
+      "etablissement_1V_s": 0.850175799999203,
+      "erreur_moy_V": -0.002807453219795902,
+      "erreur_eff_V": 0.18146555541189993,
+      "d_final": 0.189
+    },
+    {
+      "echelon": "échelon de consigne -> 90.0 V",
+      "t0": 24.751098799999454,
+      "v0": 79.99765497725251,
+      "consigne": 90.0,
+      "montee_10_90_s": 0.44000680000317516,
+      "depassement_pct": 1.227368210022517,
+      "etablissement_1V_s": 0.49020929999904794,
+      "erreur_moy_V": 0.008401251880126363,
+      "erreur_eff_V": 0.19537760088473338,
+      "d_final": 0.208
+    },
+    {
+      "echelon": "échelon de consigne -> 70.0 V",
+      "t0": 28.791428199998336,
+      "v0": 90.01212537790299,
+      "consigne": 70.0,
+      "montee_10_90_s": 0.4408882999996422,
+      "depassement_pct": 0.9774197236368298,
+      "etablissement_1V_s": 0.7302079000009023,
+      "erreur_moy_V": -0.00331564205046183,
+      "erreur_eff_V": 0.15750538034047235,
+      "d_final": 0.17
+    },
+    {
+      "echelon": "échelon de consigne -> 80.0 V",
+      "t0": 32.83098849999806,
+      "v0": 70.00128600892474,
+      "consigne": 80.0,
+      "montee_10_90_s": 0.4402178000018466,
+      "depassement_pct": 4.514009249597506,
+      "etablissement_1V_s": 0.4903386000013512,
+      "erreur_moy_V": 0.004263349922587168,
+      "erreur_eff_V": 0.184996040952957,
+      "d_final": 0.189
+    }
+  ],
+  "depassements": 0,
+  "periodes": 765
+}

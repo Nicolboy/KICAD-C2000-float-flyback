@@ -1,0 +1,14 @@
+{
+  "reference": "multimètre J5",
+  "gain_V_par_V": 38.22910108682532,
+  "offset_V": 0.3562647001712483,
+  "gain_theorique": 42.66666666666667,
+  "residus_V": [
+    0.032,
+    -0.035,
+    -0.033,
+    0.036
+  ],
+  "n_points": 4,
+  "source": "etalonnage-20261211-2027"
+}

@@ -1,0 +1,13 @@
+[20:05:41] Diagnostic au repos : V+ 3,3 V sur J1, PWM JAMAIS démarré.
+[20:05:53] AD2 ouvert
+[20:05:53] V+ = 3.3 V actif sur J1 (RAIL_3V3_ISO)
+[20:05:56] Repos : V_prim (drain, PWM arrêté) = 5.00 V [5.00..5.00], FB_EXT = 0.057 V [0.057..0.057]
+[20:05:56] plage fine  (entrée voie 1 -1.25..+4.25 V), rapide n°1 : drain moy   4.994 V [min   4.954, max   5.022] | FB_EXT moy  0.057 V [min  0.048, max  0.082]
+[20:05:56] plage fine  (entrée voie 1 -1.25..+4.25 V), rapide n°2 : drain moy   4.992 V [min   4.961, max   5.032] | FB_EXT moy  0.058 V [min  0.048, max  0.082]
+[20:05:56] plage fine  (entrée voie 1 -1.25..+4.25 V), rapide n°3 : drain moy   4.993 V [min   4.958, max   5.022] | FB_EXT moy  0.058 V [min  0.048, max  0.083]
+[20:05:58] plage fine  (entrée voie 1 -1.25..+4.25 V), 0,8 s à 10 kS/s moyenné : drain moy   4.993 V [min   4.988, max   5.001] | FB_EXT moy  0.057 V [min  0.055, max  0.059]
+[20:06:00] plage large (entrée voie 1 -30.24..+30.24 V), rapide n°1 : drain moy   4.531 V [min   4.098, max   4.947] | FB_EXT moy -0.054 V [min -0.096, max -0.008]
+[20:06:01] plage large (entrée voie 1 -30.24..+30.24 V), rapide n°2 : drain moy   4.477 V [min   4.098, max   4.873] | FB_EXT moy -0.045 V [min -0.081, max  0.014]
+[20:06:01] plage large (entrée voie 1 -30.24..+30.24 V), rapide n°3 : drain moy   4.536 V [min   4.024, max   4.947] | FB_EXT moy -0.056 V [min -0.103, max  0.003]
+[20:06:02] plage large (entrée voie 1 -30.24..+30.24 V), 0,8 s à 10 kS/s moyenné : drain moy   4.489 V [min   4.356, max   4.652] | FB_EXT moy -0.050 V [min -0.066, max -0.034]
+[20:06:02] AD2 fermé (PWM coupé, V+ coupé)

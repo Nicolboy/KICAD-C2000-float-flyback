@@ -1,0 +1,40 @@
+[22:13:33] Étalon FB_EXT (etalonnage-20261211-2027) : VOUT = 38.229 x FB_EXT + 0.36 V
+[22:13:33] Modèle (identification-20261211-2202) : K = 5.75 V par % de D, tau = 30 ms
+[22:13:33] PI : Kp = 0.0260 % de D par V, Ti = 30 ms, Ts = 40 ms, tau visée en boucle fermée 200 ms
+[22:13:33] Limites : D dans [2%, 13%], pas max 0.5% par période, consigne <= 100 V, arrêt si VOUT > 120 V ou pic drain > 35 V
+[22:13:33] L'alimentation de J3 (VIN, entrée OKI) reste sous TON contrôle : le script ne peut pas la couper.
+[22:13:33] Arrêt à tout moment : Ctrl+C, ou taper « stop » + Entrée.
+[22:14:04] AD2 ouvert
+[22:14:05] V+ = 3.3 V actif sur J1 (RAIL_3V3_ISO)
+[22:14:07] Repos : V_prim (drain, PWM arrêté) = 5.00 V [4.99..5.00], FB_EXT = 0.057 V [0.057..0.058]
+[22:14:07] Test homme mort : D = 5% sans réarmement pendant 1.6 s, le PWM doit s'arrêter tout seul
+[22:14:07] ================================================================
+[22:14:07]   PWM ACTIF  D = 5.00 %  à 100 kHz
+[22:14:07] ================================================================
+[22:14:09] ================================================================
+[22:14:09]   PWM COUPÉ PAR L'AD2 LUI-MÊME (homme mort)  -- l'alimentation de J3 reste branchée
+[22:14:09] ================================================================
+[22:14:09] Homme mort OK ; à 5 % : t_on lu 550 ns, plateau 7.45 V, V_prim 4.98 V
+[22:14:10] Vérification de la charge déclarée (50 kΩ sur J5, 37.0 kΩ au total) : à D = 5 %, VOUT attendu ≈ 24.0 V (sans charge : 47 V)
+[22:14:10] ================================================================
+[22:14:10]   PWM ACTIF  D = 5.00 %  à 100 kHz
+[22:14:10] ================================================================
+[22:14:11] Charge vérifiée : VOUT = 23.3 V (attendu 24.0, fenêtre 12.0..33.6 V) ; plafond de D porté à 25%
+[22:14:12]   [   8.83 s] PI enclenché à D = 5.00%, VOUT = 23.3 V (consigne = VOUT)
+[22:14:12]   [   8.83 s] rampe de consigne 23.3 -> 50.0 V à 20 V/s
+[22:14:18]   [  14.19 s] rampe de consigne 50.0 -> 100.0 V à 20 V/s
+[22:14:24]   [  20.71 s] échelon de consigne -> 80.0 V
+[22:14:28]   [  24.75 s] échelon de consigne -> 90.0 V
+[22:14:32]   [  28.79 s] échelon de consigne -> 70.0 V
+[22:14:36]   [  32.83 s] échelon de consigne -> 80.0 V
+[22:14:40]   [  36.87 s] rampe de consigne 80.0 -> 50.0 V à 20 V/s
+[22:14:43]   [  39.43 s] PI arrêté
+[22:14:45] ================================================================
+[22:14:45]   PWM COUPÉ  (consigne D = 0)  -- l'alimentation de J3 reste branchée
+[22:14:45] ================================================================
+[22:14:45] AD2 fermé (PWM coupé, V+ coupé)
+[22:14:45]   échelon de consigne -> 80.0 V    : montée 10-90 %   560 ms, dépassement  2.2 %, établi à ±1 V en   850 ms, erreur finale -0.00 V (eff. 0.18 V)
+[22:14:45]   échelon de consigne -> 90.0 V    : montée 10-90 %   440 ms, dépassement  1.2 %, établi à ±1 V en   490 ms, erreur finale +0.01 V (eff. 0.20 V)
+[22:14:45]   échelon de consigne -> 70.0 V    : montée 10-90 %   441 ms, dépassement  1.0 %, établi à ±1 V en   730 ms, erreur finale -0.00 V (eff. 0.16 V)
+[22:14:45]   échelon de consigne -> 80.0 V    : montée 10-90 %   440 ms, dépassement  4.5 %, établi à ±1 V en   490 ms, erreur finale +0.00 V (eff. 0.18 V)
+[22:14:45] Période réelle : moyenne 40.0 ms, max 40.7 ms ; 0 échéance(s) manquée(s) sur 765

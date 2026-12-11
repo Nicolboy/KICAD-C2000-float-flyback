@@ -1,0 +1,8 @@
+# Série manuelle du 2026-12-11 : PWM depuis WaveForms (PWM-control.dwf3work), 100 kHz,
+# 20 s par palier, VOUT lu au multimètre sur J5. Sortie : un condensateur film WIMA 2 µF 800 V.
+# Alimentation : 10,5 V sur J3 (VIN, entrée OKI-78SR) ; rail primaire de T1 (sortie OKI) 5,0 V.
+# Le point à 15 % dépasse le plafond fixé ensuite (100 V utiles, arrêt à 120 V) : à ne pas refaire.
+d;vout_mm;vprim
+0.05;45.7;5.0
+0.10;81.6;5.0
+0.15;125.1;5.0

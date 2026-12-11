@@ -1,0 +1,5 @@
+__pycache__/
+# essais du banc sans matériel (--simulation) : jamais publiés
+mesures/simulation-*/
+# photos d'origine du téléphone (métadonnées EXIF) : seule photos/banc-ad2.jpg est publiée
+photos/2026*.jpg

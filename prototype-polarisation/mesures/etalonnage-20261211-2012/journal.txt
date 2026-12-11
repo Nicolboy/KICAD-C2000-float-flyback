@@ -1,0 +1,28 @@
+[20:12:33] Étalonnage FB_EXT et VOUT = f(D) -- prototype polarisation HT
+[20:12:33] Paliers [5, 7.5, 10, 12.5] % ; plafond D 13% ; arrêt si VOUT > 120 V ou pic drain > 35 V ; plus de palier au-delà de 105 V
+[20:12:33] L'alimentation de J3 (VIN, entrée OKI) reste sous TON contrôle : le script ne peut pas le couper.
+[20:12:33] Arrêt à tout moment : Ctrl+C, ou taper « stop » + Entrée.
+[20:12:44] AD2 ouvert
+[20:12:44] V+ = 3.3 V actif sur J1 (RAIL_3V3_ISO)
+[20:12:47] Repos : V_prim (drain, PWM arrêté) = 4.99 V [4.99..5.00], FB_EXT = 0.057 V [0.057..0.057]
+[20:12:47] Test homme mort : D = 5% sans réarmement pendant 1.6 s, le PWM doit s'arrêter tout seul
+[20:12:47] ================================================================
+[20:12:47]   PWM ACTIF  D = 5.00 %  à 100 kHz
+[20:12:47] ================================================================
+[20:12:49] ================================================================
+[20:12:49]   PWM COUPÉ PAR L'AD2 LUI-MÊME (homme mort)  -- l'alimentation de J3 reste branchée
+[20:12:49] ================================================================
+[20:12:49] Homme mort OK ; à 5 % : t_on lu 520 ns, plateau 8.34 V, V_prim 5.00 V
+[20:12:50] --- palier D = 5 %
+[20:12:50] ================================================================
+[20:12:50]   PWM ACTIF  D = 5.00 %  à 100 kHz
+[20:12:50] ================================================================
+[20:12:54]   FB_EXT 1.2076 V (±0.4 mV) | V_prim 4.998 V | plateau 8.393 V -> VOUT drain 33.2 V | VOUT FB (gain théorique) 51.5 V | t_on 520 ns (D_eff 5.20%) | pic 8.4 V
+[20:12:54]   >>> D = 5.0% stable. Lis VOUT sur J5 au multimètre et tape la valeur en volts + Entrée  (Entrée seule : passer ; stop : tout arrêter)
+[20:13:17] --- palier D = 7.5 %
+[20:13:18] ================================================================
+[20:13:18]   PWM COUPÉ  (ARRÊT DE SÉCURITÉ : lectures incohérentes : FB_EXT 74.6 V, drain 48.2 V (FB_EXT mort ? REFIN ? pont ?))  -- l'alimentation de J3 reste branchée
+[20:13:18] ================================================================
+[20:13:18] !! sortie sur ArretSecurite: lectures incohérentes : FB_EXT 74.6 V, drain 48.2 V (FB_EXT mort ? REFIN ? pont ?)
+[20:13:18] AD2 fermé (PWM coupé, V+ coupé)
+[20:13:18] !! arrêt de sécurité : lectures incohérentes : FB_EXT 74.6 V, drain 48.2 V (FB_EXT mort ? REFIN ? pont ?)

@@ -1,0 +1,36 @@
+[20:27:32] Étalonnage FB_EXT et VOUT = f(D) -- prototype polarisation HT
+[20:27:32] Paliers [5, 7.5, 10, 12.5] % ; plafond D 13% ; arrêt si VOUT > 120 V ou pic drain > 35 V ; plus de palier au-delà de 105 V
+[20:27:32] L'alimentation de J3 (VIN, entrée OKI) reste sous TON contrôle : le script ne peut pas le couper.
+[20:27:32] Arrêt à tout moment : Ctrl+C, ou taper « stop » + Entrée.
+[20:27:37] AD2 ouvert
+[20:27:37] V+ = 3.3 V actif sur J1 (RAIL_3V3_ISO)
+[20:27:40] Repos : V_prim (drain, PWM arrêté) = 4.99 V [4.99..5.00], FB_EXT = 0.057 V [0.057..0.058]
+[20:27:40] Test homme mort : D = 5% sans réarmement pendant 1.6 s, le PWM doit s'arrêter tout seul
+[20:27:40] ================================================================
+[20:27:40]   PWM ACTIF  D = 5.00 %  à 100 kHz
+[20:27:40] ================================================================
+[20:27:42] ================================================================
+[20:27:42]   PWM COUPÉ PAR L'AD2 LUI-MÊME (homme mort)  -- l'alimentation de J3 reste branchée
+[20:27:42] ================================================================
+[20:27:42] Homme mort OK ; à 5 % : t_on lu 540 ns, plateau 9.73 V, V_prim 5.03 V
+[20:27:43] --- palier D = 5 %
+[20:27:43] ================================================================
+[20:27:43]   PWM ACTIF  D = 5.00 %  à 100 kHz
+[20:27:43] ================================================================
+[20:27:47]   FB_EXT 1.2114 V (±0.7 mV) | V_prim 5.020 V | plateau 9.790 V -> VOUT drain 47.0 V | VOUT FB (gain théorique) 51.7 V | t_on 540 ns (D_eff 5.40%) | pic 9.8 V
+[20:27:47]   >>> D = 5.0% stable. Lis VOUT sur J5 au multimètre et tape la valeur en volts + Entrée  (Entrée seule : passer ; stop : tout arrêter)
+[20:28:12] --- palier D = 7.5 %
+[20:28:17]   FB_EXT 1.7756 V (±0.5 mV) | V_prim 5.011 V | plateau 11.993 V -> VOUT drain 69.1 V | VOUT FB (gain théorique) 75.8 V | t_on 800 ns (D_eff 8.00%) | pic 12.4 V
+[20:28:17]   >>> D = 7.5% stable. Lis VOUT sur J5 au multimètre et tape la valeur en volts + Entrée  (Entrée seule : passer ; stop : tout arrêter)
+[20:28:32] --- palier D = 10 %
+[20:28:37]   FB_EXT 2.1234 V (±1.6 mV) | V_prim 4.937 V | plateau 13.347 V -> VOUT drain 83.4 V | VOUT FB (gain théorique) 90.6 V | t_on 1050 ns (D_eff 10.50%) | pic 13.8 V
+[20:28:37]   >>> D = 10.0% stable. Lis VOUT sur J5 au multimètre et tape la valeur en volts + Entrée  (Entrée seule : passer ; stop : tout arrêter)
+[20:28:54] --- palier D = 12.5 %
+[20:28:59]   FB_EXT 2.5977 V (±1.6 mV) | V_prim 4.978 V | plateau 15.200 V -> VOUT drain 101.5 V | VOUT FB (gain théorique) 110.8 V | t_on 1290 ns (D_eff 12.90%) | pic 15.6 V
+[20:28:59]   >>> D = 12.5% stable. Lis VOUT sur J5 au multimètre et tape la valeur en volts + Entrée  (Entrée seule : passer ; stop : tout arrêter)
+[20:29:06] VOUT > 105 V : on ne monte plus
+[20:29:06] --- redescente
+[20:29:08] ================================================================
+[20:29:08]   PWM COUPÉ  (consigne D = 0)  -- l'alimentation de J3 reste branchée
+[20:29:08] ================================================================
+[20:29:08] AD2 fermé (PWM coupé, V+ coupé)

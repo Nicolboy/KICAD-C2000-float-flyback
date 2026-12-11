@@ -1,0 +1,17 @@
+[20:00:32] Diagnostic au repos : V+ 3,3 V sur J1, PWM JAMAIS démarré.
+[20:00:37] AD2 ouvert
+[20:00:37] V+ = 3.3 V actif sur J1 (RAIL_3V3_ISO)
+[20:00:37] Repos : V_prim (drain, PWM arrêté) = 14.63 V, FB_EXT = 1.067 V
+[20:00:37] !! V_prim hors 5.0 ± 0.5 V : PWM interdit (sortie OKI ? sonde x10 réglée sur x1 ? alimentation J3 absente ?)
+[20:00:37] t+0.0 s, plage fine  (fenêtre entrée voie 1 -1.25..+4.25 V) : drain moy  14.186 V [min  14.156, max  14.220] | FB_EXT moy  1.019 V [min  1.009, max  1.044]
+[20:00:37] t+0.0 s, plage large (fenêtre entrée voie 1 -30.24..+30.24 V) : drain moy -13.982 V [min -14.618, max -13.178] | FB_EXT moy -1.666 V [min -1.884, max -1.567]
+[20:00:38] t+0.5 s, plage fine  (fenêtre entrée voie 1 -1.25..+4.25 V) : drain moy  13.239 V [min  12.944, max  13.753] | FB_EXT moy  1.028 V [min  0.884, max  1.109]
+[20:00:38] t+0.5 s, plage large (fenêtre entrée voie 1 -30.24..+30.24 V) : drain moy  -2.966 V [min  -3.654, max  -1.771] | FB_EXT moy -0.849 V [min -1.056, max -0.753]
+[20:00:38] t+1.0 s, plage fine  (fenêtre entrée voie 1 -1.25..+4.25 V) : drain moy  13.265 V [min  12.964, max  13.787] | FB_EXT moy  1.027 V [min  0.893, max  1.107]
+[20:00:38] t+1.0 s, plage large (fenêtre entrée voie 1 -30.24..+30.24 V) : drain moy  -2.310 V [min  -3.064, max  -0.996] | FB_EXT moy -0.871 V [min -1.107, max -0.778]
+[20:00:39] t+1.5 s, plage fine  (fenêtre entrée voie 1 -1.25..+4.25 V) : drain moy  13.205 V [min  12.907, max  13.719] | FB_EXT moy  1.025 V [min  0.892, max  1.106]
+[20:00:39] t+1.5 s, plage large (fenêtre entrée voie 1 -30.24..+30.24 V) : drain moy  -3.728 V [min  -4.319, max  -2.547] | FB_EXT moy -0.953 V [min -1.198, max -0.844]
+[20:00:39] t+2.0 s, plage fine  (fenêtre entrée voie 1 -1.25..+4.25 V) : drain moy  13.172 V [min  12.863, max  13.682] | FB_EXT moy  1.023 V [min  0.891, max  1.104]
+[20:00:39] t+2.0 s, plage large (fenêtre entrée voie 1 -30.24..+30.24 V) : drain moy  -3.868 V [min  -4.466, max  -3.137] | FB_EXT moy -0.979 V [min -1.198, max -0.880]
+[20:00:40] 0,8 s à 10 kS/s, plage large : drain 4.500 V, FB_EXT -0.049 V
+[20:00:41] AD2 fermé (PWM coupé, V+ coupé)
