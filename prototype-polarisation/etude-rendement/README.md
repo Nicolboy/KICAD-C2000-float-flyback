@@ -56,15 +56,13 @@ C'est le principe des contrôleurs quasi résonants avec saut de vallée. La bou
 
 ## Essai du 12/12/2026
 
-### Montage
+### Méthode
 
-- **OKI retiré**, rail primaire alimenté directement par une alimentation de laboratoire, avec le multimètre en mA en série. La puissance d'entrée vaut $V_{prim}\,I$, au-dessus de la consommation PWM coupé (environ 5 mA : ISO7710, 74LVC1G17, AMC0311R).
-- **PWM sur W1**, le générateur analogique de l'AD2. D et f y changent en marche, sans relance.
-- VOUT régulé à 80 V par le PI de l'étape 3, sur le pont de 142 kΩ seul : $P_{out}$ = 45,1 mW.
-
-Trois essais précédents n'ont pas donné de lecture exploitable : 10 à 16 mA PWM actif, malgré un condensateur, un shunt et le retrait de l'OKI. La cause était le PWM lui-même : `ad2.py` relançait le générateur numérique de l'AD2 à chaque changement de D, toutes les 40 ms au plus, et chaque relance coupe le PWM pendant plus de 500 µs. Sur W1, aucun trou n'apparaît pendant les changements de D ou de f ([essais de W1](../mesures/essai-w1-20261212-0857)). L'homme mort est réarmé par une relance toutes les 2 s, avec un trou d'environ 1,2 ms, et passe de 1 à 3 s.
-
-Les lectures sont stables au pas d'affichage près : 0,05 mA, soit 0,24 mW. L'alimentation a dérivé de 4,86 à 4,70 V pendant les 13 minutes de l'essai. Le script lit $V_{prim}$ au drain pendant les deux relevés de repos et interpole la tension et la puissance de repos dans le temps. La correction est de 1 à 2 mW. Elle augmente les écarts entre points sans en changer le sens.
+- **Comparer à puissance de sortie égale.** VOUT est régulé à 80 V par le PI de l'étape 3, sur le pont de 142 kΩ : $P_{out}$ = 45,1 mW à chaque point. Seule change la façon de fournir cette puissance, et la puissance d'entrée suffit à comparer.
+- **Mesurer la puissance d'entrée au plus près du flyback**, sur le rail primaire : $V_{prim}\,I$, au-dessus de la consommation PWM coupé, relevée au début et à la fin. $V_{prim}$ est lu au drain pendant ces deux relevés et interpolé dans le temps, comme la consommation de repos.
+- **A, instant de rallumage.** Vers 100 kHz, la période va de 9,5 à 10,5 µs par pas de 0,1 µs : le rallumage fait un tour complet de la résonance du drain, à énergie par période presque constante.
+- **B, énergie par période.** Plusieurs fréquences, chacune calée sur le creux de résonance le plus proche ; le PI ajuste $t_{on}$.
+- **Précision.** Pas de lecture 0,05 mA, soit 0,24 mW. Deux points au creux vers 100 kHz, mesurés à 4 minutes d'intervalle, donnent 57,1 et 57,4 mW.
 
 ### Résultats
 
@@ -90,29 +88,20 @@ Données complètes : [`mesures/rendement-20261212-0901`](../mesures/rendement-2
 $$\Large \Delta P = \frac{1}{2}\,C\left(V_{sommet}^2 - V_{creux}^2\right) f_{sw} = \frac{1}{2}\cdot 1\,\text{nF}\cdot\left(6{,}7^2 - 3{,}3^2\right)\cdot 100\ \text{kHz} \approx 1{,}7\ \text{mW}$$
 
 - **Baisser la fréquence en rallumant au creux économise encore 3,5 mW** entre 100 et 18 kHz, et 145 kHz coûte 2,3 mW de plus que 100 kHz. Le sens et la forme sont ceux du modèle. L'écart entre 25 et 18 kHz ne vaut que 0,2 mW, à peine le pas de lecture.
-- **La mesure se reproduit** : au creux vers 100 kHz, les essais A et B, faits à 4 minutes d'intervalle, donnent 57,1 et 57,4 mW.
 - **Le modèle sous-estime les pertes d'environ 4 mW, presque autant à 18 qu'à 100 kHz** : 16 % de pertes mesurées à 18 kHz pour 9 % prévues, et 21 à 25 % à 100 kHz pour 14 à 19 %. Une perte qui ne dépend presque pas de la fréquence, à puissance égale, n'est ni la résonance, ni la grille, ni le rallumage. Les candidats, non vérifiés : la consommation de l'ISO7710, du buffer et de l'AMC qui changerait PWM actif, une charge au secondaire autre que le pont, ou les pertes de la diode de sortie.
 
 ### Ce que l'essai ne dit pas encore
 
 - **Le minimum est au bord de ce qui a été exploré.** La courbe s'aplatit vers 18 kHz, mais rien n'a été mesuré en dessous. Il faut descendre jusqu'à 15 kHz, la limite basse du banc, avant de parler d'optimum. Le prix à payer : un courant crête de 0,46 A à 18 kHz, plus d'ondulation sur VOUT, et un transformateur qui peut devenir audible.
 - Une seule tension (80 V) et une seule charge (142 kΩ). Le modèle prévoit une courbe plate à 37 kΩ : c'est l'essai suivant, avec la charge de 50 kΩ.
-- Les essais de régulation des étapes 3 et 4 ont tourné avec les trous du PWM. Leurs conclusions sont à revérifier sur W1.
 
 ### Reproduire
 
 ```powershell
-py -3.12 banc\rendement.py --rail-direct --vprim 5.0
-```
-
-Pour recalculer un essai déjà fait :
-
-```powershell
-py -3.12 banc\rendement.py --retraite mesures\rendement-20261212-0901
+py -3.12 banc\rendement.py --rail-direct
 ```
 
 ## Suite
 
 - Descendre B jusqu'à 15 kHz, puis refaire A et B avec la charge de 50 kΩ.
-- Essai du premier creux (fonctionnement quasi résonant, ZVS au-delà de 68 V de sortie), maintenant que la période se règle en marche sans trou.
-- Garde-fous en place : $t_{on} \le$ 4 µs, soit $\Delta I \le$ 0,8 A pour un Isat de 1,3 A ; D réel ≤ 30 % ; f dans [15, 200] kHz ; arrêts à 35 V de pic au drain et à 120 V de sortie.
+- Essai du premier creux (fonctionnement quasi résonant, ZVS au-delà de 68 V de sortie).
