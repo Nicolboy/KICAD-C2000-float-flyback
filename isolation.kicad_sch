@@ -7373,7 +7373,7 @@
 			)
 		)
 	)
-	(global_label "I_ACS"
+	(global_label "I_Shunt_ht_comp"
 		(shape bidirectional)
 		(at 366.014 208.28 180)
 		(fields_autoplaced yes)
@@ -7536,7 +7536,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "I_ACS"
+		(property "Value" "I_Shunt_ht_comp"
 			(at 383.54 204.9779 0)
 			(show_name no)
 			(do_not_autoplace no)

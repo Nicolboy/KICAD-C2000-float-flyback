@@ -1,6 +1,6 @@
-# Plan de simulation : mode tension, mode courant et mode hybride
+# Plan de simulation : mode tension et mode courant crête
 
-**Statut : plan, rien n'est simulé.** Révision 3 du 2026-11-28.
+**Statut : plan, rien n'est simulé.** Révision 4 du 2026-12-12.
 
 Historique des revues par le gendarme :
 - **Révision 1 : IRRECEVABLE**, huit points bloquants.
@@ -8,6 +8,10 @@ Historique des revues par le gendarme :
   fautes, N1 à N4.
 - **Révision 3 :** corrige N1 à N4 et la plupart des réserves. Elle n'a pas
   été relue.
+- **Révision 4 (2026-12-12) :** décisions du concepteur. Deux lois
+  seulement, le mode tension et le mode courant crête. Capteur : le shunt
+  R19 et son ampli. Plus de détecteur de vallée ni d'ACS. PWM de consigne
+  à fsw, synchronisé. Les points 1, 3, 5 et 7 du §9 sont tranchés.
 
 Le §10 donne la suite donnée à chaque point. Le banc attend l'accord du
 concepteur sur le §9 avant la première netlist.
@@ -18,14 +22,14 @@ concepteur sur le §9 avant la première netlist.
 |---|---|---|
 | **VMC** (mode tension) | aucune : le C2000 fixe le rapport cyclique en HRPWM | Vout par l'AMC0311R (U7), puis l'ADC, puis un correcteur numérique |
 | **PCMC** (mode courant crête, voie A) | R19, puis U14, puis le **comparateur de régulation COMP_REG** (un second LMV7219, §2.5), qui coupe Q1 à chaque cycle ; la compensation de pente est une rampe analogique côté chaud (§4.6) | Vout par U7 ; la sortie du correcteur fixe la consigne de courant, transmise par un PWM filtré à travers un ISO7710 |
-| **Hybride au plancher** | le PCMC en charge normale, la largeur d'impulsion en charge très légère (§4) | la même |
-| **Hybride par mode** | la largeur d'impulsion en DCM, le PCMC en CCM (§4.7) | la même |
-| **Repli en fréquence** | le PCMC à courant minimal, avec une fréquence qui baisse de façon continue en charge légère (§4.3) | la même |
+**Révision 4 : deux lois seulement.** Le concepteur veut pouvoir utiliser et valider les deux modes
+sur la même carte (2026-12-12). Les trois variantes hybrides sont
+reportées (hybride au plancher, hybride par mode, repli en fréquence).
+L'hybride par mode n'a plus de matériel, puisque le détecteur de vallée
+est abandonné avec le ZVS. Le §4 est conservé pour mémoire.
 
-**Cinq variantes** sont donc comparées.
-
-**Ce que la campagne permettra de conclure :** le classement des cinq
-variantes, **sur ce modèle et avec ces valeurs POSÉES balayées**, sur la
+**Ce que la campagne permettra de conclure :** la comparaison des deux
+lois, **sur ce modèle et avec ces valeurs POSÉES balayées**, sur la
 grille du §3. La comparaison se fait de deux façons :
 - à fréquence de coupure commune ;
 - à la bande passante maximale que chaque loi peut atteindre (§6.1).
@@ -65,25 +69,29 @@ dans un balayage (§7, étape 4), et ne reste pas une simple ligne de liste.
 
 | Élément | Valeur | Source |
 |---|---|---|
-| R19 | **10 mΩ**, WSK1206 Kelvin | `flyback.kicad_sch`. Les §10, §11 et §14 de l'intention, qui donnent 7,5 mΩ, sont périmés ; le §19 donne bien 0,010 |
-| U14, TSV791 | ×10,09 ; chaîne à 100,9 mV/A | README §19 ; intention, ligne 1218 |
+| R19 | **10 mΩ**, WSK1206 Kelvin (Vishay Dale, fiche 30195). **Capteur retenu par le concepteur le 2026-12-12**, contre les capteurs Hall, TMR et AMR comparés le même jour | `flyback.kicad_sch`. Les §10, §11 et §14 de l'intention, qui donnent 7,5 mΩ, sont périmés ; le §19 donne bien 0,010 |
+| U14, TSV791 | ×11 (R29 = 10 k, R28 = 1,00 k) ; chaîne à 110 mV/A | netlist du schéma, 2026-12-12. Les ×10,09 de l'intention (ligne 1218) sont périmés |
 | Bande passante de U14 | GBP 35 MHz min à 3,3 V, soit environ 3,5 MHz en boucle fermée (τ ≈ 46 ns). La valeur minimale est retenue **par prudence** ; la fiche YAML donne 50 MHz typ. à 5 V | `tsv791.pdf` p.8 (cité dans l'intention) ; τ déduit |
 | Comparateur LMV7219 | tpd 20 ns max | `data/carte-flyback/lmv7219.yaml`, p.5 tbl 6.5 |
-| Portes U13, U17, U18 | 3 × 5 ns | **POSÉ** |
+| Portes U17, U18 et la porte de combinaison des deux comparateurs | 3 × 5 ns | **POSÉ**. U13 n'existe plus : U1 coupe par IN− = Q_TRIP |
 | Pilote UCC27517 | tD2 23 ns | `ucc27517.yaml`, p.7 |
 | Coupure de Q1 | 20 ns | **POSÉ** |
-| **Retard total jusqu'à la coupure** | **≈ 125 ns** | somme ; le README annonce « ~100 ns » |
-| Blanking | 150 à 250 ns | **POSÉ** (R33/C52, intention lignes 1074-1088 et 1282) |
-| **Seuil de protection fixe** | **8,39 A** (R31 = 16,5 k, R32 = 8,45 k) | intention, lignes 1225-1228 |
+| **Retard total jusqu'à la coupure** | **≈ 124 ns** (46 + 20 + 3 × 5 + 23 + 20) | somme ; le README annonce « ~100 ns » |
+| Blanking | 150 à 250 ns, **balayé** | **POSÉ** (R33/C52 = 5,6 k/100 p, intention lignes 1074-1088 et 1282) ; balayage confirmé par le concepteur le 2026-12-12 |
+| **Seuil de protection fixe** | **8,43 A** : V_TH = 2,5 V × 3,3/(5,6 + 3,3) = 0,927 V, divisé par 110 mV/A (R31 = 5,6 k, R32 = 3,3 k) | netlist du schéma, 2026-12-12. Les 8,39 A et R31/R32 = 16,5 k/8,45 k de l'intention (lignes 1225-1228) sont périmés |
 
-### 2.3 Chaîne de consigne (PCMC et hybride)
+### 2.3 Chaîne de consigne (PCMC)
 
 | Élément | Valeur | Source |
 |---|---|---|
-| PWM de consigne | 1 MHz, soit 5 × fsw, en HRPWM | **POSÉ** (discussion du 2026-11-28) |
+| PWM de consigne | **200 kHz = fsw, synchronisé sur EPWM3**, HRPWM si la voie l'a. Résolution : 750 pas de 6,67 ns, plus le HRPWM | **concepteur, 2026-12-12** : « précision donc faible fréquence, et synchronisé pour éviter les fréquences de battement ». fsw est la plus basse fréquence possible : à fsw/N, l'ondulation résiduelle se répète tous les N cycles, ce qui injecte une sous-harmonique (`piste-regulation-courant-crete.md` §7, défaut 1). La synchronisation supprime le battement, **pas le couplage** : l'ondulation est lue à t_trip = D·T + t_d, donc elle dépend de D, du rapport cyclique de consigne et de la phase φ, qui bougent avec la boucle externe (gendarme, révision 4, P6). Ce n'est **pas** un décalage fixe |
 | Isolateur | ISO7710 | 18,5 ns, `iso7710.pdf` p.14 : **non vérifié dans le dépôt**, faute de YAML |
-| Filtre | 2ᵉ ordre, fc = 20 kHz | **POSÉ** |
-| Pleine échelle | 0,85 V | **POSÉE** |
+| Filtre | 2ᵉ ordre ; fc **balayée de 5 à 20 kHz** | **POSÉ**. Il faut un compromis entre l'ondulation résiduelle à 200 kHz et la bande de la boucle de tension |
+| Pleine échelle | **à redimensionner à l'étape 0, rampe comprise.** La consigne vaut Ipk × 110 mV/A + Se·t_on. Avec 0,85 V, le point 11 V / 6,3 V en parallèle prend 98,6 à 99,9 % de l'échelle : le correcteur sature sans marge (gendarme, révision 4, P1). Ordre de grandeur : 0,927 V (le courant de protection) plus Se·t_on,max, soit environ 1,1 à 1,2 V | **POSÉE**, balayée |
+| Phase φ de la consigne par rapport à EPWM3 | à déclarer ; **balayée sur au moins 8 valeurs** à l'étape 4 | **POSÉE** |
+| Topologie et Q du filtre | **RC-RC passif**, Q < 0,5, chargé par l'entrée à haute impédance de COMP_REG. Le retard de groupe se calcule à l'étape 0 pour chaque fc balayée | **concepteur**, 2026-12-12 (§9, point 9) |
+| Amplitude du PWM de consigne | **2,5 V** : tampon 74LVC1G17 alimenté par la référence ATL431, la même que celle du seuil de protection, puis un diviseur vers la pleine échelle | **concepteur**, 2026-12-12 (§9, point 10). Budget de courant de l'ATL431 à vérifier (`piste-regulation-courant-crete.md` §8.3) |
+| Charge du filtre | entrée de COMP_REG (LMV7219, haute impédance) | à relever sur la fiche |
 
 ### 2.4 Chaîne de tension (toutes les variantes)
 
@@ -99,21 +107,27 @@ dans un balayage (§7, étape 4), et ne reste pas une simple ligne de liste.
 ### 2.5 Matériel supposé : la carte 1, pas la carte KICAD-HT actuelle
 
 Le banc simule **la carte 1 du banc de comparaison**. Elle diffère de la
-carte KICAD-HT actuelle sur trois points. **La simulation ne donne à aucun
+carte KICAD-HT actuelle sur deux points. **La simulation ne donne à aucun
 détecteur un signal que ce matériel ne fournirait pas** : pas de lecture
 directe de la tension du nœud par le C2000, par exemple.
 
 | Élément | Réalisation | Retard |
 |---|---|---|
 | **COMP_REG**, comparateur de régulation | un second LMV7219. Entrée + : la sortie de U14 plus la rampe du §4.6. Entrée − : V_TH, la consigne filtrée du §2.3 | 20 ns (`lmv7219.yaml`) |
-| **U16**, protection | inchangé : seuil fixe à 8,39 A par l'ATL431 et R31/R32. Il reste seul à signaler un défaut, par U19 | §2.2 |
+| **U16**, protection | inchangé : seuil fixe à 8,43 A par l'ATL431 et R31/R32. Il reste seul à signaler un défaut, par U19 | §2.2 |
 | **Blanking** | commun aux deux comparateurs : R33/C52 agit sur le latch, qui reçoit les deux déclenchements par un OU | §2.2 |
-| **Détecteur de vallée** | un petit condensateur haute tension sur `SW_PRI` et une résistance vers la masse donnent un courant en C·dV/dt. Un comparateur bascule au changement de signe. Le bit passe par un ISO7710 vers le C2000 (module de vallée de l'ePWM, SPRUJ53D §19.11.4.3), sur la broche 9 de `J2` libérée, puis GPIO22 (§2.6) | comparateur 20 ns, ISO7710 18,5 ns (**non vérifié**) et trio du shield environ 10 ns, soit environ 50 ns, **POSÉ** |
-
-Le détecteur de vallée sert à l'allumage en vallée, et au critère de bascule
-de l'hybride par mode (§4.7).
+Le détecteur de vallée des révisions 2 et 3 est **retiré** (révision 4) :
+le concepteur a abandonné le ZVS après essai sur le flyback de
+polarisation. Les gains de rendement étaient faibles pour une complexité
+élevée, et le gain en émissions n'a pas pu être quantifié.
 
 ### 2.6 Répartition des broches : connecteur principal et connecteur annexe
+
+> **Périmé depuis la révision 4, conservé pour mémoire.** Le bit de vallée
+> n'existe plus. Les ACS sont retirés du schéma : `J2.17` porte de nouveau
+> `I_Shunt_ht_comp`, et `J2.5` est libre pour la consigne. Le concepteur
+> revoit les connecteurs plus tard (2026-12-12). La simulation ne modélise
+> pas le connecteur.
 
 > **Proposition, pas décision** (2026-11-28). Elle est à arbitrer (§9,
 > point 8). Elle n'affecte pas la simulation : le banc ne modélise pas le
@@ -327,14 +341,13 @@ fermant la frontière DCM/CCM plus finement.
 | Série | 9,0 V | 9,6 W | CCM 3,53 | CCM 3,42 | CCM 3,38 | CCM, Ival 0,06 A |
 | Série | 12,6 V | 18,9 W | CCM, D = 0,534, Ipk 5,25 | CCM 4,96 | CCM 4,81 | CCM 4,75 |
 
-Au total, **20 points**. Tous restent sous la protection à 8,39 A et sous
+Au total, **20 points**. Tous restent sous la protection à 8,43 A et sous
 Isat.
 
 **À retenir :**
 1. **Presque toute la grille est en CCM.** Seuls deux points sont en DCM, et
-   trois autres sont à la frontière (Ival < 0,3 A). Le régime DCM, donc la
-   vallée, n'existe que **en charge légère et pendant la montée progressive
-   de Vout**.
+   trois autres sont à la frontière (Ival < 0,3 A). Le régime DCM n'existe
+   que **en charge légère et pendant la montée progressive de Vout**.
 2. **Le seul point où D dépasse 0,5 est 11 V / 12,6 V.** C'est le seul où la
    compensation de pente est obligatoire.
 3. **Le passage DCM/CCM** se traverse en série à 5,5 V, et pendant la
@@ -342,6 +355,9 @@ Isat.
    le juger sur deux coupes.
 
 ## 4. La loi hybride
+
+> **Hors périmètre depuis la révision 4** : conservé pour mémoire. Le §4.6,
+> la compensation de pente, reste en vigueur pour le PCMC.
 
 ### 4.1 Le matériel le permet déjà
 
@@ -354,7 +370,7 @@ $$\Large t_{on} = \min\left(t_{PWM},\ t_{trip}\right)$$
 - **En mode largeur**, la consigne est garée au-dessus du besoin, et c'est
   la largeur du PWM qui coupe.
 
-La protection fixe à 8,39 A reste **armée dans toutes les variantes** (§6.3).
+La protection fixe à 8,43 A reste **armée dans toutes les variantes** (§6.3).
 
 ### 4.2 Le domaine du mode largeur
 
@@ -421,7 +437,7 @@ dépend de Vin et de D.
 ### 4.6 La compensation de pente (PCMC, voie A)
 
 - **Valeur :** Se = m₂/2. Avec m₂ = Vout/L = 1,26 A/µs au coin 11 V /
-  12,6 V, on obtient **0,63 A/µs**, soit **64 mV/µs** au comparateur. Cette
+  12,6 V, on obtient **0,63 A/µs**, soit **69 mV/µs** au comparateur (×11, 110 mV/A ; les 64 mV/µs des révisions précédentes venaient du gain périmé ×10,09). Cette
   valeur est déduite (le point de départ de
   `piste-regulation-courant-crete.md` §4.2 était 0,65 A/µs, **POSÉ**).
 - **Réalisation :** une rampe RC chargée pendant la conduction et remise à
@@ -468,14 +484,24 @@ diffèrent que sur quelques points et pendant la montée progressive.
 | Marges | marges de gain et de phase sur toute la grille | MP ≥ 45°, MG ≥ 6 dB |
 | Échelon de charge | dépassement et temps d'établissement de Vout | — |
 | Échelon de Vin | passage de 11 à 25 V : écart de Vout | — |
-| Démarrage, filament froid | Ipk max ; **nombre de déclenchements de la protection à 8,39 A** ; temps pour atteindre Vout | aucun déclenchement de la protection en PCMC |
+| Démarrage, filament froid | Ipk max ; **nombre de déclenchements de la protection à 8,43 A** ; temps pour atteindre Vout | aucun déclenchement de la protection en PCMC |
 | Charge légère | ondulation de Vout ; spectre de la puissance transférée sous 20 kHz | aucune raie audible |
-| Sous-harmonique | rapport Ipk(n+1)/Ipk(n) | égal à 1 en régime établi |
-| Passage de mode | à-coup de Vout ; nombre de bascules | une bascule par traversée |
+| Sous-harmonique | perturbation du courant de vallée (ou de t_on) d'un cycle au suivant, après une perturbation initiale connue. Le rapport Ipk(n+1)/Ipk(n) ne convient pas : à consigne fixe, Ipk est constant (gendarme, révision 4, P5) | aucune alternance en régime établi |
 
 ## 6. Règles d'équité
 
 ### 6.1 Deux points de réglage
+
+**Les deux points de réglage ont D < 0,5.** Aucun ne contient le seul cas
+où la rampe est nécessaire, 11 V / 12,6 V. Ce coin est donc un **point de
+vérification des marges** pour les deux lois, sans réglage propre
+(concepteur, 2026-12-12, §9 point 11).
+
+**Correcteurs** (concepteur, 2026-12-12, §9 point 12) :
+- VMC : un type III (PID avec un pôle), qui compense le double pôle LC ;
+- PCMC : un PI avec un pôle ;
+- fréquence de coupure commune : 1 kHz ;
+- marge de phase cible : MP ≥ 45°.
 
 Chaque loi est réglée à la même fréquence de coupure et à la même marge de
 phase, **en deux points distincts** :
@@ -502,11 +528,11 @@ vérifie **avec les deux réglages**.
 
 Le retard de l'AMC0311R, le retard numérique (1 à 1,5 T) et l'ISO7710 du
 PWM s'appliquent à toutes les variantes. La chaîne de courant (§2.2) et la chaîne
-de consigne (§2.3) s'appliquent au PCMC et à l'hybride.
+de consigne (§2.3) s'appliquent au PCMC.
 
 ### 6.3 La protection et l'information sur Vin
 
-- **La protection fixe à 8,39 A est armée dans toutes les variantes.** Au
+- **La protection fixe à 8,43 A est armée dans toutes les variantes.** Au
   démarrage à froid, elle limite donc aussi le VMC. La métrique compte ses
   déclenchements, au lieu de tester seulement Ipk < seuil. Un PCMC qui
   limite par sa consigne ne la déclenche jamais ; un VMC qui s'appuie sur
@@ -514,8 +540,6 @@ de consigne (§2.3) s'appliquent au PCMC et à l'hybride.
 - **Le VMC n'a aucune information sur Vin**, ni mesure, ni retour de
   courant. C'est une propriété de la loi, pas un biais du banc. Elle est
   déclarée comme telle, et elle limite la portée du résultat.
-- **L'hybride en mode largeur est un VMC en DCM.** En charge légère, un
-  écart entre hybride et VMC ne mesure que la bascule de mode.
 
 ## 7. La progression
 
@@ -523,14 +547,14 @@ Chaque étape a sa formule fermée, sa valeur attendue et sa tolérance.
 
 | Étape | Contenu | Validation |
 |---|---|---|
-| **0. Analytique** | mode de chaque point (§3, affiné) ; procédés petits signaux des cinq variantes, en DCM et en CCM ; correcteurs réglés en R1 et R2 ; carte des marges ; valeur attendue de chaque ajout de l'étape 4 ; **table des constantes de temps** (2 nF avec la fuite, 20 ns, τ de U14, blanking) **comparées au pas maximal** | c'est la référence : écrite avant toute netlist |
+| **0. Analytique** | mode de chaque point (§3, affiné) ; procédés petits signaux des deux variantes, en DCM et en CCM ; correcteurs réglés en R1 et R2 ; carte des marges ; valeur attendue de chaque ajout de l'étape 4 ; **table des constantes de temps** (2 nF avec la fuite, 20 ns, τ de U14, blanking) **comparées au pas maximal** | c'est la référence : écrite avant toute netlist |
 | **1. Commutation idéale, boucle ouverte** | ngspice ; interrupteur et diode idéaux, k = 1 ; Cout et son ESR ; charge R | **CCM :** D/(1 − D) = Vout/Vin. **DCM :** Vout = Vin·D·√(R/(2Lf)). Tolérance 2 % |
-| **2. Boucle de courant seule** | consigne fixe ; R1, puis le coin 11 V / 12,6 V, avec et sans rampe | **dépassement :** ΔI = m₁·t_d, t_d = 125 ns (§2.2), à 10 % près. **Rapport cycle à cycle :** −(m₂ − Se)/(m₁ + Se). Sans rampe, à 11 V / 12,6 V, il vaut **−1,145 : la sous-harmonique doit apparaître** ; avec Se = 0,63 A/µs, il vaut −0,36 |
-| **3. Boucles externes** | VMC, PCMC, hybride, correcteurs de l'étape 0 ; fc et MP mesurées par injection | fc à ±10 %, MP à ±5° de l'étape 0 |
+| **2. Boucle de courant seule** | consigne fixe ; **Vout tenue par une source raide sur Cout** (12,6 V), pour que m₂ = Vout/L soit connu ; R1, puis le coin 11 V / 12,6 V, avec et sans rampe. Le retard t_d est un **retard pur de 124 ns** ; il est remplacé élément par élément à l'étape 4. **Mesure :** une perturbation connue du courant de vallée est injectée au cycle n₀, puis on suit sa décroissance ou sa croissance cycle après cycle | **dépassement :** ΔI = m₁·t_d = 0,136 A à 11 V, à 10 % près. **Rapport α :** −(m₂ − Se)/(m₁ + Se), avec m₂ calculé sans chutes résistives (le banc est idéal), à ±0,03 près. Sans rampe, à 11 V / 12,6 V, α = **−1,145** : il se mesure sur les premiers cycles, avant que le cycle limite ne sature. Avec Se = 0,63 A/µs, α = **−0,364** |
+| **3. Boucles externes** | VMC, PCMC, correcteurs de l'étape 0 ; fc et MP mesurées par injection | fc à ±10 %, MP à ±5° de l'étape 0 |
 | **3 bis. Contrôle du modèle continu** | en R1 et R2, contrôleur **réellement échantillonné** (échantillonneur-bloqueur sur horloge, source B), comparé au modèle continu avec retard ; repliement de l'ondulation de Vout (30 mV crête à crête, intention §7) | MP à ±5° près entre les deux modèles ; sinon le modèle continu est abandonné |
-| **4. Réalisme, un ajout à la fois** | dans cet ordre : clamp SMCJ43A et C_nœud de 2 nF, puis la fuite (**jamais la fuite sans le clamp et la capacité**, faute J5) ; corps de diode du redresseur ; blanking ; pôle et retard de l'AMC0311R ; retard numérique de 1 et 1,5 T ; quantification HRPWM (`floor()`) ; retards comparateur, portes et pilote ; ondulation de consigne ; ESR à 0,5× et 1× | chaque ajout est comparé à sa valeur attendue écrite à l'étape 0, avec sa tolérance |
+| **4. Réalisme, un ajout à la fois** | dans cet ordre : clamp SMCJ43A et C_nœud de 2 nF, puis la fuite (**jamais la fuite sans le clamp et la capacité**, faute J5) ; corps de diode du redresseur ; blanking ; pôle et retard de l'AMC0311R ; retard numérique de 1 et 1,5 T ; quantification HRPWM (`floor()`) ; retards comparateur, portes et pilote ; **ondulation de consigne, avant la quantification HRPWM** : PWM de période exactement T, phase φ, retard de l'ISO7710, filtre réel, puis COMP_REG, avec un balayage de φ (8 valeurs ou plus), du rapport cyclique de consigne et de fc (5 et 20 kHz), avec et sans rampe. La valeur attendue vient de la série de Fourier évaluée à t_trip, avec Δt_trip = r/(m₁ + Se) ; ESR à 0,5× et 1× | chaque ajout est comparé à sa valeur attendue écrite à l'étape 0, avec sa tolérance |
 | **5. Modèles constructeur, quelques points** | LTspice, `gen_asc.py` : IPD050N10N5, SMCJ43A, fuite ; **Q2, U12 et D4 restaurés** | Ipk à 5 % de l'étape 4 ; Vds crête comparé aux enveloppes existantes (`results/envelope_18w9_*.csv`) |
-| **6. Grille réduite** | commutation sur environ 8 points (les coins, la frontière DCM/CCM, R1, R2) × 5 variantes × 4 scénarios, soit environ 160 cas ; le reste de la grille est couvert par les modèles moyens validés à l'étape 3 | réduction justifiée par l'accord entre étapes 0 et 3 ; le coût est chiffré sur le cas témoin avant lancement |
+| **6. Grille réduite** | commutation sur environ 8 points (les coins, la frontière DCM/CCM, R1, R2) × 2 variantes × 4 scénarios, soit environ 64 cas ; le reste de la grille est couvert par les modèles moyens validés à l'étape 3 | réduction justifiée par l'accord entre étapes 0 et 3 ; le coût est chiffré sur le cas témoin avant lancement |
 
 ## 8. Règles d'exécution
 
@@ -547,27 +571,43 @@ Chaque étape a sa formule fermée, sa valeur attendue et sa tolérance.
 
 ## 9. À arbitrer avant l'étape 0
 
-1. Les deux points de réglage, R1 et R2 (§6.1).
+1. ~~Les deux points de réglage~~ : **R1 et R2 retenus** par le
+   concepteur le 2026-12-12 (§6.1).
 2. Les seuils des métriques (§5).
-3. La valeur du blanking (§2.2).
-4. L'estimation de Vin de l'hybride : par t_trip, par la pente, ou aucune
-   (§4.5).
-5. Les choix POSÉS de la chaîne de consigne : 1 MHz, 2ᵉ ordre à 20 kHz,
-   pleine échelle de 0,85 V (§2.3).
+3. ~~La valeur du blanking~~ : **150 à 250 ns, balayé** (concepteur,
+   2026-12-12).
+4. ~~L'estimation de Vin de l'hybride~~ : sans objet, les hybrides sont
+   reportés (révision 4).
+5. ~~Les choix de la chaîne de consigne~~ : **PWM à fsw, synchronisé**
+   (concepteur, 2026-12-12). Le filtre et la pleine échelle restent
+   POSÉS et balayés (§2.3).
 6. ~~Le retard de l'AMC0311R~~ : **vérifié le 2026-11-28**, 3,2 µs max
    (§2.4). Ce n'est plus un point ouvert.
-7. Le matériel supposé de la carte 1 (§2.5) : un second comparateur, un
-   blanking commun et le détecteur de vallée.
+7. ~~Le matériel supposé de la carte 1~~ : un second comparateur et un
+   blanking commun. Le détecteur de vallée est retiré (révision 4).
 8. La répartition des broches (§2.6) : le connecteur annexe. S'il est
    retenu, REFIN vient de `VREF_ADC` et l'ATL431 locale n'est plus
    nécessaire. Ce point ne bloque pas la simulation.
+9. ~~Topologie du filtre de consigne~~ : **RC-RC passif**, Q < 0,5
+   (concepteur, 2026-12-12).
+10. ~~Amplitude du PWM de consigne~~ : **tampon 74LVC1G17 alimenté par la
+    référence 2,5 V** de l'ATL431, puis le diviseur (concepteur,
+    2026-12-12). Le budget de courant de l'ATL431 est à vérifier.
+11. ~~Coin 11 V / 12,6 V~~ : **point de vérification des marges, sans
+    réglage propre** (concepteur, 2026-12-12).
+12. ~~Correcteurs~~ : **type III pour le VMC, PI avec un pôle pour le
+    PCMC ; fréquence de coupure commune 1 kHz ; MP ≥ 45°** (concepteur,
+    2026-12-12). La comparaison à la bande maximale de chaque loi reste
+    faite en plus (§6.1).
 
 **Ce qui bloque quoi** (revue de la révision 2) :
 - **L'étape 0 peut démarrer dès maintenant** pour la carte des modes, les
   procédés petits signaux du VMC, la table des constantes de temps et les
   valeurs attendues de l'étape 4.
-- Les **correcteurs** attendent le point 1.
-- Le **procédé du PCMC et des hybrides** attend le point 5.
+- Les **correcteurs** et le **procédé du PCMC** sont débloqués : les
+  points 1, 9, 10 et 12 sont tranchés. Il reste à les écrire à l'étape 0.
+- **L'étape 1** peut démarrer (recevable), une fois sa fiche `banc.toml`
+  remplie.
 - Les points 2, 3 et 4 ne bloquent pas avant l'étape 3.
 
 ## 10. Suite donnée aux verdicts du gendarme
@@ -595,3 +635,32 @@ Chaque étape a sa formule fermée, sa valeur attendue et sa tolérance.
 | N3. Identité du comparateur du PCMC | COMP_REG (second LMV7219) pour la régulation ; U16 reste la protection ; rampe sommée sur COMP_REG ; blanking commun (§2.5) |
 | N4. Retard de l'AMC0311R | inscrit au §9, point 6 |
 | Réserves | R2 déplacé à 25 V, en DCM franc ; seconde comparaison à la bande passante maximale (§6.1) ; D en R1 à recalculer avec les pertes ; rampe exponentielle (§4.6) ; GBP du TSV791 retenue au minimum, par prudence (§2.2). La contradiction sur Isat est résolue : 13,4 A, et l'intention est corrigée le 2026-11-28 |
+
+### Révision 4 (décisions du concepteur, 2026-12-12)
+
+Ce ne sont pas des verdicts du gendarme. La révision 4 n'a pas été relue.
+
+| Décision | Suite |
+|---|---|
+| Plus d'ACS, plus de ZVS | détecteur de vallée retiré (§2.5) ; hybride par mode sans objet |
+| Utiliser et valider deux modes : rapport cyclique, et limitation cycle par cycle où le PWM ouvre le cycle | deux variantes au lieu de cinq (§1) ; hybrides reportés (§4) |
+| Capteur : shunt R19 et ampli | §2.2. Gain ×11 et seuil 8,43 A, relus sur la netlist du schéma (l'intention est périmée) |
+| Consigne « précise, donc à faible fréquence, et synchronisée » | PWM de consigne à fsw sur EPWM3 (§2.3) |
+| R1 et R2, blanking balayé | §9, points 1 et 3 |
+
+### Révision 4 : verdict du gendarme (2026-12-12)
+
+- **Recevables** : l'étape 0 pour le VMC, et l'étape 1.
+- **Irrecevables** : le procédé PCMC et les correcteurs de l'étape 0, l'étape 2 telle qu'elle était écrite, et l'ondulation de consigne de l'étape 4.
+
+| Point | Suite |
+|---|---|
+| P1. Pleine échelle sans la rampe | §2.3 : à redimensionner à l'étape 0, rampe comprise |
+| P2. Prémisses de consigne non déclarées | §2.3 : phase φ POSÉE et balayée ; RC-RC passif et tampon sur la référence 2,5 V, choisis par le concepteur (§9, points 9 et 10) ; R et C de la rampe à dimensionner à l'étape 0 |
+| P3. Procédé PCMC (Ridley, DCM, retard du filtre) | à écrire à l'étape 0 une fois les points 9 et 10 tranchés ; coin 11 V / 12,6 V en vérification (§6.1) |
+| P4. Correcteurs | type III pour le VMC, PI avec un pôle pour le PCMC, 1 kHz, MP ≥ 45° (§6.1, §9 point 12) |
+| P5. Étape 2 | réécrite : Vout raide, perturbation du courant de vallée, retard pur de 124 ns, tolérance ±0,03 (§7) ; métrique du §5 corrigée |
+| P6. « Décalage fixe » | retiré (§2.3) ; ajout de l'étape 4 découpé et balayé en φ |
+| P7. Valeurs périmées | plan corrigé (8,43 A, 69 mV/µs, 124 ns) ; `etape0_analytique.py` et son README à corriger avant de servir de référence |
+| P8. Restes des hybrides et de la vallée | §1, §3, §5, §6 et §7 nettoyés ; §2.6 marqué périmé ; §4 hors périmètre |
+| Réserves R1 à R8 | à reprendre au moment de l'étape concernée : fenêtre de l'étape 1 de 40 ms ou conditions initiales analytiques (R1) ; HRPWM et synchronisation à vérifier au TRM (R3) ; offset de COMP_REG (R5) |

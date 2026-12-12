@@ -4596,7 +4596,7 @@
 			)
 		)
 	)
-	(global_label "VIN_T1"
+	(global_label "VIN"
 		(shape bidirectional)
 		(at 33.02 22.86 180)
 		(fields_autoplaced yes)
@@ -4643,7 +4643,7 @@
 			)
 		)
 	)
-	(global_label "SRC_Q1"
+	(global_label "ISENSE_P"
 		(shape bidirectional)
 		(at 48.26 86.36 270)
 		(fields_autoplaced yes)

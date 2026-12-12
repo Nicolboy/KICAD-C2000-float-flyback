@@ -3099,7 +3099,7 @@
 			)
 		)
 	)
-	(global_label "PWM_EN"
+	(global_label "I_Shunt_ht_comp"
 		(shape bidirectional)
 		(at 115.57 162.56 0)
 		(fields_autoplaced yes)

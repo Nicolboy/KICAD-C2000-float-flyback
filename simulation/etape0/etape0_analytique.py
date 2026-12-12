@@ -38,7 +38,7 @@ ETA = 0.85           # POSÉ
 L_LK = 0.40e-6       # fuite typ, MSD1514 p.2
 C_NODE = 2e-9        # POSÉ
 VBR_CLAMP = (47.8, 52.8)   # SMCJ43A vbr min/max
-I_PROT = 8.39        # seuil fixe, intention l.1225-1228
+I_PROT = 8.43        # V_TH 0,927 V (ATL431, R31/R32 = 5,6 k/3,3 k) / 110 mV/A, netlist 2026-12-12
 I_SAT = 13.4         # MSD1514 p.2, 10 %
 
 # Résistances de conduction (pour D réel ; le rendement global reste ETA)
@@ -65,8 +65,12 @@ MEP_MAX = 310e-12                # F28P550 HRPWM, SPRSP85D p.174
 EPWMCLK = 150e6                  # p.100
 
 # Chaîne de courant (PCMC)
-GAIN_I = R19 * 10.09             # V/A au comparateur
+GAIN_I = R19 * 11.0              # V/A au comparateur : 1 + R29/R28 = 1 + 10 k/1 k, netlist 2026-12-12
 T_TRIP = 46e-9 + 20e-9 + 15e-9 + 23e-9 + 20e-9   # §2.2, = 124 ns
+SE = 0.63e6                      # A/s, Se = m2/2 au coin 11 V / 12,6 V (§4.6)
+V_REF_CONS = 2.5                 # amplitude du PWM de consigne : tampon sur la réf. ATL431 (§9 point 10)
+F_CONS = FSW                     # PWM de consigne à fsw, synchronisé (§2.3)
+FP_RCRC = (5e3, 20e3)            # POSÉ : pôle de chaque cellule du RC-RC passif, cellules égales
 
 GRILLE = [("parallèle", 2.1, v) for v in (5.5, 6.3)] + \
          [("série", 8.4, v) for v in (5.5, 9.0, 12.6)]
@@ -303,6 +307,10 @@ def main():
                      for v in VINS for tm in (150e-9 + T_TRIP, 250e-9 + T_TRIP)}
 
     vout_lsb_adc = ADC_LSB / K_FB
+    # Pleine échelle de consigne : le courant de protection plus la rampe au t_on
+    # le plus long de la grille (gendarme, révision 4, P1)
+    ton_max = max(p["d"] for p in res) * T
+    v_fs = I_PROT * GAIN_I + SE * GAIN_I * ton_max
     # Linéarité basse : marge de 150 mV du tampon de sortie, éq. (2) p.20 :
     # VINP,min = 150 mV x VClipping / VREFIN (0,077 V de la p.4 vaut pour REFIN = 5 V)
     vinp_min = 0.150 * 2.56 / VREFIN
@@ -346,7 +354,15 @@ def main():
         "ADC : 1 LSB ramené à Vout (mV)": vout_lsb_adc * 1e3,
         "dépassement PCMC m1·t_d à 11 V (A)": 11 / L * T_TRIP,
         "dépassement PCMC m1·t_d à 25 V (A)": 25 / L * T_TRIP,
-        "ondulation de consigne (mA, 0,85 V, fc 20 kHz, 1 MHz)": 4 / math.pi * 0.85 * (20e3 / 1e6) ** 2 / GAIN_I * 1e3,
+        "pleine échelle de consigne nécessaire, rampe comprise (V)": v_fs,
+        "dont rampe Se·t_on,max (V)": SE * GAIN_I * ton_max,
+        "t_on max de la grille (µs)": ton_max * 1e6,
+        **{f"ondulation de consigne RC-RC, pôles à {fp / 1e3:g} kHz, d_ref = 0,5 (mA crête)":
+           2 * v_fs / math.pi * (fp / F_CONS) ** 2 / GAIN_I * 1e3 for fp in FP_RCRC},
+        **{f"retard de groupe RC-RC, pôles à {fp / 1e3:g} kHz, en BF (µs)":
+           2 / (2 * math.pi * fp) * 1e6 for fp in FP_RCRC},
+        **{f"phase du RC-RC à 1 kHz, pôles à {fp / 1e3:g} kHz (°)":
+           2 * math.degrees(math.atan(1e3 / fp)) for fp in FP_RCRC},
         "zéro d'ESR, ESR max (Hz)": 1 / (2 * math.pi * ESR_MAX * C_OUT),
         "zéro d'ESR, 0,5 × ESR max (Hz)": 1 / (2 * math.pi * ESR_MIN * C_OUT),
     }

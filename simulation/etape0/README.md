@@ -82,7 +82,7 @@ $$\Large D\,(V_{in}-I_p R_p) = (1-D)\,(V_{out}+I_s R_s)$$
 | Série | 12,6 V | 18,9 W | CCM, **D = 0,538** / 5,22 | CCM 0,459 / 4,94 | CCM 0,388 / 4,80 | CCM 0,337 / 4,74 |
 
 **Ce que la grille établit :**
-- Tous les points restent sous la protection à 8,39 A et sous Isat
+- Tous les points restent sous la protection à 8,43 A et sous Isat
   (13,4 A).
 - **La compensation de pente n'est obligatoire qu'au point 11 V /
   12,6 V**, le seul où D dépasse 0,5. Avec les pertes, D vaut 0,538 au
@@ -274,7 +274,9 @@ idéal, le pas est fixé par les fronts imposés.
 | Retard numérique | 9° (1 T) à 13,5° (1,5 T) à 5 kHz |
 | Quantification HRPWM | pas de Vout de 3,2 mV en R1 |
 | Retards de coupure (124 ns) | dépassement m₁·t_d de 0,14 A à 11 V, 0,31 A à 25 V |
-| Ondulation de consigne (0,85 V, filtre à 20 kHz, 1 MHz) | 4,3 mA |
+| Pleine échelle de consigne, rampe comprise (révision 4) | **1,11 V** : 0,927 V pour 8,43 A, plus 0,19 V de rampe (69 mV/µs × 2,69 µs, le t_on le plus long de la grille) |
+| Ondulation de consigne : PWM à 200 kHz, RC-RC passif, d_ref = 0,5 | **4 mA crête** avec des pôles à 5 kHz, **64 mA** avec des pôles à 20 kHz. Lue à t_trip, elle dépend de D, de d_ref et de φ : ce n'est pas un décalage fixe |
+| Coût du filtre de consigne dans la boucle à 1 kHz | **23°** avec des pôles à 5 kHz, **6°** avec des pôles à 20 kHz ; retard de groupe 64 µs et 16 µs |
 | ESR, 1× et 0,5× le max | zéro à 74 kHz et 148 kHz |
 
 **Le clamp mérite une remarque.** Vc est pris égal à Vbr, qui est mesuré à
@@ -289,9 +291,9 @@ constructeur, fera foi.**
 
 | Élément | Attend |
 |---|---|
-| Correcteurs des cinq variantes en R1 et R2, carte des marges | §9.1, points de réglage |
-| Procédé du PCMC (modèle de Ridley avec rampe) et des hybrides | §9.5, chaîne de consigne |
-| Revoir §4.5 et §4.7 du plan après le constat B.1, et le critère de bascule après B.2 | décision du concepteur |
+| Correcteurs des deux lois en R1 et R2 (type III et PI, 1 kHz, MP ≥ 45°), carte des marges, vérification au coin 11 V / 12,6 V | rien : décisions prises le 2026-12-12 |
+| Procédé du PCMC (modèle de Ridley avec rampe, et DCM pour R2), avec le retard du filtre RC-RC | rien : chaîne de consigne déclarée le 2026-12-12 |
+| ~~Revoir §4.5 et §4.7~~ | sans objet : hybrides reportés (révision 4) |
 
 ## G. Revue du gendarme, 2026-11-28
 
