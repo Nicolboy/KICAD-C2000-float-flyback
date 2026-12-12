@@ -70,7 +70,7 @@ T_TRIP = 46e-9 + 20e-9 + 15e-9 + 23e-9 + 20e-9   # §2.2, = 124 ns
 SE = 0.63e6                      # A/s, Se = m2/2 au coin 11 V / 12,6 V (§4.6)
 V_REF_CONS = 2.5                 # amplitude du PWM de consigne : tampon sur la réf. ATL431 (§9 point 10)
 F_CONS = FSW                     # PWM de consigne à fsw, synchronisé (§2.3)
-FP_RCRC = (5e3, 20e3)            # POSÉ : pôle de chaque cellule du RC-RC passif, cellules égales
+FP_RCRC = (10e3, 15e3, 20e3)     # POSÉ, balayé ; 15 kHz retenu par le concepteur (2026-12-12)
 
 GRILLE = [("parallèle", 2.1, v) for v in (5.5, 6.3)] + \
          [("série", 8.4, v) for v in (5.5, 9.0, 12.6)]

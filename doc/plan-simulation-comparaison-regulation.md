@@ -86,7 +86,7 @@ dans un balayage (§7, étape 4), et ne reste pas une simple ligne de liste.
 |---|---|---|
 | PWM de consigne | **200 kHz = fsw, synchronisé sur EPWM3**, HRPWM si la voie l'a. Résolution : 750 pas de 6,67 ns, plus le HRPWM | **concepteur, 2026-12-12** : « précision donc faible fréquence, et synchronisé pour éviter les fréquences de battement ». fsw est la plus basse fréquence possible : à fsw/N, l'ondulation résiduelle se répète tous les N cycles, ce qui injecte une sous-harmonique (`piste-regulation-courant-crete.md` §7, défaut 1). La synchronisation supprime le battement, **pas le couplage** : l'ondulation est lue à t_trip = D·T + t_d, donc elle dépend de D, du rapport cyclique de consigne et de la phase φ, qui bougent avec la boucle externe (gendarme, révision 4, P6). Ce n'est **pas** un décalage fixe |
 | Isolateur | ISO7710 | 18,5 ns, `iso7710.pdf` p.14 : **non vérifié dans le dépôt**, faute de YAML |
-| Filtre | 2ᵉ ordre ; fc **balayée de 5 à 20 kHz** | **POSÉ**. Il faut un compromis entre l'ondulation résiduelle à 200 kHz et la bande de la boucle de tension |
+| Filtre | RC-RC, **pôles à 15 kHz** pour le réglage, balayés à 10 et 20 kHz | **concepteur**, 2026-12-12 : à 10 kHz, le PCMC plafonne vers 55° de MP à 2 kHz. Ondulation résiduelle d'environ 36 mA crête (étape 0, §F) |
 | Pleine échelle | **à redimensionner à l'étape 0, rampe comprise.** La consigne vaut Ipk × 110 mV/A + Se·t_on. Avec 0,85 V, le point 11 V / 6,3 V en parallèle prend 98,6 à 99,9 % de l'échelle : le correcteur sature sans marge (gendarme, révision 4, P1). Ordre de grandeur : 0,927 V (le courant de protection) plus Se·t_on,max, soit environ 1,1 à 1,2 V | **POSÉE**, balayée |
 | Phase φ de la consigne par rapport à EPWM3 | à déclarer ; **balayée sur au moins 8 valeurs** à l'étape 4 | **POSÉE** |
 | Topologie et Q du filtre | **RC-RC passif**, Q < 0,5, chargé par l'entrée à haute impédance de COMP_REG. Le retard de groupe se calcule à l'étape 0 pour chaque fc balayée | **concepteur**, 2026-12-12 (§9, point 9) |
@@ -500,8 +500,11 @@ vérification des marges** pour les deux lois, sans réglage propre
 **Correcteurs** (concepteur, 2026-12-12, §9 point 12) :
 - VMC : un type III (PID avec un pôle), qui compense le double pôle LC ;
 - PCMC : un PI avec un pôle ;
-- fréquence de coupure commune : 1 kHz ;
-- marge de phase cible : MP ≥ 45°.
+- fréquence de coupure commune : **2 kHz**. 1 kHz tombe sur la résonance
+  LC du VMC en CCM (0,9 à 1,06 kHz) : aucun type III n'y donne un
+  croisement unique (étape 0, §H.3). Décision du concepteur, 2026-12-12 ;
+- marge de phase : **60°** pour les deux lois, avec un minimum de 45° sur
+  toute la grille.
 
 Chaque loi est réglée à la même fréquence de coupure et à la même marge de
 phase, **en deux points distincts** :
@@ -596,16 +599,16 @@ Chaque étape a sa formule fermée, sa valeur attendue et sa tolérance.
 11. ~~Coin 11 V / 12,6 V~~ : **point de vérification des marges, sans
     réglage propre** (concepteur, 2026-12-12).
 12. ~~Correcteurs~~ : **type III pour le VMC, PI avec un pôle pour le
-    PCMC ; fréquence de coupure commune 1 kHz ; MP ≥ 45°** (concepteur,
-    2026-12-12). La comparaison à la bande maximale de chaque loi reste
+    PCMC ; coupure commune à 2 kHz (1 kHz est impossible, étape 0 §H.3) ;
+    MP de 60°, minimum 45°** (concepteur, 2026-12-12). La comparaison à la bande maximale de chaque loi reste
     faite en plus (§6.1).
 
 **Ce qui bloque quoi** (revue de la révision 2) :
 - **L'étape 0 peut démarrer dès maintenant** pour la carte des modes, les
   procédés petits signaux du VMC, la table des constantes de temps et les
   valeurs attendues de l'étape 4.
-- Les **correcteurs** et le **procédé du PCMC** sont débloqués : les
-  points 1, 9, 10 et 12 sont tranchés. Il reste à les écrire à l'étape 0.
+- Les **correcteurs** et le **procédé du PCMC** sont écrits (étape 0,
+  §H, 2026-12-12). Ils attendent la revue du gendarme.
 - **L'étape 1** peut démarrer (recevable), une fois sa fiche `banc.toml`
   remplie.
 - Les points 2, 3 et 4 ne bloquent pas avant l'étape 3.

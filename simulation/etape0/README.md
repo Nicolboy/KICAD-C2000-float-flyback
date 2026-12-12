@@ -3,7 +3,7 @@
 Plan : [`doc/plan-simulation-comparaison-regulation.md`](../../doc/plan-simulation-comparaison-regulation.md), §7.
 Script : [`etape0_analytique.py`](etape0_analytique.py). Sorties :
 [`etape0_grille.csv`](etape0_grille.csv), [`etape0_resultats.json`](etape0_resultats.json).
-Daté du 2026-11-28. **Aucune simulation SPICE** : uniquement des formules
+Daté du 2026-11-28, complété le 2026-12-12 (§H). **Aucune simulation SPICE** : uniquement des formules
 fermées.
 
 **Ce qui est couvert :**
@@ -275,8 +275,8 @@ idéal, le pas est fixé par les fronts imposés.
 | Quantification HRPWM | pas de Vout de 3,2 mV en R1 |
 | Retards de coupure (124 ns) | dépassement m₁·t_d de 0,14 A à 11 V, 0,31 A à 25 V |
 | Pleine échelle de consigne, rampe comprise (révision 4) | **1,11 V** : 0,927 V pour 8,43 A, plus 0,19 V de rampe (69 mV/µs × 2,69 µs, le t_on le plus long de la grille) |
-| Ondulation de consigne : PWM à 200 kHz, RC-RC passif, d_ref = 0,5 | **4 mA crête** avec des pôles à 5 kHz, **64 mA** avec des pôles à 20 kHz. Lue à t_trip, elle dépend de D, de d_ref et de φ : ce n'est pas un décalage fixe |
-| Coût du filtre de consigne dans la boucle à 1 kHz | **23°** avec des pôles à 5 kHz, **6°** avec des pôles à 20 kHz ; retard de groupe 64 µs et 16 µs |
+| Ondulation de consigne : PWM à 200 kHz, RC-RC passif, d_ref = 0,5 | **16, 36 et 64 mA crête** avec des pôles à 10, 15 (retenu) et 20 kHz. Lue à t_trip, elle dépend de D, de d_ref et de φ : ce n'est pas un décalage fixe |
+| Coût du filtre de consigne dans la boucle à 1 kHz | **11, 7,6 et 5,7°** avec des pôles à 10, 15 et 20 kHz ; retard de groupe de 32, 21 et 16 µs. À 2 kHz, la coupure retenue (§H.3), le coût double à peu près |
 | ESR, 1× et 0,5× le max | zéro à 74 kHz et 148 kHz |
 
 **Le clamp mérite une remarque.** Vc est pris égal à Vbr, qui est mesuré à
@@ -287,12 +287,252 @@ dépend de la fuite typique de 0,40 µH et ignore la part d'énergie que la
 résonance restitue. **La valeur mesurée à l'étape 5, avec les modèles
 constructeur, fera foi.**
 
+## H. Procédé PCMC, correcteurs et carte des marges (révision 4)
+
+Script : [`etape0_pcmc_correcteurs.py`](etape0_pcmc_correcteurs.py).
+Sorties : [`etape0_pcmc_correcteurs.json`](etape0_pcmc_correcteurs.json),
+[`etape0_marges.csv`](etape0_marges.csv),
+[`etape0_boucles.png`](etape0_boucles.png). Daté du 2026-12-12.
+
+### H.1 Méthode : un modèle échantillonné exact
+
+Le circuit est celui de l'étape 1 :
+- interrupteur et diode idéaux, k = 1 ;
+- Rp et Rs ;
+- Cout et son ESR ;
+- charge R, Vin raide.
+
+Sur une période, il est affine par morceaux (conduction, démagnétisation,
+repos en DCM). Chaque morceau s'intègre exactement par une exponentielle
+de matrice. On obtient l'application d'un cycle au suivant :
+
+$$\Large x_{n+1} = F(x_n, u_n), \qquad x = \left[\,i_{vallée},\ v_{C}\,\right]$$
+
+La commande u est le rapport cyclique en VMC, et la consigne de courant
+i_c en PCMC. En PCMC, Q1 s'ouvre quand $i(t) + S_e t = i_c$, après le
+blanking, puis un retard pur $t_d$ = 124 ns. Le modèle est linéarisé
+autour du régime établi. Ce régime est trouvé par Newton, qui converge
+aussi quand il est instable :
+
+$$\Large G(z) = C\,(zI - A)^{-1} B, \qquad z = e^{j\omega T}$$
+
+Ce modèle porte d'office l'échantillonnage du PCMC (la sous-harmonique) et
+le passage CCM/DCM, sans formule de Ridley à choisir. En DCM, le courant
+est nul à chaque début de cycle. La ligne du courant dans A et B est donc
+nulle, et G se réduit à $b_1/(z-d)$ : la non-différentiabilité au
+passage du DCM n'entre pas dans la linéarisation.
+
+**Prémisses du modèle :**
+- **la sortie est la tension du condensateur $v_C$, pas $v_{out}$.** Le
+  zéro d'ESR (74,2 kHz) n'est pas dans G ; c'est aussi la grandeur mesurée
+  par la boucle. L'ondulation ESR·iL, repliée par l'échantillonnage de la
+  mesure, n'y est donc pas non plus ;
+- η n'est pas modélisé, seules les pertes Rp et Rs le sont. Au coin 11 V /
+  12,6 V, Ipk vaut 4,71 A ici, contre 5,22 A sur la grille du §A ;
+- blanking 200 ns et Dmax = 0,75, POSÉS. Ni l'un ni l'autre ne mord sur la
+  grille : t_on vaut au moins 0,76 µs (plancher 0,32 µs), et D au plus
+  0,54 ;
+- Se = 0,63 A/µs, rampe linéaire qui démarre à l'allumage, POSÉ ;
+- second étage du RC-RC à impédance ×10, donc deux pôles quasi
+  indépendants, POSÉ.
+
+**Classification des modes sans η.** Elle diffère du §A sur trois points,
+tous à la frontière CCM/DCM :
+
+| Point | §A (avec η) | Modèle (sans η) |
+|---|---|---|
+| série 15 V / 5,5 V | CCM, Ival 41 mA | DCM |
+| série 25 V / 9 V | CCM, Ival 50 mA | DCM |
+| série 20 V / 9 V | CCM, Ival 266 mA | CCM, Ival 4 mA |
+
+Le petit signal n'y vaut que pour des perturbations de quelques mA. Ces
+trois points sont marqués **frontière** : ils comptent dans la carte des
+marges, mais n'entrent dans aucune conclusion de régime. Ils ne servent
+pas de point de test à l'étape 1. Ailleurs, la carte compte 4 points DCM
+(série 15, 20 et 25 V / 5,5 V, série 25 V / 9 V), contre 2 au §A.
+
+### H.2 Recoupements contre des formules fermées
+
+| Grandeur | Modèle | Formule | Écart |
+|---|---|---|---|
+| Valeur propre du courant, coin 11 V / 12,6 V, sans rampe | −1,155 | $-m_2/m_1$ = −1,145 | 0,8 % (chutes Rp, Rs) |
+| Même, avec Se = 0,63 A/µs | −0,369 | $-(m_2 - S_e)/(m_1 + S_e)$ = −0,364 | 0,005 |
+| Pôle BF du PCMC en R1 (CCM) | 59,5 Hz | 59,4 Hz (ci-dessous) | 0,2 % |
+| Gain statique du PCMC en R1 | 2,183 V/A | $(1-D)/(C\,\omega_p)$ = 2,194 V/A | 0,5 % |
+| Pôle BF du PCMC en R2 (DCM) | 57,3 Hz | $2/(2\pi R C)$ = 57,4 Hz | 0,2 % |
+| Procédé VMC en R1, de 10 Hz à 1 kHz | — | modèle moyen du §C | ≤ 0,4 dB, ≤ 0,2° |
+| Procédé VMC en R2 (DCM), de 10 Hz à 1 kHz | — | modèle moyen du §C | 0,64 dB : le §C inclut η, donc D = 0,165 au lieu de 0,152, soit 20·log(0,165/0,152) = 0,67 dB |
+
+Le pôle du PCMC en CCM vient d'un bilan de charge moyen, avec
+$i_L = i_c - S_e D T - \Delta I/2$ :
+
+$$\Large \omega_p = \frac{1+D}{RC} + \frac{(1-D)^3\,T}{C}\left(\frac{1}{2L} + \frac{S_e}{V_{in}}\right)$$
+
+D y est pris égal à $t_{on}/T$ du régime établi du modèle. Avec
+$D = V_{out}/(V_{in}+V_{out})$, il varie de 0,5 %.
+
+Le premier terme seul, la formule courante, donne 41,9 Hz. Le second, dû
+à l'ondulation et à la rampe, ajoute 17,5 Hz. Le modèle sans rampe donne
+51,5 Hz, et la formule aussi. Sur les 17 points CCM de la grille, la
+formule et le modèle s'accordent à 0,4 % près (contrôle du gendarme). Ce
+recoupement valide la linéarisation et le calcul, pas les hypothèses
+physiques, qui sont communes aux deux.
+
+À 5 kHz, le modèle échantillonné et le modèle moyen du VMC s'écartent de
+5,8° en R1 et de 8,3° en R2. Ces écarts se décomposent ainsi :
+- **3,9° viennent du zéro d'ESR**, présent dans le modèle moyen (sortie
+  $v_{out}$) et absent du modèle échantillonné (sortie $v_C$) ;
+- **il reste 1,9° en R1 et 4,4° en R2.** C'est l'ordre de grandeur du
+  retard d'échantillonnage (T/2 vaut 4,5° à 5 kHz), mais ce n'est pas
+  vérifié.
+
+Ni le module, ni la phase, ni l'effet du retard $t_d$ du PCMC n'ont de
+recoupement indépendant au-delà de α, du pôle et du gain statique. Cela se
+tranche à l'étape 3, par injection.
+
+### H.3 La coupure commune de 1 kHz était impossible
+
+En CCM, le procédé du VMC a une résonance LC de 0,9 à 1,06 kHz, avec Q
+voisin de 2 à 2,4 (§C). Une coupure à 1 kHz tombe dessus. Aucun correcteur
+de type III n'y donne un croisement unique : la recherche s'arrêtait sur
+un croisement à 200 Hz, avec une remontée au-dessus de 0 dB à la
+résonance.
+
+**Décision du concepteur (2026-12-12) :**
+- coupure commune à **2 kHz**, au-dessus de la résonance ;
+- **MP = 60°** pour les deux lois ;
+- pôles du RC-RC de consigne à **15 kHz** : à 10 kHz, le PCMC plafonne à
+  environ 55° à 2 kHz.
+
+L'ondulation de consigne passe à environ 36 mA crête (§F).
+
+### H.4 Correcteurs
+
+Ils sont réglés au retard numérique de 1,5 T. La recherche sur grille
+retient les gabarits qui donnent fc = 2 kHz ± 10 %, MP = 60° ± 3°, un seul
+croisement et MG ≥ 6 dB. Parmi eux, elle garde celui qui a la plus grande
+marge de gain.
+
+| Correcteur | Gabarit | fc | MP | MG |
+|---|---|---|---|---|
+| VMC réglé en R1 | type III : zéros 204 et 949 Hz, pôles 60 et 80 kHz | 1,99 kHz | 61° | 19,0 dB |
+| VMC réglé en R2 | type III : zéros 204 Hz et 3 kHz, pôles 2 et 80 kHz | 1,99 kHz | 62° | 18,8 dB |
+| PCMC réglé en R1 | PI, zéro 54 Hz, pôle 80 kHz | 1,99 kHz | 61° | 11,3 dB |
+| PCMC réglé en R2 | PI, zéro 37 Hz, pôle 80 kHz | 1,99 kHz | 63° | 11,9 dB |
+
+**Les bords de la grille :**
+- **VMC réglé en R1 : les pôles hauts sont une contrainte de faisabilité**,
+  pas seulement un choix de marge de gain. Avec des pôles limités à
+  20 kHz, aucun gabarit ne tient fc, la MP et MG ≥ 6 dB. Limités à 30 kHz,
+  il en reste 13, et la meilleure MG tombe de 19,0 à 16,5 dB. Des pôles à
+  60 et 80 kHz, soit 0,3 à 0,4 fsw, ne sont pas réalisables tels quels par
+  un correcteur numérique à 200 kHz (étape 3 bis).
+- **VMC réglé en R2 : le gabarit est dégénéré.** Son pôle à 2 kHz est
+  sous son zéro à 3 kHz, et tous deux sont aux bords de la grille. Il
+  n'a aucune valeur de conception. Il sert à montrer qu'aucun type III
+  réglé en DCM ne tient en CCM (§H.5).
+- **PCMC : pas de biais notable.** Le zéro est intérieur à la grille
+  (5 Hz à 1 kHz). Quand le pôle passe de 18 à 80 kHz, la meilleure MG ne
+  varie que de 1,4 dB.
+
+Le gain de boucle du VMC réglé en R1 redescend à +4 dB vers 300 Hz, puis
+remonte de 12 dB à la résonance (figure). Sur 7 points CCM de la grille,
+la boucle repasse sous 0 dB avant la résonance, ce qui donne **deux
+croisements** : à 135 à 314 Hz, puis à 1,8 à 2,7 kHz.
+
+### H.5 Carte des marges : 21 points (la grille plus le coin), retard de 1 et 1,5 T
+
+Les marges sont calculées à tous les croisements de |L| = 1 :
+- **fc** est le dernier croisement descendant ;
+- **MP** est la plus petite marge de phase sur tous les croisements ;
+- **MG** est lue au premier passage de la phase par −180° au-delà de fc.
+  Pour une boucle instable, cette MG n'a pas de sens et n'est pas citée.
+
+Deux critères sont comptés :
+- **marges** : MP ≥ 45° et MG ≥ 6 dB, ce qui vaut stabilité avec marges.
+  Le critère de Nyquist du gendarme, appliqué à la version précédente du calcul, donnait les mêmes comptes, et ces comptes n'ont pas changé ;
+- **conforme** : les marges, avec en plus un seul croisement, pour que fc
+  ne soit pas ambiguë.
+
+| Correcteur | Marges | Conformes | MP | MG min | fc sur la grille |
+|---|---|---|---|---|---|
+| VMC réglé en R1 | **42 / 42** | **28 / 42** : 14 lignes à deux croisements (7 points CCM × 2 retards) | 58 à 72° | 14,9 dB | **CCM : 1,6 à 3,1 kHz. DCM : 82 à 94 Hz** (67 Hz au point frontière série 15 V / 5,5 V) |
+| VMC réglé en R2 (DCM) | **8 / 42** : **instable sur les 34 lignes CCM** | 8 / 42 | CCM : −36 à −49° à 1 T, −41 à −57° à 1,5 T | — | — |
+| PCMC réglé en R1, pôles à 15 kHz | **42 / 42** | 42 / 42 | 50 à 67° | 7,9 dB | **1,7 à 2,9 kHz** |
+| PCMC réglé en R2, pôles à 15 kHz | **42 / 42** | 42 / 42 | 51 à 68° | 8,2 dB | 1,7 à 2,9 kHz |
+| PCMC, pôles à 10 kHz | 37 et 39 / 42 : échecs à 20 et 25 V en parallèle (MP 42 à 44°) | idem | — | — | — |
+| PCMC, pôles à 20 kHz | 42 / 42 | 42 / 42 | 55 à 71° | 8,7 dB | — |
+
+Au coin 11 V / 12,6 V, avec des pôles à 15 kHz :
+- VMC réglé en R1 : MP 63 à 64°, MG 21 à 22 dB ;
+- PCMC réglé en R1 : MP 65 à 66°, MG 12 à 13 dB.
+
+**À retenir, sur ce modèle nominal sans η, avec l'ESR maximale et Vin
+raide :**
+1. **Le PCMC tient sa bande sur toute la grille, avec un seul
+   correcteur.** Sa coupure reste entre 1,7 et 2,9 kHz, en CCM comme en
+   DCM, quel que soit le point de réglage (R1 ou R2).
+2. **Le VMC réglé en CCM tient ses marges partout, mais pas sa bande.** En
+   CCM, sa coupure va de 1,6 à 3,1 kHz. Aux deux points DCM hors
+   frontière (série 20 et 25 V / 5,5 V), elle tombe à 82 et 94 Hz : c'est
+   un saut d'un mode à l'autre, pas une dispersion continue. Les points
+   frontière donnent 67 Hz (série 15 V / 5,5 V) et 94 Hz (série
+   25 V / 9 V).
+   Sur 7 points CCM, la coupure est ambiguë (deux croisements).
+3. **Un VMC réglé en DCM est instable en CCM**, sur les 34 lignes CCM.
+   C'est vrai pour la famille type III et les bornes de cette grille :
+   sur les 62 gabarits recevables de la recherche en R2, aucun n'est
+   conforme au coin 11 V / 12,6 V (contrôle du gendarme). La robustesse du
+   VMC dépend donc du point de réglage (R1 : 42/42, R2 : 8/42), alors que
+   le PCMC y est indifférent. Le correcteur fixe du VMC doit être réglé en
+   CCM. Lui donner un réglage par mode supposerait de détecter le mode,
+   ce qui est une hypothèse de conception, pas une mesure.
+4. **Le VMC a plus de marge de gain** : 15 à 19 dB, contre 8 à 12 dB pour
+   le PCMC. Le filtre de consigne et le retard de l'AMC0311R pèsent sur le
+   PCMC. À pôles comparables (≤ 30 kHz), l'écart n'est plus que d'environ
+   6 dB.
+
+**Réserves :**
+- **Valeurs nominales seulement.** Il n'y a pas de balayage de L ni de C,
+  alors que le pic du VMC à 1 kHz est à moins d'une octave de la coupure.
+  Il n'y a pas non plus le balayage Rds à chaud ×2 que le §C annonçait
+  avant la conception du correcteur.
+- **Le critère « MP ≥ 45°, MG ≥ 6 dB » ne contient pas de bande
+  passante** : un VMC à moins de 100 Hz passe « marges ». La bande se lit dans la
+  colonne fc.
+- **La seconde comparaison du §6.1 n'est pas faite** : chaque loi à sa
+  bande maximale.
+- **La boucle est un procédé échantillonné G(z) combiné à une chaîne
+  continue** (mesure, correcteur, filtre de consigne). C'est acceptable à
+  fc = fsw/100, mais ce n'est pas la boucle réelle. À reprendre à
+  l'étape 3 bis :
+  - G(z) contient déjà environ T de latence. Le retard t_dig de 1 à 1,5 T
+    peut compter deux fois le bloqueur du modulateur, ce qui est
+    conservateur : 3,6° par T à 2 kHz. **Définir t_dig avant l'étape 3
+    bis** (calcul seul, ou calcul plus bloqueur) ;
+  - l'instant d'échantillonnage de la mesure n'est pas modélisé ;
+  - la consigne continue est lue en t_trip : le bloqueur du PWM de
+    consigne et le décalage D·T sont ignorés, soit environ 1,7° à 2 kHz en
+    R1 ;
+  - le correcteur doit passer en z (Tustin, avec la déformation des
+    fréquences), avec le repliement par la chaîne de l'AMC à 120 kHz ;
+  - la quantification HRPWM n'y est pas.
+
+**Ce que ces chiffres ne disent pas encore :**
+- la robustesse aux tolérances (L, C, Rds à chaud) ;
+- l'effet du blanking et de Dmax en charge très légère ;
+- l'ondulation de consigne lue à t_trip (étape 4) ;
+- la rampe exponentielle ;
+- le comportement réel du correcteur échantillonné (étape 3 bis) ;
+- une supériorité de l'une des lois au-delà de ces marges.
+
 ## Ce qui reste de l'étape 0
 
 | Élément | Attend |
 |---|---|
-| Correcteurs des deux lois en R1 et R2 (type III et PI, 1 kHz, MP ≥ 45°), carte des marges, vérification au coin 11 V / 12,6 V | rien : décisions prises le 2026-12-12 |
-| Procédé du PCMC (modèle de Ridley avec rampe, et DCM pour R2), avec le retard du filtre RC-RC | rien : chaîne de consigne déclarée le 2026-12-12 |
+| ~~Correcteurs des deux lois, carte des marges, vérification au coin~~ | **fait** (§H), à 2 kHz et 60° au lieu de 1 kHz (§H.3) |
+| ~~Procédé du PCMC~~ | **fait** (§H) : modèle échantillonné exact, recoupé contre α et le pôle BF |
+| Rampe exponentielle (valeurs R et C) et budget de courant de l'ATL431 | dimensionnement de la chaîne de consigne |
 | ~~Revoir §4.5 et §4.7~~ | sans objet : hybrides reportés (révision 4) |
 
 ## G. Revue du gendarme, 2026-11-28

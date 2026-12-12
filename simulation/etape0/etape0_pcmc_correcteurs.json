@@ -1,0 +1,496 @@
+{
+ "prémisses": {
+  "T_BLANK": 2e-07,
+  "D_MAX": 0.75,
+  "SE_A_par_us": 0.63,
+  "T_D_ns": 124.0,
+  "V_FS": 1.1136265827632357,
+  "FC": 2000.0,
+  "PM_MIN": 45.0,
+  "MG_MIN": 6.0
+ },
+ "recoupement_alpha_coin_11V_12V6": {
+  "Se = 0.00 A/µs": {
+   "valeurs_propres": [
+    -1.1550388867228274,
+    0.9984321026837994
+   ],
+   "valeur_propre_courant": -1.1550388867228274,
+   "alpha_formule": -1.1454545454545453,
+   "mode": "CCM",
+   "ipk": 4.710551457063414,
+   "ival": 1.780198677921221
+  },
+  "Se = 0.63 A/µs": {
+   "valeurs_propres": [
+    -0.36871584461800333,
+    0.9982187826593357
+   ],
+   "valeur_propre_courant": -0.36871584461800333,
+   "alpha_formule": -0.36416184971098253,
+   "mode": "CCM",
+   "ipk": 4.710551457065519,
+   "ival": 1.7801986779227117
+  }
+ },
+ "recoupement_vmc": {
+  "R1": {
+   "10 Hz": {
+    "ech_dB": 34.02155870364063,
+    "moy_dB": 34.201707422359135,
+    "ech_deg": -0.237255121837561,
+    "moy_deg": -0.22120657871480867
+   },
+   "100 Hz": {
+    "ech_dB": 34.09090469846361,
+    "moy_dB": 34.272104512276066,
+    "ech_deg": -2.3912996388030856,
+    "moy_deg": -2.2307095664999617
+   },
+   "1000 Hz": {
+    "ech_dB": 41.71396013638548,
+    "moy_dB": 42.10029364902386,
+    "ech_deg": -74.44883839578398,
+    "moy_deg": -74.19638837786053
+   },
+   "5000 Hz": {
+    "ech_dB": 7.510448033584093,
+    "moy_dB": 7.642634938277033,
+    "ech_deg": 179.94500106026237,
+    "moy_deg": -174.29844057967335
+   },
+   "D_ech": 0.4591436011716723,
+   "D_moy": 0.4592199488584155
+  },
+  "R2": {
+   "10 Hz": {
+    "ech_dB": 31.009352603488402,
+    "moy_dB": 30.34539728365531,
+    "ech_deg": -9.916718316094034,
+    "moy_deg": -9.872368882761466
+   },
+   "100 Hz": {
+    "ech_dB": 25.06441457770992,
+    "moy_dB": 24.418353188366236,
+    "ech_deg": -60.298071864968165,
+    "moy_deg": -60.060404522803054
+   },
+   "1000 Hz": {
+    "ech_dB": 6.281810788172192,
+    "moy_dB": 5.642216281822923,
+    "ech_deg": -87.62355482604393,
+    "moy_deg": -85.9418055787579
+   },
+   "5000 Hz": {
+    "ech_dB": -7.675372271448606,
+    "moy_dB": -8.3045754201671,
+    "ech_deg": -93.8453197981261,
+    "moy_deg": -85.48692758519674
+   },
+   "D_ech": 0.15244051318615676,
+   "D_moy": 0.16466586148432635
+  }
+ },
+ "pole_pcmc": {
+  "R1": {
+   "mode": "CCM",
+   "f_3dB_modele": 59.529488872932546,
+   "gain_bf_formule_V_par_A": 2.194266625928259,
+   "D_ton_sur_T": 0.45914360115435315,
+   "f_pole_formule": 59.43862723330878,
+   "gain_bf_V_par_A": 2.1826622780293152,
+   "ipk": 4.487917633921816,
+   "ic": 5.6717351931939834
+  },
+  "R2": {
+   "mode": "DCM",
+   "f_3dB_modele": 57.29063479881964,
+   "gain_bf_formule_V_par_A": null,
+   "D_ton_sur_T": 0.1524405131717523,
+   "f_pole_formule": 57.41520313560438,
+   "gain_bf_V_par_A": 2.3071553425293345,
+   "ipk": 1.9033295013941371,
+   "ic": 1.9960476210206801
+  }
+ },
+ "correcteurs": {
+  "vmc_R1": {
+   "marges": {
+    "fc": 1994.0521785701806,
+    "pm": 61.357507088606596,
+    "pm_fc": 61.357507088606596,
+    "mg": 18.951293997461292,
+    "n_croisements": 1
+   },
+   "params": [
+    204.38762071738833,
+    948.6832980505142,
+    60000.0,
+    80000.0
+   ],
+   "k": 136.75015189556558,
+   "t_dig_T": 1.5,
+   "fp_cons": null
+  },
+  "pcmc_R1": {
+   "marges": {
+    "fc": 1994.0521785701806,
+    "pm": 61.154985683756706,
+    "pm_fc": 61.154985683756706,
+    "mg": 11.343180877175028,
+    "n_croisements": 1
+   },
+   "params": [
+    53.76086023265767,
+    80000.0
+   ],
+   "k": 7.359025072665755,
+   "t_dig_T": 1.5,
+   "fp_cons": 15000.0
+  },
+  "vmc_R2": {
+   "marges": {
+    "fc": 1994.0521785701806,
+    "pm": 61.96090479776508,
+    "pm_fc": 61.96090479776508,
+    "mg": 18.789318407313097,
+    "n_croisements": 1
+   },
+   "params": [
+    204.38762071738833,
+    3000.0,
+    2000.0,
+    80000.0
+   ],
+   "k": 6897.191770245542,
+   "t_dig_T": 1.5,
+   "fp_cons": null
+  },
+  "pcmc_R2": {
+   "marges": {
+    "fc": 1994.0521785701806,
+    "pm": 62.90009964764921,
+    "pm_fc": 62.90009964764921,
+    "mg": 11.949798754559314,
+    "n_croisements": 1
+   },
+   "params": [
+    37.30563918270355,
+    80000.0
+   ],
+   "k": 7.206263776386556,
+   "t_dig_T": 1.5,
+   "fp_cons": 15000.0
+  }
+ },
+ "pire_cas": {
+  "vmc_R1": {
+   "pm_min": {
+    "correcteur": "vmc_R1",
+    "point": "ser_25V_12.6V",
+    "mode_conduction": "CCM",
+    "t_dig_T": 1.5,
+    "fp_cons_kHz": null,
+    "fc_Hz": 2903.300622058652,
+    "pm_deg": 58.28040160678596,
+    "mg_dB": 15.090199324738233,
+    "n_croisements": 1,
+    "marges_ok": true,
+    "conforme": true
+   },
+   "mg_min": {
+    "correcteur": "vmc_R1",
+    "point": "par_25V_6.3V",
+    "mode_conduction": "CCM",
+    "t_dig_T": 1.5,
+    "fp_cons_kHz": null,
+    "fc_Hz": 3086.9503042127244,
+    "pm_deg": 59.80332686885646,
+    "mg_dB": 14.943138750607153,
+    "n_croisements": 1,
+    "marges_ok": true,
+    "conforme": true
+   },
+   "sans_croisement": [],
+   "coin": {
+    "correcteur": "vmc_R1",
+    "point": "coin_ser_11V_12.6V",
+    "mode_conduction": "CCM",
+    "t_dig_T": 1.5,
+    "fp_cons_kHz": null,
+    "fc_Hz": 1584.3291132132995,
+    "pm_deg": 62.54516075642891,
+    "mg_dB": 21.073693981186054,
+    "n_croisements": 1,
+    "marges_ok": true,
+    "conforme": true
+   },
+   "conformes": 28,
+   "marges_ok": 42,
+   "total": 42
+  },
+  "pcmc_R1": {
+   "pm_min": {
+    "correcteur": "pcmc_R1",
+    "point": "par_25V_5.5V",
+    "mode_conduction": "CCM",
+    "t_dig_T": 1.5,
+    "fp_cons_kHz": 10.0,
+    "fc_Hz": 2815.6144912467394,
+    "pm_deg": 41.6359832225269,
+    "mg_dB": 6.702484556877288,
+    "n_croisements": 1,
+    "marges_ok": false,
+    "conforme": false
+   },
+   "mg_min": {
+    "correcteur": "pcmc_R1",
+    "point": "par_25V_5.5V",
+    "mode_conduction": "CCM",
+    "t_dig_T": 1.5,
+    "fp_cons_kHz": 10.0,
+    "fc_Hz": 2815.6144912467394,
+    "pm_deg": 41.6359832225269,
+    "mg_dB": 6.702484556877288,
+    "n_croisements": 1,
+    "marges_ok": false,
+    "conforme": false
+   },
+   "sans_croisement": [],
+   "coin": {
+    "correcteur": "pcmc_R1",
+    "point": "coin_ser_11V_12.6V",
+    "mode_conduction": "CCM",
+    "t_dig_T": 1.5,
+    "fp_cons_kHz": 10.0,
+    "fc_Hz": 1684.5466159611726,
+    "pm_deg": 58.58764729795156,
+    "mg_dB": 11.141587140462567,
+    "n_croisements": 1,
+    "marges_ok": true,
+    "conforme": true
+   },
+   "conformes": 121,
+   "marges_ok": 121,
+   "total": 126
+  },
+  "vmc_R2": {
+   "pm_min": {
+    "correcteur": "vmc_R2",
+    "point": "par_25V_6.3V",
+    "mode_conduction": "CCM",
+    "t_dig_T": 1.5,
+    "fp_cons_kHz": null,
+    "fc_Hz": 8690.397831000277,
+    "pm_deg": -57.06019903471571,
+    "mg_dB": 39.3976206638179,
+    "n_croisements": 1,
+    "marges_ok": false,
+    "conforme": false
+   },
+   "mg_min": {
+    "correcteur": "vmc_R2",
+    "point": "ser_25V_5.5V",
+    "mode_conduction": "DCM",
+    "t_dig_T": 1.5,
+    "fp_cons_kHz": null,
+    "fc_Hz": 1994.0521785701806,
+    "pm_deg": 61.96090479776508,
+    "mg_dB": 18.789318407313097,
+    "n_croisements": 1,
+    "marges_ok": true,
+    "conforme": true
+   },
+   "sans_croisement": [],
+   "coin": {
+    "correcteur": "vmc_R2",
+    "point": "coin_ser_11V_12.6V",
+    "mode_conduction": "CCM",
+    "t_dig_T": 1.5,
+    "fp_cons_kHz": null,
+    "fc_Hz": 5833.041385657367,
+    "pm_deg": -46.19904892079754,
+    "mg_dB": 40.49374469775706,
+    "n_croisements": 1,
+    "marges_ok": false,
+    "conforme": false
+   },
+   "conformes": 8,
+   "marges_ok": 8,
+   "total": 42
+  },
+  "pcmc_R2": {
+   "pm_min": {
+    "correcteur": "pcmc_R2",
+    "point": "par_25V_5.5V",
+    "mode_conduction": "CCM",
+    "t_dig_T": 1.5,
+    "fp_cons_kHz": 10.0,
+    "fc_Hz": 2772.7696009000456,
+    "pm_deg": 42.76989773147025,
+    "mg_dB": 6.88492783162552,
+    "n_croisements": 1,
+    "marges_ok": false,
+    "conforme": false
+   },
+   "mg_min": {
+    "correcteur": "pcmc_R2",
+    "point": "par_25V_5.5V",
+    "mode_conduction": "CCM",
+    "t_dig_T": 1.5,
+    "fp_cons_kHz": 10.0,
+    "fc_Hz": 2772.7696009000456,
+    "pm_deg": 42.76989773147025,
+    "mg_dB": 6.88492783162552,
+    "n_croisements": 1,
+    "marges_ok": false,
+    "conforme": false
+   },
+   "sans_croisement": [],
+   "coin": {
+    "correcteur": "pcmc_R2",
+    "point": "coin_ser_11V_12.6V",
+    "mode_conduction": "CCM",
+    "t_dig_T": 1.5,
+    "fp_cons_kHz": 10.0,
+    "fc_Hz": 1646.2429269161694,
+    "pm_deg": 59.87107609750153,
+    "mg_dB": 11.324049595375305,
+    "n_croisements": 1,
+    "marges_ok": true,
+    "conforme": true
+   },
+   "conformes": 123,
+   "marges_ok": 123,
+   "total": 126
+  }
+ },
+ "classification_modes": {
+  "par_11V_5.5V": {
+   "mode_modele_sans_eta": "CCM",
+   "ival_modele_A": 3.0463907579615492,
+   "mode_grille_A": "CCM",
+   "ival_grille_A": 3.6189060043375343
+  },
+  "par_15V_5.5V": {
+   "mode_modele_sans_eta": "CCM",
+   "ival_modele_A": 2.5912498041655554,
+   "mode_grille_A": "CCM",
+   "ival_grille_A": 3.1325766218642412
+  },
+  "par_20V_5.5V": {
+   "mode_modele_sans_eta": "CCM",
+   "ival_modele_A": 2.269918189003438,
+   "mode_grille_A": "CCM",
+   "ival_grille_A": 2.7864428878530934
+  },
+  "par_25V_5.5V": {
+   "mode_modele_sans_eta": "CCM",
+   "ival_modele_A": 2.0727478933441907,
+   "mode_grille_A": "CCM",
+   "ival_grille_A": 2.573185784559696
+  },
+  "par_11V_6.3V": {
+   "mode_modele_sans_eta": "CCM",
+   "ival_modele_A": 3.7688139129503373,
+   "mode_grille_A": "CCM",
+   "ival_grille_A": 4.441042605120501
+  },
+  "par_15V_6.3V": {
+   "mode_modele_sans_eta": "CCM",
+   "ival_modele_A": 3.178396287817788,
+   "mode_grille_A": "CCM",
+   "ival_grille_A": 3.813582129577096
+  },
+  "par_20V_6.3V": {
+   "mode_modele_sans_eta": "CCM",
+   "ival_modele_A": 2.7618628901806694,
+   "mode_grille_A": "CCM",
+   "ival_grille_A": 3.3662799390005262
+  },
+  "par_25V_6.3V": {
+   "mode_modele_sans_eta": "CCM",
+   "ival_modele_A": 2.506153031014406,
+   "mode_grille_A": "CCM",
+   "ival_grille_A": 3.0902242559124575
+  },
+  "ser_11V_5.5V": {
+   "mode_modele_sans_eta": "CCM",
+   "ival_modele_A": 0.06747847636376897,
+   "mode_grille_A": "CCM",
+   "ival_grille_A": 0.23242042726430634
+  },
+  "ser_15V_5.5V": {
+   "mode_modele_sans_eta": "DCM",
+   "ival_modele_A": 3.3972022808894197e-32,
+   "mode_grille_A": "CCM",
+   "ival_grille_A": 0.04071742237703968
+  },
+  "ser_20V_5.5V": {
+   "mode_modele_sans_eta": "DCM",
+   "ival_modele_A": 0.0,
+   "mode_grille_A": "DCM",
+   "ival_grille_A": 0.0
+  },
+  "ser_25V_5.5V": {
+   "mode_modele_sans_eta": "DCM",
+   "ival_modele_A": 0.0,
+   "mode_grille_A": "DCM",
+   "ival_grille_A": 0.0
+  },
+  "ser_11V_9V": {
+   "mode_modele_sans_eta": "CCM",
+   "ival_modele_A": 0.7209551953014682,
+   "mode_grille_A": "CCM",
+   "ival_grille_A": 1.041601822369042
+  },
+  "ser_15V_9V": {
+   "mode_modele_sans_eta": "CCM",
+   "ival_modele_A": 0.31319371546827496,
+   "mode_grille_A": "CCM",
+   "ival_grille_A": 0.5994975276484378
+  },
+  "ser_20V_9V": {
+   "mode_modele_sans_eta": "CCM",
+   "ival_modele_A": 0.004298118707047562,
+   "mode_grille_A": "CCM",
+   "ival_grille_A": 0.265858327128643
+  },
+  "ser_25V_9V": {
+   "mode_modele_sans_eta": "DCM",
+   "ival_modele_A": 0.0,
+   "mode_grille_A": "CCM",
+   "ival_grille_A": 0.05018698682516831
+  },
+  "ser_11V_12.6V": {
+   "mode_modele_sans_eta": "CCM",
+   "ival_modele_A": 1.7801986779227117,
+   "mode_grille_A": "CCM",
+   "ival_grille_A": 2.2954324460315707
+  },
+  "ser_15V_12.6V": {
+   "mode_modele_sans_eta": "CCM",
+   "ival_modele_A": 1.0634707947636,
+   "mode_grille_A": "CCM",
+   "ival_grille_A": 1.5170231233667832
+  },
+  "ser_20V_12.6V": {
+   "mode_modele_sans_eta": "CCM",
+   "ival_modele_A": 0.520582624861212,
+   "mode_grille_A": "CCM",
+   "ival_grille_A": 0.9281862069036273
+  },
+  "ser_25V_12.6V": {
+   "mode_modele_sans_eta": "CCM",
+   "ival_modele_A": 0.16626919841385293,
+   "mode_grille_A": "CCM",
+   "ival_grille_A": 0.5450650677175295
+  },
+  "coin_ser_11V_12.6V": {
+   "mode_modele_sans_eta": "CCM",
+   "ival_modele_A": 1.7801986779227117,
+   "mode_grille_A": "CCM",
+   "ival_grille_A": 2.2954324460315707
+  }
+ }
+}
