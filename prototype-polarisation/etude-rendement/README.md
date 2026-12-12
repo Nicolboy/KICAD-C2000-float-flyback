@@ -101,7 +101,8 @@ $$\Large \Delta P = \frac{1}{2}\,C\left(V_{sommet}^2 - V_{creux}^2\right) f_{sw}
 py -3.12 banc\rendement.py --rail-direct
 ```
 
-## Suite
+## Décision : fréquence fixe
 
-- Descendre B jusqu'à 15 kHz, puis refaire A et B avec la charge de 50 kΩ.
-- Essai du premier creux (fonctionnement quasi résonant, ZVS au-delà de 68 V de sortie).
+La régulation reste à fréquence fixe et D variable. Au mieux, la fréquence variable et le rallumage au creux gagnent quelques mW, soit 4 à 10 % de l'entrée à cette charge. La fréquence variable étale en revanche le spectre du découpage et le fait descendre vers la bande audible. Ce risque de bruit pèse plus lourd que le gain.
+
+Les balayages sous 18 kHz, à 50 kΩ et au premier creux ne sont pas poursuivis.
