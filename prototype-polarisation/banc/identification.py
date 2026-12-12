@@ -386,7 +386,7 @@ def main():
     log(f"Modèle : tau échelon = R·C/2 = {r * C_NOMINALE / 2 * 1e3:.0f} ms ; "
         f"tau décharge = R·C = {r * C_NOMINALE * 1e3:.0f} ms")
     log(f"Plafond D {S.D_MAX:.0%}"
-        + (f" ({S.D_MAX_CHARGE:.0%} une fois la charge vérifiée)" if r_fixe else "") + " ; arrêt si VOUT > {S.VOUT_ARRET:.0f} V ou pic drain > {S.DRAIN_ARRET:.0f} V")
+        + (f" ({S.D_MAX_CHARGE:.0%} une fois la charge vérifiée)" if r_fixe else "") + f" ; arrêt si VOUT > {S.VOUT_ARRET:.0f} V ou pic drain > {S.DRAIN_ARRET:.0f} V")
     log("L'alimentation de J3 (VIN, entrée OKI) reste sous TON contrôle : le script ne peut pas la couper.")
     log("Arrêt à tout moment : Ctrl+C, ou taper « stop » + Entrée.")
     if not args.simulation:
@@ -439,6 +439,13 @@ def main():
     # ------------------------------------------------------------ résultats
     # multimètre déplacé de J5 vers TAP_HT avant la décharge : la charge n'est plus que R nominale
     r_dech = r_base(r_fixe) if (lectures.get("tap_ht") or {}).get("valeur") is not None else r
+    if not serie:  # arrêt avant la première mesure : rien à analyser, mais le journal est gardé
+        log(f"Aucune mesure ; journal : {dossier}")
+        (dossier / "resultats.json").write_text(
+            json.dumps({"date": datetime.now().isoformat(timespec="seconds"), "statut": statut},
+                       ensure_ascii=False, indent=1), encoding="utf-8")
+        (dossier / "journal.txt").write_text("\n".join(lignes) + "\n", encoding="utf-8")
+        return 1
     resultats, synth = analyse(serie, liste, dech, points, r, r_dech)
     compte_rendu(resultats, synth, lectures, log)
 

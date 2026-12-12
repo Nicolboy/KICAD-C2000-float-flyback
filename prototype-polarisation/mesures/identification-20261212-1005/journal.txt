@@ -1,0 +1,94 @@
+[10:05:50] Étalon FB_EXT (etalonnage-20261211-2027) : VOUT = 38.229 x FB_EXT + 0.36 V
+[10:05:50] Charge fixe déclarée sur J5 : 50 kΩ (à brancher AVANT GO, pour tout l'essai)
+[10:05:50] Identification autour de D = 20.0 % -- charge modèle R = 37.0 kΩ (multimètre sur J5 : non), C = 2.1 µF
+[10:05:50] Modèle : tau échelon = R·C/2 = 39 ms ; tau décharge = R·C = 78 ms
+[10:05:50] Plafond D 13% (25% une fois la charge vérifiée) ; arrêt si VOUT > 120 V ou pic drain > 35 V
+[10:05:50] L'alimentation de J3 (VIN, entrée OKI) reste sous TON contrôle : le script ne peut pas la couper.
+[10:05:50] Arrêt à tout moment : Ctrl+C, ou taper « stop » + Entrée.
+[10:05:56] AD2 ouvert
+[10:05:57] V+ = 3.3 V actif sur J1 (RAIL_3V3_ISO)
+[10:05:59] Repos : V_prim (drain, PWM arrêté) = 3.36 V [3.36..3.36], FB_EXT = 0.058 V [0.057..0.058]
+[10:05:59] Test homme mort : D = 5% sans réarmement pendant 3.6 s, le PWM doit s'arrêter tout seul
+[10:05:59] ================================================================
+[10:05:59]   PWM ACTIF  D = 5.00 %  à 100.0 kHz
+[10:05:59] ================================================================
+[10:06:03] ================================================================
+[10:06:03]   PWM COUPÉ PAR L'AD2 LUI-MÊME (homme mort)  -- l'alimentation de J3 reste branchée
+[10:06:03] ================================================================
+[10:06:03] Homme mort OK ; à 5 % : t_on lu 520 ns, plateau 4.92 V, V_prim 3.31 V
+[10:06:04] Vérification de la charge déclarée (50 kΩ sur J5, 37.0 kΩ au total) : à D = 5 %, VOUT attendu ≈ 15.8 V (sans charge : 31 V)
+[10:06:04] ================================================================
+[10:06:04]   PWM ACTIF  D = 5.00 %  à 100.0 kHz
+[10:06:04] ================================================================
+[10:06:06] Charge vérifiée : VOUT = 14.9 V (attendu 15.8, fenêtre 7.9..22.2 V) ; plafond de D porté à 25%
+[10:06:06] === 1. Balayage statique 5.0% -> 25.0% -> 20.0%, pas 0.5%
+[10:06:09]   D  5.00% (montée ) : VOUT FB   14.9 V | drain   15.4 V | t_on   530 ns | V_prim 3.299 V | pic 5.1 V
+[10:06:12]   D  5.50% (montée ) : VOUT FB   16.1 V | drain   16.6 V | t_on   580 ns | V_prim 3.297 V | pic 5.2 V
+[10:06:15]   D  6.00% (montée ) : VOUT FB   17.2 V | drain   17.9 V | t_on   630 ns | V_prim 3.290 V | pic 5.4 V
+[10:06:18]   D  6.50% (montée ) : VOUT FB   18.6 V | drain   19.2 V | t_on   680 ns | V_prim 3.286 V | pic 5.5 V
+[10:06:21]   D  7.00% (montée ) : VOUT FB   19.9 V | drain   20.4 V | t_on   720 ns | V_prim 3.285 V | pic 5.6 V
+[10:06:24]   D  7.50% (montée ) : VOUT FB   21.3 V | drain   21.9 V | t_on   780 ns | V_prim 3.284 V | pic 5.8 V
+[10:06:27]   D  8.00% (montée ) : VOUT FB   22.7 V | drain   23.4 V | t_on   830 ns | V_prim 3.287 V | pic 6.0 V
+[10:06:30]   D  8.50% (montée ) : VOUT FB   24.3 V | drain   24.9 V | t_on   880 ns | V_prim 3.291 V | pic 6.1 V
+[10:06:33]   D  9.00% (montée ) : VOUT FB   25.8 V | drain   26.4 V | t_on   930 ns | V_prim 3.289 V | pic 6.3 V
+[10:06:36]   D  9.50% (montée ) : VOUT FB   27.5 V | drain   28.0 V | t_on   980 ns | V_prim 3.288 V | pic 6.4 V
+[10:06:39]   D 10.00% (montée ) : VOUT FB   29.1 V | drain   29.5 V | t_on  1020 ns | V_prim 3.285 V | pic 6.6 V
+[10:06:42]   D 10.50% (montée ) : VOUT FB   30.8 V | drain   31.2 V | t_on  1080 ns | V_prim 3.284 V | pic 6.9 V
+[10:06:45]   D 11.00% (montée ) : VOUT FB   32.2 V | drain   32.8 V | t_on  1130 ns | V_prim 3.278 V | pic 7.3 V
+[10:06:48]   D 11.50% (montée ) : VOUT FB   33.7 V | drain   34.3 V | t_on  1180 ns | V_prim 3.267 V | pic 7.6 V
+[10:06:51]   D 12.00% (montée ) : VOUT FB   34.9 V | drain   35.6 V | t_on  1220 ns | V_prim 3.254 V | pic 7.9 V
+[10:06:54]   D 12.50% (montée ) : VOUT FB   35.9 V | drain   36.7 V | t_on  1270 ns | V_prim 3.239 V | pic 8.1 V
+[10:06:57]   D 13.00% (montée ) : VOUT FB   36.9 V | drain   37.9 V | t_on  1320 ns | V_prim 3.226 V | pic 8.4 V
+[10:07:00]   D 13.50% (montée ) : VOUT FB   37.6 V | drain   38.8 V | t_on  1370 ns | V_prim 3.209 V | pic 8.6 V
+[10:07:04]   D 14.00% (montée ) : VOUT FB   38.5 V | drain   39.7 V | t_on  1420 ns | V_prim 3.193 V | pic 8.7 V
+[10:07:07]   D 14.50% (montée ) : VOUT FB   39.0 V | drain   40.4 V | t_on  1460 ns | V_prim 3.180 V | pic 8.8 V
+[10:07:10]   D 15.00% (montée ) : VOUT FB   39.4 V | drain   40.8 V | t_on  1520 ns | V_prim 3.125 V | pic 8.9 V
+[10:07:13]   D 15.50% (montée ) : VOUT FB   40.1 V | drain   41.6 V | t_on  1570 ns | V_prim 3.113 V | pic 9.1 V
+[10:07:16]   D 16.00% (montée ) : VOUT FB   41.0 V | drain   42.6 V | t_on  1620 ns | V_prim 3.105 V | pic 9.3 V
+[10:07:19]   D 16.50% (montée ) : VOUT FB   42.2 V | drain   43.8 V | t_on  1670 ns | V_prim 3.113 V | pic 9.6 V
+[10:07:22]   D 17.00% (montée ) : VOUT FB   43.4 V | drain   44.8 V | t_on  1720 ns | V_prim 3.107 V | pic 9.9 V
+[10:07:26]   D 17.50% (montée ) : VOUT FB   45.4 V | drain   46.8 V | t_on  1760 ns | V_prim 3.154 V | pic 10.3 V
+[10:07:29]   D 18.00% (montée ) : VOUT FB   47.1 V | drain   48.4 V | t_on  1820 ns | V_prim 3.164 V | pic 10.7 V
+[10:07:32]   D 18.50% (montée ) : VOUT FB   50.1 V | drain   51.4 V | t_on  1870 ns | V_prim 3.258 V | pic 11.4 V
+[10:07:35]   D 19.00% (montée ) : VOUT FB   52.1 V | drain   53.2 V | t_on  1920 ns | V_prim 3.273 V | pic 11.9 V
+[10:07:38]   D 19.50% (montée ) : VOUT FB   53.9 V | drain   54.8 V | t_on  1960 ns | V_prim 3.280 V | pic 12.3 V
+[10:07:41]   D 20.00% (montée ) : VOUT FB   55.6 V | drain   56.6 V | t_on  2020 ns | V_prim 3.279 V | pic 12.7 V
+[10:07:45]   D 20.50% (montée ) : VOUT FB   57.1 V | drain   58.2 V | t_on  2070 ns | V_prim 3.275 V | pic 13.1 V
+[10:07:48]   D 21.00% (montée ) : VOUT FB   58.6 V | drain   59.7 V | t_on  2120 ns | V_prim 3.271 V | pic 13.4 V
+[10:07:51]   D 21.50% (montée ) : VOUT FB   59.7 V | drain   60.8 V | t_on  2170 ns | V_prim 3.260 V | pic 13.7 V
+[10:07:54]   D 22.00% (montée ) : VOUT FB   60.9 V | drain   62.2 V | t_on  2220 ns | V_prim 3.251 V | pic 13.9 V
+[10:07:57]   D 22.50% (montée ) : VOUT FB   61.4 V | drain   63.2 V | t_on  2270 ns | V_prim 3.232 V | pic 14.1 V
+[10:08:00]   D 23.00% (montée ) : VOUT FB   62.4 V | drain   64.2 V | t_on  2320 ns | V_prim 3.220 V | pic 14.3 V
+[10:08:03]   D 23.50% (montée ) : VOUT FB   63.0 V | drain   64.9 V | t_on  2370 ns | V_prim 3.203 V | pic 14.4 V
+[10:08:06]   D 24.00% (montée ) : VOUT FB   63.6 V | drain   65.6 V | t_on  2420 ns | V_prim 3.187 V | pic 14.5 V
+[10:08:09]   D 24.50% (montée ) : VOUT FB   64.2 V | drain   66.4 V | t_on  2470 ns | V_prim 3.174 V | pic 14.7 V
+[10:08:12]   D 25.00% (montée ) : VOUT FB   65.0 V | drain   67.2 V | t_on  2520 ns | V_prim 3.167 V | pic 14.8 V
+[10:08:15]   D 24.50% (descente) : VOUT FB   64.3 V | drain   66.4 V | t_on  2470 ns | V_prim 3.181 V | pic 14.7 V
+[10:08:18]   D 24.00% (descente) : VOUT FB   63.8 V | drain   65.8 V | t_on  2420 ns | V_prim 3.198 V | pic 14.6 V
+[10:08:21]   D 23.50% (descente) : VOUT FB   63.3 V | drain   65.2 V | t_on  2370 ns | V_prim 3.217 V | pic 14.5 V
+[10:08:24]   D 23.00% (descente) : VOUT FB   62.7 V | drain   64.5 V | t_on  2320 ns | V_prim 3.233 V | pic 14.3 V
+[10:08:27]   D 22.50% (descente) : VOUT FB   62.1 V | drain   63.7 V | t_on  2270 ns | V_prim 3.255 V | pic 14.2 V
+[10:08:31]   D 22.00% (descente) : VOUT FB   61.3 V | drain   62.7 V | t_on  2220 ns | V_prim 3.273 V | pic 14.0 V
+[10:08:34]   D 21.50% (descente) : VOUT FB   60.3 V | drain   61.6 V | t_on  2170 ns | V_prim 3.291 V | pic 13.8 V
+[10:08:37]   D 21.00% (descente) : VOUT FB   59.2 V | drain   60.3 V | t_on  2120 ns | V_prim 3.304 V | pic 13.5 V
+[10:08:40]   D 20.50% (descente) : VOUT FB   57.8 V | drain   58.8 V | t_on  2070 ns | V_prim 3.315 V | pic 13.3 V
+[10:08:43]   D 20.00% (descente) : VOUT FB   56.2 V | drain   57.3 V | t_on  2020 ns | V_prim 3.320 V | pic 12.9 V
+[10:08:43] === 2. Échelons 20.0% <-> 20.5%, 2 aller-retour, 2.0 s chacun
+[10:08:49]   échelon montée 1 : D -> 20.50% à t = 170.638 s
+[10:08:51]   échelon descente 1 : D -> 20.00% à t = 173.157 s
+[10:08:54]   échelon montée 2 : D -> 20.50% à t = 175.680 s
+[10:08:56]   échelon descente 2 : D -> 20.00% à t = 178.218 s
+[10:09:01] === 3. Décharge : D = 5% stable, puis PWM coupé, 2.0 s
+[10:09:05] ================================================================
+[10:09:05]   PWM COUPÉ  (consigne D = 0)  -- l'alimentation de J3 reste branchée
+[10:09:05] ================================================================
+[10:09:07] AD2 fermé (PWM coupé, V+ coupé)
+[10:09:07]   montée 1     : tau =   34.5 ± 4.6 ms, ΔVOUT =   +1.51 V, retard 2.9 ms, résidu 0.09 V eff.
+[10:09:07]   descente 1   : tau =   30.9 ± 3.5 ms, ΔVOUT =   -1.50 V, retard 3.1 ms, résidu 0.07 V eff.
+[10:09:07]   montée 2     : tau =   29.1 ± 4.0 ms, ΔVOUT =   +1.51 V, retard 2.9 ms, résidu 0.08 V eff.
+[10:09:07]   descente 2   : tau =   30.9 ± 3.4 ms, ΔVOUT =   -1.54 V, retard 2.7 ms, résidu 0.07 V eff.
+[10:09:07]   décharge     : tau =   77.2 ± 0.6 ms, ΔVOUT =  -15.37 V, retard -1.5 ms, résidu 0.04 V eff.
+[10:09:07] Échelons : tau = 31.3 ms (modèle R·C/2 : 38.8 ms), pôle 5.08 Hz ; gain petit signal 3.03 V par % de D
+[10:09:07] Décharge : tau = 77.2 ms (modèle R·C : 77.7 ms) -> C = 2.09 µF
+[10:09:07] Rapport tau échelon / tau décharge = 0.406 (modèle DCM : 0,5 ; corrigé des charges R : 0.406)
+[10:09:07] Pente statique au centre (balayage) : 3.00 V par % ; modèle sans pertes : 2.78 V par %

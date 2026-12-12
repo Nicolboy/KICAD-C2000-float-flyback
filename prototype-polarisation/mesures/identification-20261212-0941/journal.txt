@@ -1,0 +1,61 @@
+[09:41:48] Étalon FB_EXT (etalonnage-20261211-2027) : VOUT = 38.229 x FB_EXT + 0.36 V
+[09:41:48] Identification autour de D = 10.0 % -- charge modèle R = 142.0 kΩ (multimètre sur J5 : non), C = 2.1 µF
+[09:41:48] Modèle : tau échelon = R·C/2 = 149 ms ; tau décharge = R·C = 298 ms
+[09:41:48] Plafond D 13% ; arrêt si VOUT > 120 V ou pic drain > 35 V
+[09:41:48] L'alimentation de J3 (VIN, entrée OKI) reste sous TON contrôle : le script ne peut pas la couper.
+[09:41:48] Arrêt à tout moment : Ctrl+C, ou taper « stop » + Entrée.
+[09:43:08] AD2 ouvert
+[09:43:08] V+ = 3.3 V actif sur J1 (RAIL_3V3_ISO)
+[09:43:11] Repos : V_prim (drain, PWM arrêté) = 4.83 V [4.83..4.83], FB_EXT = 0.058 V [0.057..0.058]
+[09:43:11] Test homme mort : D = 5% sans réarmement pendant 3.6 s, le PWM doit s'arrêter tout seul
+[09:43:11] ================================================================
+[09:43:11]   PWM ACTIF  D = 5.00 %  à 100.0 kHz
+[09:43:11] ================================================================
+[09:43:14] ================================================================
+[09:43:14]   PWM COUPÉ PAR L'AD2 LUI-MÊME (homme mort)  -- l'alimentation de J3 reste branchée
+[09:43:14] ================================================================
+[09:43:14] Homme mort OK ; à 5 % : t_on lu 540 ns, plateau 9.39 V, V_prim 4.86 V
+[09:43:15] === 1. Balayage statique 5.0% -> 12.5% -> 10.0%, pas 0.5%
+[09:43:15] ================================================================
+[09:43:15]   PWM ACTIF  D = 5.00 %  à 100.0 kHz
+[09:43:15] ================================================================
+[09:43:18]   D  5.00% (montée ) : VOUT FB   45.1 V | drain   45.2 V | t_on   550 ns | V_prim 4.872 V | pic 9.6 V
+[09:43:22]   D  5.50% (montée ) : VOUT FB   49.7 V | drain   50.0 V | t_on   600 ns | V_prim 4.882 V | pic 10.1 V
+[09:43:25]   D  6.00% (montée ) : VOUT FB   54.5 V | drain   55.0 V | t_on   640 ns | V_prim 4.890 V | pic 10.6 V
+[09:43:28]   D  6.50% (montée ) : VOUT FB   59.1 V | drain   59.7 V | t_on   680 ns | V_prim 4.889 V | pic 11.2 V
+[09:43:31]   D  7.00% (montée ) : VOUT FB   63.1 V | drain   63.7 V | t_on   730 ns | V_prim 4.879 V | pic 11.7 V
+[09:43:34]   D  7.50% (montée ) : VOUT FB   66.5 V | drain   67.5 V | t_on   790 ns | V_prim 4.862 V | pic 12.1 V
+[09:43:37]   D  8.00% (montée ) : VOUT FB   69.6 V | drain   70.9 V | t_on   840 ns | V_prim 4.842 V | pic 12.4 V
+[09:43:40]   D  8.50% (montée ) : VOUT FB   72.4 V | drain   73.9 V | t_on   890 ns | V_prim 4.824 V | pic 12.6 V
+[09:43:43]   D  9.00% (montée ) : VOUT FB   74.9 V | drain   76.7 V | t_on   940 ns | V_prim 4.811 V | pic 12.9 V
+[09:43:46]   D  9.50% (montée ) : VOUT FB   77.4 V | drain   79.4 V | t_on   990 ns | V_prim 4.803 V | pic 13.1 V
+[09:43:49]   D 10.00% (montée ) : VOUT FB   79.8 V | drain   81.9 V | t_on  1040 ns | V_prim 4.792 V | pic 13.4 V
+[09:43:52]   D 10.50% (montée ) : VOUT FB   82.5 V | drain   84.7 V | t_on  1090 ns | V_prim 4.793 V | pic 13.6 V
+[09:43:55]   D 11.00% (montée ) : VOUT FB   85.4 V | drain   87.6 V | t_on  1140 ns | V_prim 4.798 V | pic 13.9 V
+[09:43:58]   D 11.50% (montée ) : VOUT FB   88.8 V | drain   91.1 V | t_on  1190 ns | V_prim 4.811 V | pic 14.3 V
+[09:44:01]   D 12.00% (montée ) : VOUT FB   92.7 V | drain   94.8 V | t_on  1240 ns | V_prim 4.828 V | pic 14.8 V
+[09:44:05]   D 12.50% (montée ) : VOUT FB   97.3 V | drain   99.3 V | t_on  1290 ns | V_prim 4.855 V | pic 15.2 V
+[09:44:08]   D 12.00% (descente) : VOUT FB   92.9 V | drain   95.0 V | t_on  1240 ns | V_prim 4.838 V | pic 14.8 V
+[09:44:11]   D 11.50% (descente) : VOUT FB   89.2 V | drain   91.4 V | t_on  1190 ns | V_prim 4.828 V | pic 14.4 V
+[09:44:14]   D 11.00% (descente) : VOUT FB   85.9 V | drain   88.1 V | t_on  1140 ns | V_prim 4.822 V | pic 14.0 V
+[09:44:17]   D 10.50% (descente) : VOUT FB   83.0 V | drain   85.2 V | t_on  1090 ns | V_prim 4.817 V | pic 13.7 V
+[09:44:20]   D 10.00% (descente) : VOUT FB   80.3 V | drain   82.1 V | t_on  1040 ns | V_prim 4.819 V | pic 13.4 V
+[09:44:20] === 2. Échelons 10.0% <-> 10.5%, 2 aller-retour, 2.0 s chacun
+[09:44:26]   échelon montée 1 : D -> 10.50% à t = 76.373 s
+[09:44:28]   échelon descente 1 : D -> 10.00% à t = 78.897 s
+[09:44:31]   échelon montée 2 : D -> 10.50% à t = 81.423 s
+[09:44:33]   échelon descente 2 : D -> 10.00% à t = 83.943 s
+[09:44:35] === 3. Décharge : D = 5% stable, puis PWM coupé, 2.0 s
+[09:44:39] ================================================================
+[09:44:39]   PWM COUPÉ  (consigne D = 0)  -- l'alimentation de J3 reste branchée
+[09:44:39] ================================================================
+[09:44:41] AD2 fermé (PWM coupé, V+ coupé)
+[09:44:41]   montée 1     : tau =  176.1 ± 4.7 ms, ΔVOUT =   +2.67 V, retard -10.3 ms, résidu 0.07 V eff.
+[09:44:41]   descente 1   : tau =  149.6 ± 3.7 ms, ΔVOUT =   -2.54 V, retard 5.3 ms, résidu 0.06 V eff.
+[09:44:41]   montée 2     : tau =  145.7 ± 2.6 ms, ΔVOUT =   +2.72 V, retard -2.7 ms, résidu 0.04 V eff.
+[09:44:41]   descente 2   : tau =  142.8 ± 3.3 ms, ΔVOUT =   -2.62 V, retard 3.9 ms, résidu 0.05 V eff.
+[09:44:41]   décharge     : tau =  292.6 ± 0.3 ms, ΔVOUT =  -45.66 V, retard -0.7 ms, résidu 0.05 V eff.
+[09:44:41] Échelons : tau = 153.6 ms (modèle R·C/2 : 149.1 ms), pôle 1.04 Hz ; gain petit signal 5.28 V par % de D
+[09:44:41] Décharge : tau = 292.6 ms (modèle R·C : 298.3 ms) -> C = 2.06 µF
+[09:44:41] Rapport tau échelon / tau décharge = 0.525 (modèle DCM : 0,5 ; corrigé des charges R : 0.525)
+[09:44:41] Pente statique au centre (balayage) : 5.38 V par % ; modèle sans pertes : 8.15 V par %

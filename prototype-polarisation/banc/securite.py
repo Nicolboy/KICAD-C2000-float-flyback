@@ -387,10 +387,13 @@ class Banc:
         if not self.homme_mort_ok:
             self._arret("vérification de charge avant le test homme mort")
         k = math.sqrt(self.r_totale / R_CHARGE)
-        attendu, seuil_haut, seuil_bas = VOUT_VIDE_5 * k, VOUT_VIDE_5 * math.sqrt(k), 0.5 * VOUT_VIDE_5 * k
+        # en DCM, VOUT ∝ V_prim·D : la référence à vide, mesurée sur 5 V, suit le rail
+        # (sans cela, à 3,3 V, une charge absente donnerait 31 V, sous le seuil haut de 33,6 V)
+        vide = VOUT_VIDE_5 * self.vin_attendu / 5.0
+        attendu, seuil_haut, seuil_bas = vide * k, vide * math.sqrt(k), 0.5 * vide * k
         self.journal(f"Vérification de la charge déclarée ({self.charge_fixe / 1e3:.0f} kΩ sur J5, "
                      f"{self.r_totale / 1e3:.1f} kΩ au total) : à D = 5 %, VOUT attendu ≈ {attendu:.1f} V "
-                     f"(sans charge : {VOUT_VIDE_5:.0f} V)")
+                     f"(sans charge : {vide:.0f} V)")
         if self.d > D_DEMARRAGE + 1e-9:
             self.rampe_vers(D_DEMARRAGE)
         elif self.d < D_DEMARRAGE - 1e-9:
@@ -431,7 +434,14 @@ class Banc:
         m = self._acquiert_rapide()
         a = analyse_drain(m["t"], m["drain"], self.fsw, self.d_reel)
         if not a["ok"]:
-            self._arret(f"pas de conduction visible au drain à 5 % ({a.get('raison')}) : "
+            v = np.asarray(m["drain"], float)
+            if not self.simulation:  # garde la forme d'onde pour comprendre l'échec
+                cap = Path(__file__).resolve().parent.parent / "mesures" / \
+                    f"capture-echec-{time.strftime('%Y%m%d-%H%M%S')}.npz"
+                np.savez_compressed(cap, t=np.asarray(m["t"]), drain=v, fsw=self.fsw, d=self.d_reel)
+                self.journal(f"Capture du drain gardée : {cap}")
+            self._arret(f"pas de conduction visible au drain à 5 % ({a.get('raison')} ; drain : min "
+                        f"{v.min():.2f} V, médiane {np.median(v):.2f} V, max {v.max():.2f} V) : "
                         "sonde C1, J4 ou chaîne ISO7710F/74LVC1G17 à vérifier")
         time.sleep(RUN_HOMME_MORT + 0.2)
         tourne = self.dev.pwm_tourne()

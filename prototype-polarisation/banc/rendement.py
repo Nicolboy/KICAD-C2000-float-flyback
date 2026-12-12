@@ -375,7 +375,7 @@ def main():
         etalon = (e["gain_V_par_V"], e["offset_V"])
     r_fixe = args.charge_fixe * 1e3 if args.charge_fixe else None
     r_tot = S.R_CHARGE if not r_fixe else 1 / (1 / S.R_CHARGE + 1 / r_fixe)
-    mod = modele_identifie(args.simulation, r_fixe)
+    mod = modele_identifie(args.simulation, r_fixe, args.vprim)
     if mod is None:
         log("!! pas d'identification à cette charge : lancer banc/identification.py"
             + (f" --charge-fixe {args.charge_fixe:g}" if r_fixe else ""))

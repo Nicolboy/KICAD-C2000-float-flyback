@@ -139,6 +139,15 @@ for nom, f_dem, attendu in (("facteur > 2", 40e3, "facteur"), ("hors bornes", 10
     ok = attendu in msg
     echecs += not ok
     print(f"{'ok ' if ok else 'ÉCHEC'} regle_frequence {nom} : {msg or 'AUCUN ARRÊT'}")
+# vérification de charge sur un rail de 3,3 V : une charge absente doit être détectée
+for defaut, attendu in ((None, True), ("charge_absente", False)):
+    with Banc(vin_attendu=3.3, simulation=True, defaut=defaut, charge_fixe=50e3, journal=lambda s: None) as b:
+        b.test_homme_mort()
+        ok = b.verifie_charge() == attendu
+    echecs += not ok
+    print(f"{'ok ' if ok else 'ÉCHEC'} charge {'absente' if defaut else 'présente'} sur 3,3 V : "
+          f"{'refusée' if not attendu else 'acceptée'} attendu")
+
 # arrondi hors 100 kHz : un pas demandé de +PAS_D_MAX ne doit jamais dépasser PAS_D_MAX une fois arrondi
 pire = 0.0
 with Banc(simulation=True, journal=lambda s: None) as b:

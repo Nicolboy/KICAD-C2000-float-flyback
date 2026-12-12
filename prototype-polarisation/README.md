@@ -1,6 +1,6 @@
 # Prototype de polarisation HT piloté par une Analog Discovery 2
 
-Le prototype est un flyback isolé 1:10. Une Analog Discovery 2 (AD2) et quelques scripts Python génèrent le PWM à 100 kHz, mesurent le drain et la sortie isolée FB_EXT, et régulent VOUT entre 50 et 100 V avec un PI discret. Essais du 11 décembre 2026 : étalonnage, identification, puis régulation.
+Le prototype est un flyback isolé 1:10. Une Analog Discovery 2 (AD2) et quelques scripts Python génèrent le PWM à 100 kHz, mesurent le drain et la sortie isolée FB_EXT, et régulent VOUT entre 50 et 100 V avec un PI discret. Essais des 11 et 12 décembre 2026 : étalonnage, identification, régulation, puis rail primaire à 3,3 V.
 
 Du fichier KiCad à la régulation :
 
@@ -18,7 +18,7 @@ Du fichier KiCad à la régulation :
 
 | Élément | Rôle |
 |---|---|
-| J3, 10,5 V de laboratoire | entrée VIN de l'OKI-78SR, sortie 5,0 V sur le rail primaire (RAIL_3V3_DIG, qui reviendra à 3,3 V plus tard) |
+| Rail primaire (RAIL_3V3_DIG) | 5 V, par l'OKI-78SR depuis J3 ou par une alimentation de laboratoire ; 3,3 V à l'étape 5 |
 | T1 LPR6235-253LMR | flyback 1:10, $L_p$ = 25 µH |
 | Q1 IRLML0060 | interrupteur primaire, écrêteur SMBJ33A sur le drain |
 | BAS20 | redresseur secondaire |
@@ -32,7 +32,7 @@ Câblage de l'AD2 :
 | AD2 | Prototype |
 |---|---|
 | V+ (3,3 V) | J1.1, RAIL_3V3_ISO (côté isolé et REFIN de l'AMC) |
-| DIO 0 | J4.1, PWM 100 kHz, pas de 0,1 % |
+| W1 | J4.1, PWM 100 kHz en impulsions 0/3,3 V, pas de 0,1 % ; D et f changent sans interrompre le PWM |
 | Voie 1 | drain de Q1, sonde ×10 |
 | Voie 2 | FB_EXT (J2) |
 | Masse | GND et GND_EXT reliées en un seul point |
@@ -41,7 +41,7 @@ La haute tension n'est jamais reliée à l'AD2 : elle est lue par l'AMC isolé, 
 
 ## Sécurités du banc
 
-Tous les scripts passent par [`banc/securite.py`](banc/securite.py), qui vérifie chaque limite dans le code. Le générateur de l'AD2 s'arrête seul en 1 s s'il n'est pas relancé ; D est borné à 13 % sur 5 V (25 % avec une charge déclarée, seulement si VOUT à 5 % la confirme) et monte par pas de 0,5 % au plus ; le PWM est coupé au-delà de 120 V ou de 35 V de pic au drain, et en toute circonstance à la sortie du script. Un [simulateur](banc/simulateur.py) permet de [tester](banc/test_banc.py) ces arrêts sans matériel.
+Tous les scripts passent par [`banc/securite.py`](banc/securite.py), qui vérifie chaque limite dans le code. Le générateur de l'AD2 s'arrête seul en 3 s s'il n'est pas relancé, et il l'est toutes les 2 s ; D est borné à 13 % sur 5 V (25 % avec une charge déclarée, seulement si VOUT à 5 % la confirme) et monte par pas de 0,5 % au plus ; le PWM est coupé au-delà de 120 V ou de 35 V de pic au drain, et en toute circonstance à la sortie du script. Un [simulateur](banc/simulateur.py) permet de [tester](banc/test_banc.py) ces arrêts sans matériel.
 
 ## Étape 0 : deux pièges de mesure
 
@@ -124,7 +124,9 @@ Toutes les 40 ms, [`banc/regulation.py`](banc/regulation.py) lit FB_EXT (16 ms f
 
 Le réglage compense le pôle du procédé : avec $T_i = \tau$, la boucle fermée devient un premier ordre de constante de temps $\tau_{bf}$, choisie à 200 ms.
 
-$$\Large T_i = \tau = 138\ \text{ms}, \qquad K_p = \frac{\tau}{K\,\tau_{bf}} = 0{,}125\ \%\ \text{de D par volt}$$
+$$\Large T_i = \tau = 154\ \text{ms}, \qquad K_p = \frac{\tau}{K\,\tau_{bf}} = 0{,}146\ \%\ \text{de D par volt}$$
+
+Ces valeurs viennent d'une seconde identification, sur un rail de 4,84 V ([identification-20261212-0941](mesures/identification-20261212-0941)) : τ = 154 ms et K = 5,28 V par %, en accord avec l'étape 2 aux dispersions près.
 
 $$\Large I_{k} = I_{k-1} + K_p\,\frac{T_s}{T_i}\,e_k, \qquad u_k = K_p\,e_k + I_k, \qquad D_k = \mathrm{sat}\!\left(u_k\right)$$
 
@@ -132,18 +134,18 @@ La fonction $\mathrm{sat}$ borne $u_k$ entre 2 % et 13 %, limite sa variation à
 
 Sur toute la plage de gain mesurée, et en comptant le retard d'une période et demie, la marge de phase estimée reste d'au moins 59°.
 
-<p align="center"><img src="mesures/regulation-20261211-2102/regulation-complet.png" width="900" alt="VOUT et D pendant les rampes de 50 à 100 V et les échelons de consigne"></p>
+<p align="center"><img src="mesures/regulation-20261212-0946/regulation-complet.png" width="900" alt="VOUT et D pendant les rampes de 50 à 100 V et les échelons de consigne"></p>
 
 | Échelon de consigne | Montée 10-90 % | Retour à ±1 V | Erreur finale | Bruit en régime établi |
 |---|---|---|---|---|
-| 100 → 80 V | 516 ms | 758 ms | −0,01 V | 0,08 V eff. |
-| 80 → 90 V | 484 ms | 570 ms | +0,01 V | 0,12 V eff. |
-| 90 → 70 V | 609 ms | 899 ms | −0,01 V | 0,09 V eff. |
-| 70 → 80 V | 531 ms | 727 ms | −0,01 V | 0,10 V eff. |
+| 100 → 80 V | 560 ms | 850 ms | +0,13 V | 0,14 V eff. |
+| 80 → 90 V | 520 ms | 610 ms | 0,00 V | 0,05 V eff. |
+| 90 → 70 V | 640 ms | 891 ms | 0,00 V | 0,06 V eff. |
+| 70 → 80 V | 640 ms | 730 ms | 0,00 V | 0,04 V eff. |
 
-Un premier ordre de 200 ms monterait en 440 ms. Le gain du procédé varie selon le point de fonctionnement, ce qui explique les montées un peu plus lentes. Les dépassements affichés par le script (0,5 à 2,6 %) représentent au plus 0,26 V : c'est l'ordre de grandeur du bruit et de l'alternance de D. Sur 731 périodes, la boucle a tenu 40,0 ms en moyenne, sans échéance manquée.
+Un premier ordre de 200 ms monterait en 440 ms. Le gain du procédé varie selon le point de fonctionnement, ce qui explique les montées un peu plus lentes. Le premier échelon, qui suit la descente depuis 100 V, n'a pas fini de s'établir à la fin de son palier de 4 s (+0,13 V), d'où son bruit plus élevé. Les dépassements affichés par le script (1,0 à 1,9 %) représentent au plus 0,19 V. Sur 736 périodes, la boucle a tenu 40,0 ms en moyenne (40,6 ms au plus), sans échéance manquée.
 
-<p align="center"><img src="mesures/regulation-20261211-2102/regulation-echelons.png" width="900" alt="Détail des quatre échelons de consigne, VOUT et D"></p>
+<p align="center"><img src="mesures/regulation-20261212-0946/regulation-echelons.png" width="900" alt="Détail des quatre échelons de consigne, VOUT et D"></p>
 
 **Variation de charge.** À 80 V, 470 kΩ ont été branchés puis débranchés sur J5, ce qui fait passer la charge de 142 à 108 kΩ environ.
 
@@ -179,17 +181,43 @@ Le rapport mesuré correspond à une puissance qui baisse de 0,55 % quand VOUT m
 | 90 → 70 V | 441 ms | 730 ms | 0,00 V | 0,16 V eff. |
 | 70 → 80 V | 440 ms | 490 ms | 0,00 V | 0,18 V eff. |
 
-Le procédé est 4,5 fois plus rapide qu'à vide, mais la réponse est la même : c'est l'effet de la compensation du pôle. Le bruit double, parce que la sortie lisse moins l'alternance de D entre deux pas voisins (un pas vaut maintenant 0,6 V). À 100 V, D atteint 24,5 %, presque au plafond : c'est la limite de ce montage sur 5 V.
+Le procédé est 4,5 fois plus rapide qu'à vide, mais la réponse est la même : c'est l'effet de la compensation du pôle. Le bruit est plus fort qu'à vide, parce que la sortie lisse moins l'alternance de D entre deux pas voisins (un pas vaut maintenant 0,6 V). Ces chiffres sont sans doute surestimés : ils ont été mesurés avec une commande qui interrompait le PWM à chaque changement de D, et à vide la commande continue a divisé le bruit par deux. À 100 V, D atteint 24,5 %, presque au plafond : c'est la limite de ce montage sur 5 V.
 
 <p align="center"><img src="mesures/regulation-20261211-2213/regulation-complet.png" width="900" alt="Régulation avec 50 kΩ : VOUT et D pendant les rampes de 50 à 100 V et les échelons"></p>
+
+## Étape 5 : rail primaire à 3,3 V, charge de 50 kΩ
+
+Le rail primaire passe à 3,3 V, la tension prévue pour la carte finale. La question est la plage de D nécessaire pour tenir 80 V sur 37 kΩ (173 mW). Les mesures sont rapportées au rail mesuré à chaque point, qui a varié entre 3,10 et 3,32 V.
+
+<p align="center"><img src="mesures/identification-20261212-1005/identification-statique.png" width="700" alt="Caractéristique statique sur 3,3 V avec 50 kΩ : VOUT de 15 à 65 V pour D de 5 à 25 %, et rendement apparent"></p>
+
+| D | V_prim | VOUT mesuré | VOUT ramené à 3,3 V | Rendement apparent |
+|---|---|---|---|---|
+| 5 % | 3,30 V | 14,9 V | 14,9 V | 0,99 |
+| 10 % | 3,29 V | 29,1 V | 29,3 V | 1,02 |
+| 15 % | 3,13 V | 39,4 V | 41,6 V | 0,93 |
+| 20 % | 3,28 V | 55,6 V | 55,9 V | 0,95 |
+| 25 % | 3,17 V | 65,0 V | 67,7 V | 0,90 |
+
+En DCM, sans pertes, la sortie vaut :
+
+$$\Large V_{out} = V_{prim}\,D_{eq}\,\sqrt{\frac{R}{2\,L_p\,f}} \approx 86\ V_{prim}\,D_{eq} \qquad (R = 37\ \text{k}\Omega)$$
+
+Le rendement apparent, carré du rapport de la mesure au modèle, reste entre 0,89 et 1,02 comme sur 5 V. Pour 80 V sous 3,3 V, il faut donc :
+
+$$\Large D \approx \frac{80}{86 \times 3{,}3\,\sqrt{\eta}} = 28\ \text{à}\ 30\ \%$$
+
+C'est le plafond absolu du banc (30 %), qui n'a pas été franchi ; 80 V sur 37 kΩ restent extrapolés. Ce plafond est une limite de sécurité du banc, pas une limite physique : à 30 %, $t_{on}$ = 3 µs, le pic de courant vaut 0,4 A pour un Isat de 1,3 A, et la démagnétisation se termine à 4,2 µs sur une période de 10 µs. En revanche, la carte finale n'aurait aucune marge en D, et 100 V (environ 36 %) sortiraient de la plage explorée.
+
+**Dynamique.** Les échelons autour de 20 % donnent τ = 31 ms et K = 3,0 V par % ; la décharge redonne C = 2,09 µF. Le rapport des deux constantes de temps vaut 0,41, comme sur 5 V à la même charge (0,39) : la puissance transmise baisse encore quand VOUT monte. Le PI correspondant ($T_i$ = 31 ms, $K_p$ = 0,052 % de D par volt) n'a pas été essayé.
 
 ## Limites et suites
 
 - Avec le pont de 49, l'AMC0311R n'est linéaire que jusqu'à 110 V ; d'où la consigne plafonnée à 100 V.
 - Le pas de 0,1 % sur D (0,5 à 1 V sur VOUT) laisse environ 0,1 V eff. en régime établi.
-- L'ondulation du rendement apparent avec D n'est pas démontrée : la fréquence de découpage reste à changer à $t_{on}$ égal.
+- L'ondulation du rendement apparent avec D vient de l'instant où Q1 se rallume dans la résonance du drain ([étude de rendement](etude-rendement/README.md)).
 - Avec 37 kΩ, 100 V demandent déjà 24,5 % de D sur le rail de 5 V.
-- Au retour du rail primaire à 3,3 V, le gain baissera d'environ 1,5 : l'identification sera à refaire.
+- Sur 3,3 V, 80 V sur 37 kΩ demandent 28 à 30 % de D (extrapolé). Pour retrouver de la marge sur la carte finale : une inductance primaire plus faible ou une fréquence fixe plus basse (VOUT varie comme $1/\sqrt{L_p f}$), ou le rail de 5 V.
 
 ## Reproduire
 

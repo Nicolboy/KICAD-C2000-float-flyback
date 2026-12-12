@@ -226,8 +226,9 @@ def performances(lignes, marques, ts):
 
 
 # ------------------------------------------------------------------ principal
-def modele_identifie(simulation, r_fixe=None):
-    """(K [V par unité de D], tau [s], source) de la dernière identification À LA MÊME CHARGE."""
+def modele_identifie(simulation, r_fixe=None, vprim=5.0):
+    """(K [V par unité de D], tau [s], source) de la dernière identification À LA MÊME CHARGE
+    ET AU MÊME RAIL PRIMAIRE (le gain est proportionnel à V_prim)."""
     if simulation:
         from simulateur import C_SORTIE, LP, R_CHARGE, T
         r = R_CHARGE if not r_fixe else 1 / (1 / R_CHARGE + 1 / r_fixe)
@@ -236,7 +237,7 @@ def modele_identifie(simulation, r_fixe=None):
     ids = sorted((RACINE / "mesures").glob("identification-*/resultats.json"))
     for f in reversed(ids):
         res = json.loads(f.read_text(encoding="utf-8"))
-        if res.get("charge_fixe") != r_fixe:
+        if res.get("charge_fixe") != r_fixe or abs(res.get("vprim_attendu", 5.0) - vprim) > 0.5:
             continue
         sy = res.get("synthese", {})
         if "tau_echelons" in sy and "gain_petit_signal_V_par_D" in sy:
@@ -299,7 +300,7 @@ def main():
         etalon = (e["gain_V_par_V"], e["offset_V"])
         log(f"Étalon FB_EXT ({e['source']}) : VOUT = {etalon[0]:.3f} x FB_EXT + {etalon[1]:.2f} V")
     r_fixe = args.charge_fixe * 1e3 if args.charge_fixe else None
-    mod = modele_identifie(args.simulation, r_fixe)
+    mod = modele_identifie(args.simulation, r_fixe, args.vprim)
     if mod is None and (args.kp is None or args.ti is None):
         log("!! pas d'identification exploitable : lancer banc/identification.py ou imposer --kp et --ti")
         return 1
