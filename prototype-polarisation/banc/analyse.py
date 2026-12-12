@@ -120,7 +120,17 @@ def analyse_drain(t, v, fsw, d, *, seuil_rel=0.35, saut_off=150e-9, fenetre_vin=
         plateau_k = float(np.median(seg[:max(2, int(0.8 * fin))]))
         # résonance : passages par Vin après la démagnétisation
         f_res = _frequence_hysteresis(seg[fin:] - vin_k, dt, 0.15 * (p0 - vin_k))
+        # instant du rallumage dans la résonance : tension juste avant la chute,
+        # creux et sommet de la dernière période de résonance, sens de variation
+        n_av = max(2, int(round(30e-9 / dt)))
+        i_av = suivant - n_av
+        n_r = max(4, int(round((1 / f_res if np.isfinite(f_res) else 1e-6) / dt)))
+        fen = v[max(off + i_saut + fin, i_av - n_r):i_av + 1]
+        n_p = max(1, int(round(60e-9 / dt)))
         lignes.append(dict(
+            v_on=float(v[i_av]), v_creux=float(fen.min()) if len(fen) > 3 else np.nan,
+            v_sommet=float(fen.max()) if len(fen) > 3 else np.nan,
+            pente=float((v[i_av] - v[i_av - n_p]) / (n_p * dt)),
             i_on=int(on), i_off=int(off), i_fin=int(off + i_saut + fin), i_suivant=int(suivant),
             ton=(off - on) * dt, tdemag=(i_saut + fin) * dt, vin=vin_k, plateau=plateau_k,
             pic=float(v[on:suivant].max()), f_res=f_res,
@@ -131,7 +141,8 @@ def analyse_drain(t, v, fsw, d, *, seuil_rel=0.35, saut_off=150e-9, fenetre_vin=
         return res
 
     par = {c: np.array([l[c] for l in lignes]) for c in lignes[0]}
-    med = {c: float(np.nanmedian(par[c])) for c in ("ton", "tdemag", "vin", "plateau", "f_res", "v_cond")}
+    med = {c: float(np.nanmedian(par[c])) for c in ("ton", "tdemag", "vin", "plateau", "f_res", "v_cond",
+                                                     "v_on", "v_creux", "v_sommet", "pente")}
     res.update(ok=True, n_periodes=len(lignes), par_periode=par, **med)
     res["d_eff"] = med["ton"] * fsw
     res["vout"] = float(vout_depuis_plateau(med["plateau"], med["vin"]))

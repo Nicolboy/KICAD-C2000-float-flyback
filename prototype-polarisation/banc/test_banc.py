@@ -55,6 +55,14 @@ regul_ch = subprocess.Popen([sys.executable, str(ICI / "regulation.py"), "--simu
                              "--charge-fixe", "50"],
                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                             env={**__import__("os").environ, "PYTHONIOENCODING": "utf-8"})
+# étude de rendement : scénario court sans arrêt, puis t_on plafonné avec 50 kΩ (18 kHz doit être sauté)
+rend = subprocess.Popen([sys.executable, str(ICI / "rendement.py"), "--simulation", "--court"],
+                        stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                        env={**__import__("os").environ, "PYTHONIOENCODING": "utf-8"})
+rend_ch = subprocess.Popen([sys.executable, str(ICI / "rendement.py"), "--simulation", "--charge-fixe", "50",
+                            "--sans-a", "--frequences", "18", "--stabilisation", "0.5"],
+                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                           env={**__import__("os").environ, "PYTHONIOENCODING": "utf-8"})
 for d, p in procs.items():
     out = p.communicate(timeout=300)[0].decode("utf-8", "replace")
     coupe = "PWM COUPÉ" in out or "PWM interdit" in out or "arrêt de sécurité" in out
@@ -101,5 +109,52 @@ ok = regul_ch.returncode == 0 and "!!" not in out and "Charge vérifiée" in out
 echecs += not ok
 print(f"{'ok ' if ok else 'ÉCHEC'} régulation simulée chargée 50 kohm : " + ", ".join(
     f"{p['consigne']:.0f} V err {p['erreur_moy_V']:+.2f} V dép {p['depassement_pct']:.1f} %" for p in perf))
+out = rend.communicate(timeout=300)[0].decode("utf-8", "replace")
+dossier_e = next((l.split("Données : ", 1)[1].strip() for l in out.splitlines() if "Données : " in l), None)
+res = json.loads((Path(dossier_e) / "resultats.json").read_text(encoding="utf-8")) if dossier_e else {}
+pts = res.get("points", [])
+ok = rend.returncode == 0 and "!!" not in out and len(pts) == 4 and all(p["tenu"] for p in pts) \
+    and len(res.get("repos_mA", [])) == 2
+echecs += not ok
+print(f"{'ok ' if ok else 'ÉCHEC'} rendement simulé : " + ", ".join(
+    f"{p['essai']} {p['f_kHz']:.1f} kHz VOUT {p['vout']:.2f} V" for p in pts))
+out = rend_ch.communicate(timeout=300)[0].decode("utf-8", "replace")
+ok = rend_ch.returncode == 0 and "18 kHz sauté" in out and "PWM COUPÉ" in out
+echecs += not ok
+print(f"{'ok ' if ok else 'ÉCHEC'} plafond de t_on : " + next((l for l in out.splitlines() if "kHz sauté" in l), out[-300:]))
+# garde-fous de regle_frequence, appelés directement
+from securite import ArretSecurite, Banc  # noqa: E402
+import securite as S  # noqa: E402
+for nom, f_dem, attendu in (("facteur > 2", 40e3, "facteur"), ("hors bornes", 10e3, "hors"),
+                            ("avant homme mort", 90e3, "avant le test homme mort")):
+    msg = ""
+    try:
+        with Banc(simulation=True, journal=lambda s: None) as b:
+            if nom != "avant homme mort":
+                b.test_homme_mort()
+                b.rampe_vers(S.D_DEMARRAGE)
+            b.regle_frequence(f_dem)
+    except ArretSecurite as e:
+        msg = str(e)
+    ok = attendu in msg
+    echecs += not ok
+    print(f"{'ok ' if ok else 'ÉCHEC'} regle_frequence {nom} : {msg or 'AUCUN ARRÊT'}")
+# arrondi hors 100 kHz : un pas demandé de +PAS_D_MAX ne doit jamais dépasser PAS_D_MAX une fois arrondi
+pire = 0.0
+with Banc(simulation=True, journal=lambda s: None) as b:
+    b.test_homme_mort()
+    b.rampe_vers(S.D_DEMARRAGE)
+    for _ in range(6):
+        b.regle_D(b.d + 0.008 / 2 if b.d + 0.004 < 0.13 else b.d)
+    for f in (104.17e3, 95.24e3, 70e3, 49.5e3, 141.4e3):
+        while abs(f / b.fsw - 1) > 1e-3:
+            b.regle_frequence(b.fsw * min(1.8, f / b.fsw) if f > b.fsw else b.fsw * max(1 / 1.8, f / b.fsw))
+        for signe in (1, -1, 1):
+            n = b.code_borne(b.d + signe * S.PAS_D_MAX)
+            pire = max(pire, abs(b.d_du_code(n) - b.d))
+            b.regle_D(b.d_du_code(n))
+ok = pire <= S.PAS_D_MAX + 1e-9
+echecs += not ok
+print(f"{'ok ' if ok else 'ÉCHEC'} pas de D arrondi hors 100 kHz : pire {pire * 100:.3f} % (max {S.PAS_D_MAX * 100:.1f} %)")
 print("TOUT EST OK" if not echecs else f"{echecs} ÉCHEC(S)")
 sys.exit(1 if echecs else 0)

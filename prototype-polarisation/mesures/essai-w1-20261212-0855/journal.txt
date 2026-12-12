@@ -1,0 +1,49 @@
+[08:55:52] Essai de W1 HORS étage de puissance : rail primaire COUPÉ, W1 sur la voie 2, PAS sur J4.
+[08:56:07] Repos : drain 0.15 V, W1 -0.117 V
+[08:56:07] 1. Niveaux et D (100 kHz, 1000 pas)
+[08:56:07]    code   50 : D demandé 5.0 %, lu 5.00 %, f 100.00 kHz, niveaux -0.13 / 3.21 V
+[08:56:07]    code   94 : D demandé 9.4 %, lu 9.40 %, f 100.00 kHz, niveaux -0.17 / 3.24 V
+[08:56:07]    code   95 : D demandé 9.5 %, lu 9.50 %, f 100.00 kHz, niveaux -0.16 / 3.24 V
+[08:56:07]    code   96 : D demandé 9.6 %, lu 9.60 %, f 100.00 kHz, niveaux -0.14 / 3.25 V
+[08:56:07]    code  100 : D demandé 10.0 %, lu 10.00 %, f 100.00 kHz, niveaux -0.14 / 3.23 V
+[08:56:07]    code  200 : D demandé 20.0 %, lu 20.00 %, f 100.00 kHz, niveaux -0.17 / 3.24 V
+[08:56:07] 2. Arrêté : W1 au plus 0.144 V
+[08:56:07] 3. Trous : 30 captures de 4,1 ms, un changement de D ou de f au milieu de chacune
+[08:56:07]    capture  1 : 410 fronts, plus grand écart 10.0 µs (1.00 période), application 1.8 ms
+[08:56:07]    capture  2 : 410 fronts, plus grand écart 10.0 µs (1.00 période), application 1.4 ms
+[08:56:07]    capture  3 : 410 fronts, plus grand écart 10.0 µs (1.00 période), application 1.6 ms
+[08:56:07]    capture  4 : 410 fronts, plus grand écart 10.0 µs (1.00 période), application 1.6 ms
+[08:56:07]    capture  5 : 411 fronts, plus grand écart 10.0 µs (1.04 période), application 1.2 ms
+[08:56:07]    capture  6 : 426 fronts, plus grand écart 10.0 µs (1.04 période), application 1.5 ms
+[08:56:07]    capture  7 : 426 fronts, plus grand écart 10.0 µs (1.04 période), application 1.6 ms
+[08:56:07]    capture  8 : 426 fronts, plus grand écart 10.0 µs (1.04 période), application 1.2 ms
+[08:56:07]    capture  9 : 426 fronts, plus grand écart 10.0 µs (1.04 période), application 1.7 ms
+[08:56:07]    capture 10 : 427 fronts, plus grand écart 10.0 µs (1.00 période), application 1.6 ms
+[08:56:07]    capture 11 : 409 fronts, plus grand écart 10.0 µs (1.00 période), application 1.6 ms
+[08:56:07]    capture 12 : 409 fronts, plus grand écart 10.0 µs (1.00 période), application 1.7 ms
+[08:56:07]    capture 13 : 409 fronts, plus grand écart 10.0 µs (1.00 période), application 1.5 ms
+[08:56:07]    capture 14 : 410 fronts, plus grand écart 10.0 µs (1.00 période), application 1.7 ms
+[08:56:07]    capture 15 : 410 fronts, plus grand écart 10.0 µs (1.04 période), application 1.8 ms
+[08:56:07]    capture 16 : 427 fronts, plus grand écart 10.0 µs (1.04 période), application 1.6 ms
+[08:56:07]    capture 17 : 426 fronts, plus grand écart 10.0 µs (1.04 période), application 1.7 ms
+[08:56:07]    capture 18 : 427 fronts, plus grand écart 10.0 µs (1.04 période), application 1.2 ms
+[08:56:07]    capture 19 : 427 fronts, plus grand écart 10.0 µs (1.04 période), application 1.5 ms
+[08:56:07]    capture 20 : 425 fronts, plus grand écart 10.0 µs (1.00 période), application 1.3 ms
+[08:56:07]    capture 21 : 410 fronts, plus grand écart 10.0 µs (1.00 période), application 1.6 ms
+[08:56:07]    capture 22 : 410 fronts, plus grand écart 10.0 µs (1.00 période), application 1.8 ms
+[08:56:07]    capture 23 : 409 fronts, plus grand écart 10.0 µs (1.00 période), application 1.6 ms
+[08:56:07]    capture 24 : 409 fronts, plus grand écart 10.0 µs (1.00 période), application 1.4 ms
+[08:56:07]    capture 25 : 410 fronts, plus grand écart 10.0 µs (1.04 période), application 1.4 ms
+[08:56:07]    capture 26 : 427 fronts, plus grand écart 10.0 µs (1.04 période), application 1.2 ms
+[08:56:07]    capture 27 : 426 fronts, plus grand écart 10.0 µs (1.04 période), application 1.7 ms
+[08:56:07]    capture 28 : 427 fronts, plus grand écart 10.0 µs (1.04 période), application 1.8 ms
+[08:56:07]    capture 29 : 427 fronts, plus grand écart 10.0 µs (1.04 période), application 1.3 ms
+[08:56:07]    capture 30 : 426 fronts, plus grand écart 10.0 µs (1.00 période), application 1.5 ms
+[08:56:07]    aucun trou : le plus grand écart entre fronts reste d'une période
+[08:56:07] 4. Homme mort : réarmé toutes les 0,2 s pendant 5 s, puis plus rien pendant 1,6 s
+[08:56:08]    W1 arrêté à 1.01 s malgré les réarmements
+[08:56:08] !! repousser l'échéance ne réarme pas l'homme mort
+[08:56:10]    1,6 s sans réarmement : W1 arrêté, au plus -0.07 V
+[08:56:10] W1 coupé, AD2 fermé
+[08:56:10] ESSAI W1 : ÉCHEC, ne pas brancher W1
+[08:56:10] Données : C:\Users\Nicolas\workspace_ccstheia\KICAD-HT\prototype-polarisation\mesures\essai-w1-20261212-0855

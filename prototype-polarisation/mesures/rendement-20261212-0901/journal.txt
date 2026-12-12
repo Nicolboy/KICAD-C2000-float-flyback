@@ -1,0 +1,76 @@
+[09:01:32] Modèle (identification-20261211-2045) : K = 5.55 V par %, tau = 138 ms ; PI : Kp = 0.1246 % par V, Ti = 138 ms
+[09:01:32] VOUT régulé à 80 V sur 142.0 kΩ (45 mW)
+[09:01:32] A : période 9.50 -> 10.50 µs, 11 points
+[09:01:32] B : 100, 70, 50, 35, 25, 18, 150 kHz, calés sur un creux
+[09:01:32] Limites : D équivalent <= 13%, D réel <= 30%, t_on <= 4 µs, f dans [15, 200] kHz, arrêt si VOUT > 120 V ou pic drain > 35 V
+[09:01:32] Multimètre en mA EN SÉRIE dans l'alimentation de J3 ; VOUT est lu par FB_EXT (étalonné).
+[09:01:32] L'alimentation de J3 reste sous TON contrôle : le script ne peut pas la couper.
+[09:01:32] Arrêt à tout moment : Ctrl+C, ou taper « stop » + Entrée.
+[09:01:52] AD2 ouvert
+[09:01:53] V+ = 3.3 V actif sur J1 (RAIL_3V3_ISO)
+[09:01:56] Repos : V_prim (drain, PWM arrêté) = 4.84 V [4.84..4.84], FB_EXT = 0.058 V [0.058..0.058]
+[09:01:56]   >>> PWM COUPÉ (repos) : tape la valeur lue au multimètre, en mA (Entrée seule : passer ; stop : tout arrêter)
+[09:02:08] Test homme mort : D = 5% sans réarmement pendant 3.6 s, le PWM doit s'arrêter tout seul
+[09:02:08] ================================================================
+[09:02:08]   PWM ACTIF  D = 5.00 %  à 100.0 kHz
+[09:02:08] ================================================================
+[09:02:11] ================================================================
+[09:02:11]   PWM COUPÉ PAR L'AD2 LUI-MÊME (homme mort)  -- l'alimentation de J3 reste branchée
+[09:02:11] ================================================================
+[09:02:11] Homme mort OK ; à 5 % : t_on lu 540 ns, plateau 9.62 V, V_prim 4.95 V
+[09:02:13] ================================================================
+[09:02:13]   PWM ACTIF  D = 5.00 %  à 100.0 kHz
+[09:02:13] ================================================================
+[09:02:14]   [  21.77 s] PI enclenché à D = 5.00%, VOUT = 46.3 V (consigne = VOUT)
+[09:02:14]   [  21.77 s] rampe de consigne 46.3 -> 50.0 V à 20 V/s
+[09:02:15]   [  22.97 s] rampe de consigne 50.0 -> 80.0 V à 20 V/s
+[09:02:18]   [  26.53 s] A : instant de rallumage
+[09:02:20]   >>> A : 105.26 kHz (9.50 µs), t_on 0.93 µs, rallumage à 6.66 V (creux 2.90, sommet 6.96) -- tape la valeur lue au multimètre, en mA (Entrée seule : passer ; stop : tout arrêter)
+[09:02:41]   >>> A : 104.17 kHz (9.60 µs), t_on 0.97 µs, rallumage à 6.70 V (creux 2.91, sommet 6.85) -- tape la valeur lue au multimètre, en mA (Entrée seule : passer ; stop : tout arrêter)
+[09:03:29]   >>> A : 103.09 kHz (9.70 µs), t_on 0.99 µs, rallumage à 6.33 V (creux 2.90, sommet 6.69) -- tape la valeur lue au multimètre, en mA (Entrée seule : passer ; stop : tout arrêter)
+[09:04:00]   >>> A : 102.04 kHz (9.80 µs), t_on 1.01 µs, rallumage à 5.59 V (creux 2.90, sommet 6.69) -- tape la valeur lue au multimètre, en mA (Entrée seule : passer ; stop : tout arrêter)
+[09:04:24]   >>> A : 101.01 kHz (9.90 µs), t_on 1.01 µs, rallumage à 4.31 V (creux 2.89, sommet 6.66) -- tape la valeur lue au multimètre, en mA (Entrée seule : passer ; stop : tout arrêter)
+[09:05:02]   >>> A : 100.00 kHz (10.00 µs), t_on 0.96 µs, rallumage à 3.34 V (creux 2.94, sommet 6.79) -- tape la valeur lue au multimètre, en mA (Entrée seule : passer ; stop : tout arrêter)
+[09:05:35]   >>> A : 99.01 kHz (10.10 µs), t_on 0.94 µs, rallumage à 3.29 V (creux 3.16, sommet 6.70) -- tape la valeur lue au multimètre, en mA (Entrée seule : passer ; stop : tout arrêter)
+[09:06:10]   >>> A : 98.04 kHz (10.20 µs), t_on 0.94 µs, rallumage à 3.85 V (creux 3.10, sommet 6.59) -- tape la valeur lue au multimètre, en mA (Entrée seule : passer ; stop : tout arrêter)
+[09:06:57]   >>> A : 97.09 kHz (10.30 µs), t_on 0.94 µs, rallumage à 5.00 V (creux 3.13, sommet 6.62) -- tape la valeur lue au multimètre, en mA (Entrée seule : passer ; stop : tout arrêter)
+[09:07:15]   >>> A : 96.15 kHz (10.40 µs), t_on 0.95 µs, rallumage à 5.90 V (creux 3.15, sommet 6.68) -- tape la valeur lue au multimètre, en mA (Entrée seule : passer ; stop : tout arrêter)
+[09:07:50]   >>> A : 95.24 kHz (10.50 µs), t_on 0.97 µs, rallumage à 6.30 V (creux 3.16, sommet 6.69) -- tape la valeur lue au multimètre, en mA (Entrée seule : passer ; stop : tout arrêter)
+[09:08:56]   [ 423.65 s] B : fréquence de découpage
+[09:09:02]   >>> B : 99.21 kHz (10.08 µs), t_on 1.01 µs, rallumage à 3.14 V (creux 2.82, sommet 6.51) -- tape la valeur lue au multimètre, en mA (Entrée seule : passer ; stop : tout arrêter)
+[09:09:46]   >>> B : 69.93 kHz (14.30 µs), t_on 1.18 µs, rallumage à 3.86 V (creux 3.71, sommet 5.83) -- tape la valeur lue au multimètre, en mA (Entrée seule : passer ; stop : tout arrêter)
+[09:12:51]   >>> B : 51.15 kHz (19.55 µs), t_on 1.43 µs, rallumage à 4.23 V (creux 4.13, sommet 5.18) -- tape la valeur lue au multimètre, en mA (Entrée seule : passer ; stop : tout arrêter)
+[09:13:23]       résonance éteinte au rallumage (±0.15 V) : pas de creux à viser
+[09:13:25]   >>> B : 35.00 kHz (28.57 µs), t_on 1.74 µs, rallumage à 4.75 V (creux 4.51, sommet 4.82) -- tape la valeur lue au multimètre, en mA (Entrée seule : passer ; stop : tout arrêter)
+[09:13:41]       résonance éteinte au rallumage (±0.04 V) : pas de creux à viser
+[09:13:43]   >>> B : 25.00 kHz (40.00 µs), t_on 2.07 µs, rallumage à 4.68 V (creux 4.63, sommet 4.71) -- tape la valeur lue au multimètre, en mA (Entrée seule : passer ; stop : tout arrêter)
+[09:13:54]       résonance éteinte au rallumage (±0.02 V) : pas de creux à viser
+[09:13:56]   >>> B : 18.00 kHz (55.56 µs), t_on 2.46 µs, rallumage à 4.67 V (creux 4.65, sommet 4.69) -- tape la valeur lue au multimètre, en mA (Entrée seule : passer ; stop : tout arrêter)
+[09:14:19]   >>> B : 145.56 kHz (6.87 µs), t_on 0.87 µs, rallumage à 2.43 V (creux 1.79, sommet 7.38) -- tape la valeur lue au multimètre, en mA (Entrée seule : passer ; stop : tout arrêter)
+[09:14:36]   [ 764.01 s] rampe de consigne 80.0 -> 50.0 V à 20 V/s
+[09:14:38]   [ 766.57 s] PI arrêté
+[09:14:39] ================================================================
+[09:14:39]   PWM COUPÉ  (consigne D = 0)  -- l'alimentation de J3 reste branchée
+[09:14:39] ================================================================
+[09:14:39]   >>> PWM COUPÉ (repos, fin) : tape la valeur lue au multimètre, en mA (Entrée seule : passer ; stop : tout arrêter)
+[09:14:53] AD2 fermé (PWM coupé, V+ coupé)
+[09:14:53] Courant de repos : 5.00 puis 4.94 mA (dérive -0.06 mA)
+[09:14:53] essai  f (kHz)  t_on (µs)  rallumage (V, position)  VOUT (V)  ΔP_in (mW)  P_out (mW)  rapport
+[09:14:53]   A    105.26     0.93     6.66 (0.93)            80.00       60.4       45.1   0.746
+[09:14:53]   A    104.17     0.97     6.70 (0.96)            80.00       60.2       45.1   0.749
+[09:14:53]   A    103.09     0.99     6.33 (0.90)            80.00       59.9       45.1   0.752
+[09:14:53]   A    102.04     1.01     5.59 (0.71)            80.00       59.2       45.1   0.761
+[09:14:53]   A    101.01     1.01     4.31 (0.38)            80.00       58.5       45.1   0.771
+[09:14:53]   A    100.00     0.96     3.34 (0.10)            79.99       58.1       45.1   0.775
+[09:14:53]   A     99.01     0.94     3.29 (0.04)            79.99       58.7       45.1   0.768
+[09:14:53]   A     98.04     0.94     3.85 (0.21)            80.00       58.7       45.1   0.768
+[09:14:53]   A     97.09     0.94     5.00 (0.54)            80.00       59.2       45.1   0.761
+[09:14:53]   A     96.15     0.95     5.90 (0.78)            80.00       59.2       45.1   0.761
+[09:14:53]   A     95.24     0.97     6.30 (0.89)            80.00       60.7       45.1   0.743
+[09:14:53]   B     99.21     1.01     3.14 (0.09)            80.01       58.9       45.1   0.765
+[09:14:53]   B     69.93     1.18     3.86 (0.07)            80.00       58.5       45.1   0.771
+[09:14:53]   B     51.15     1.43     4.23 (0.09)            80.00       57.4       45.1   0.785
+[09:14:53]   B     35.00     1.74     4.75 (0.76)            80.00       56.6       45.1   0.796
+[09:14:53]   B     25.00     2.07     4.68 (0.60)            80.00       56.2       45.1   0.802
+[09:14:53]   B     18.00     2.46     4.67 ( nan)            80.00       56.0       45.1   0.805
+[09:14:53]   B    145.56     0.87     2.43 (0.12)            80.00       62.1       45.1   0.725

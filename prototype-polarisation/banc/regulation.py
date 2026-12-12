@@ -121,11 +121,11 @@ class Boucle:
             b.mesure_rapide()             # surveillance du drain (pic, conduction, V_prim)
         e = self.consigne - v
         d_dem, p, i, brut, sat = self.pi.calcule(e, b.d)
-        n_dem = int(round(d_dem * b.dev.n_periode))
+        n_dem = b.code_borne(d_dem)
         refus = False
-        if n_dem != int(round(b.d * b.dev.n_periode)):
+        if n_dem != b.code(b.d):
             try:
-                b.regle_D(n_dem / b.dev.n_periode)
+                b.regle_D(b.d_du_code(n_dem))
             except PlafondVout:
                 refus = True
         # recalage dès que la sortie diffère de la sortie non bornée (bornes, pas max, refus
@@ -185,7 +185,7 @@ class Boucle:
     def periode_sans_clavier(self):
         c, self.clavier = self.clavier, None
         try:
-            self.periode()
+            return self.periode()
         finally:
             self.clavier = c
 

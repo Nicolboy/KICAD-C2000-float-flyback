@@ -8,8 +8,15 @@ Choix faits ici :
 - AutoConfigure désactivé : rien n'est appliqué au matériel sans appel
   explicite à un *Configure.
 - DwfParamOnClose = 1 (stop) : fermer le périphérique arrête les instruments.
-- Le PWM (DIO 0) tourne en mode « run » de durée finie (homme mort
-  matériel) : sans réarmement il retombe à l'état de repos BAS tout seul.
+- Le PWM tourne en mode « run » de durée finie (homme mort matériel) :
+  sans réarmement il retombe à l'état de repos BAS tout seul.
+- Sortie du PWM : W1 (générateur analogique, voie 0), impulsions 0 / 3,3 V.
+  Le générateur numérique (DIO 0) ne sait que démarrer ou s'arrêter : chaque
+  changement de D le relançait, avec un trou aléatoire de plus de 500 µs dans
+  le PWM, au moins toutes les 200 ms (constaté le 12/12/2026 à l'oscilloscope ;
+  il faussait la lecture du courant d'entrée). W1 accepte une configuration
+  appliquée en marche (FDwfAnalogOutConfigure(…, 3), manuel du SDK) : D et
+  f changent sans relance. SORTIE_PWM = "DIO" rétablit l'ancien câblage.
 """
 from __future__ import annotations
 
@@ -49,6 +56,14 @@ _FILTER_AVERAGE = 1
 _STATE_DONE = 2
 _DO_PULSE = 0
 _DO_IDLE_LOW = 1
+_STATE_READY = 0
+_AO_NOEUD = 0          # AnalogOutNodeCarrier
+_AO_PULSE = 7          # funcPulse : 0 / +amplitude (à vérifier par essai_w1.py)
+_AO_IDLE_OFFSET = 1    # au repos, la sortie vaut l'offset (0 V)
+AO_NIVEAU = 3.3        # V, niveau haut du PWM sur W1 (entrée de l'ISO7710, VCC1 = 3,3 V)
+AO_APPLIQUE = 3        # FDwfAnalogOutConfigure : appliquer sans changer l'état
+
+SORTIE_PWM = "W1"      # "W1" (générateur analogique) ou "DIO" (DIO 0, ancien câblage)
 # « wait at least 2 seconds for the offset to stabilize » (exemples du SDK,
 # AnalogIn_Acquisition.py) : toute mesure prise juste après un changement de
 # plage ou de décalage est fausse. Mesuré le 2026-12-11 : 14 V lus au lieu de 5 V.
@@ -76,6 +91,7 @@ class AD2:
         _ok(d.FDwfDigitalOutInternalClockInfo(self.h, byref(hz)), "horloge DigitalOut")
         self.horloge_do = hz.value
         self.canal_pwm = None
+        self.sortie = SORTIE_PWM
         self._voies = None   # (plages) actuellement appliquées et stabilisées
 
     # ------------------------------------------------------------ alimentation
@@ -100,9 +116,22 @@ class AD2:
 
     # --------------------------------------------------------------------- PWM
     def pwm_prepare(self, canal: int, frequence: float, duree_run: float):
-        """Configure le canal en impulsions, repos BAS, run fini (homme mort)."""
+        """Configure le canal en impulsions, repos BAS, run fini (homme mort).
+
+        DIO : arrête le générateur. W1 : prépare sans rien appliquer ; la
+        nouvelle fréquence part avec le prochain pwm_demarre (en marche : sans
+        relance, en même temps que le nouveau D)."""
         self.canal_pwm = canal
         self.n_periode = int(round(self.horloge_do / frequence))
+        self._duree_run = duree_run
+        if self.sortie == "W1":
+            self._ao_configure()
+            return self.n_periode
+        cmin, cmax = c_uint(), c_uint()
+        _ok(dll().FDwfDigitalOutCounterInfo(self.h, canal, byref(cmin), byref(cmax)), "DO compteur info")
+        if self.n_periode > cmax.value:
+            raise ErreurAD2(f"période de {self.n_periode} pas > compteur max {cmax.value} : "
+                            f"{frequence / 1e3:.1f} kHz trop bas")
         self._duree_run = duree_run
         _ok(dll().FDwfDigitalOutReset(self.h), "DigitalOut reset")
         self._applique_canal()
@@ -123,9 +152,27 @@ class AD2:
         _ok(d.FDwfDigitalOutRunSet(self.h, c_double(self._duree_run)), "DO run (homme mort)")
         _ok(d.FDwfDigitalOutRepeatSet(self.h, c_uint(1)), "DO repeat=1")
 
+    def _ao_configure(self):
+        d, h, c = dll(), self.h, self.canal_pwm
+        _ok(d.FDwfAnalogOutNodeEnableSet(h, c, _AO_NOEUD, 1), "W1 enable")
+        _ok(d.FDwfAnalogOutNodeFunctionSet(h, c, _AO_NOEUD, _AO_PULSE), "W1 fonction")
+        _ok(d.FDwfAnalogOutNodeFrequencySet(h, c, _AO_NOEUD, c_double(self.horloge_do / self.n_periode)),
+            "W1 fréquence")
+        _ok(d.FDwfAnalogOutNodeAmplitudeSet(h, c, _AO_NOEUD, c_double(AO_NIVEAU)), "W1 amplitude")
+        _ok(d.FDwfAnalogOutNodeOffsetSet(h, c, _AO_NOEUD, c_double(0)), "W1 offset")
+        _ok(d.FDwfAnalogOutIdleSet(h, c, _AO_IDLE_OFFSET), "W1 repos")
+        _ok(d.FDwfAnalogOutTriggerSourceSet(h, c, _TRIG_NONE), "W1 trigger")
+        _ok(d.FDwfAnalogOutWaitSet(h, c, c_double(0)), "W1 wait")
+        _ok(d.FDwfAnalogOutRunSet(h, c, c_double(self._duree_run)), "W1 run (homme mort)")
+        _ok(d.FDwfAnalogOutRepeatSet(h, c, c_int(1)), "W1 repeat=1")
+
     def pwm_charge(self, n_haut: int):
         """Charge la configuration complète et les compteurs. Sans démarrer."""
         d = dll()
+        if self.sortie == "W1":
+            _ok(d.FDwfAnalogOutNodeSymmetrySet(self.h, self.canal_pwm, _AO_NOEUD,
+                                               c_double(100.0 * n_haut / self.n_periode)), "W1 symétrie")
+            return
         self._applique_canal()
         n_bas = self.n_periode - n_haut
         # départ par une période BAS complète : un réarmement ne peut
@@ -133,17 +180,50 @@ class AD2:
         _ok(d.FDwfDigitalOutCounterInitSet(self.h, self.canal_pwm, 0, c_uint(n_bas)), "DO init")
         _ok(d.FDwfDigitalOutCounterSet(self.h, self.canal_pwm, c_uint(n_bas), c_uint(n_haut)), "DO compteurs")
 
+    @property
+    def applique_rearme(self) -> bool:
+        """Vrai si pwm_demarre() en marche relance aussi la minuterie homme mort.
+        W1 : non. Ni une application seule ni une durée de run repoussée ne la
+        relancent (essai-w1-20261212-0854 et -0855 : arrêt à 1,01 s)."""
+        return self.sortie != "W1"
+
     def pwm_demarre(self):
-        """(Re)démarre le générateur : relance aussi la minuterie homme mort."""
-        _ok(dll().FDwfDigitalOutConfigure(self.h, 1), "DO start")
+        """Démarre le générateur, ou applique la configuration s'il tourne.
+
+        DIO : relance toujours (trou de plus de 500 µs, réarme l'homme mort).
+        W1 en marche : appliqué sans relance, sans trou, SANS réarmer l'homme
+        mort (voir applique_rearme) : securite.py réarme par pwm_rearme()."""
+        d, h, c = dll(), self.h, self.canal_pwm
+        if self.sortie == "W1":
+            if self.pwm_tourne():
+                _ok(d.FDwfAnalogOutConfigure(h, c, AO_APPLIQUE), "W1 applique")
+            else:
+                self.pwm_rearme()
+            return
+        _ok(d.FDwfDigitalOutConfigure(h, 1), "DO start")
+
+    def pwm_rearme(self):
+        """Relance complète : réarme l'homme mort. Sur W1, trou de 0,9 à 1,4 ms
+        dans le PWM (essai-w1-20261212-0857) : à faire rarement."""
+        d, h, c = dll(), self.h, self.canal_pwm
+        if self.sortie == "W1":
+            _ok(d.FDwfAnalogOutRunSet(h, c, c_double(self._duree_run)), "W1 run (homme mort)")
+            _ok(d.FDwfAnalogOutConfigure(h, c, 1), "W1 start")
+            return
+        _ok(d.FDwfDigitalOutConfigure(h, 1), "DO start")
 
     def pwm_tourne(self) -> bool:
         s = c_byte()
-        _ok(dll().FDwfDigitalOutStatus(self.h, byref(s)), "DO status")
-        return s.value != _STATE_DONE and s.value != 0
+        if self.sortie == "W1":
+            _ok(dll().FDwfAnalogOutStatus(self.h, self.canal_pwm, byref(s)), "W1 status")
+        else:
+            _ok(dll().FDwfDigitalOutStatus(self.h, byref(s)), "DO status")
+        return s.value != _STATE_DONE and s.value != _STATE_READY
 
     def pwm_arrete(self):
         """Arrêt : la sortie retombe à l'état de repos BAS. Configuration conservée."""
+        if self.sortie == "W1":
+            dll().FDwfAnalogOutConfigure(self.h, self.canal_pwm, 0)
         dll().FDwfDigitalOutConfigure(self.h, 0)
 
     # ------------------------------------------------------------ oscilloscope
@@ -199,6 +279,8 @@ class AD2:
 
     def ferme(self):
         d = dll()
+        d.FDwfAnalogOutConfigure(self.h, -1, 0)
+        d.FDwfAnalogOutReset(self.h, -1)
         d.FDwfDigitalOutConfigure(self.h, 0)
         d.FDwfDigitalOutReset(self.h)
         d.FDwfDeviceClose(self.h)

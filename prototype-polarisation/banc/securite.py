@@ -19,6 +19,11 @@ ci-dessous sont vérifiées dans le code, sur ce chemin obligatoire :
    drain, si V_prim (rail primaire, sortie OKI) sort de sa plage. Une mesure qu'on ne sait pas lire est
    traitée comme dangereuse.
 5. Coupure dans __exit__, atexit et sur Ctrl+C / Ctrl+Pause.
+6. Fréquence de découpage variable (`regle_frequence`, étude de rendement) :
+   D est alors un rapport cyclique ÉQUIVALENT à 100 kHz, D_eq = D·sqrt(FSW/f),
+   à puissance égale en DCM (P ∝ t_on²·f). Toutes les limites de D portent
+   sur D_eq ; s'y ajoutent D réel <= D_ABSOLU, t_on <= TON_MAX (courant crête),
+   f dans [F_MIN, F_MAX] et au plus un facteur RAPPORT_F_MAX par changement.
 
 L'alimentation de VIN (J3, entrée de l'OKI, 10,5 V) n'est PAS commandée par ce script : elle reste à la main
 de l'opérateur. Le script affiche en clair chaque démarrage et chaque arrêt
@@ -39,7 +44,7 @@ from analyse import analyse_drain
 
 # ----------------------------------------------------------------- montage
 FSW = 100e3            # Hz, fréquence de découpage
-CANAL_PWM = 0          # DIO 0 -> J4.1
+CANAL_PWM = 0          # W1 (sortie analogique 0) -> J4.1 ; DIO 0 si ad2.SORTIE_PWM = "DIO"
 VPLUS = 3.3            # V+ de l'AD2 -> J1.1 (RAIL_3V3_ISO = VDD2 et REFIN de l'AMC0311R)
 SONDE_C1 = 10.0        # sonde x10 sur le drain de Q1
 # Pont de mesure TEL QUE MONTÉ : 2x240k + 10k (le schéma indique 2x270k ;
@@ -62,12 +67,20 @@ VOUT_ARRET = 120.0     # V ; FB_EXT ou plateau drain
 VOUT_CONSIGNE_MAX = 100.0  # V ; plafond de consigne pour la régulation
 VOUT_MONTEE_MAX = 105.0    # V ; au-delà, toute AUGMENTATION de D est refusée
 DRAIN_ARRET = 35.0     # V crête
+TON_MAX = 4.0e-6       # s : ΔI = V_prim·t_on/L_p <= 0,8 A à 5 V (Isat de T1 : 1,3 A)
+F_MIN, F_MAX = 15e3, 200e3   # Hz ; F_MIN : une capture de 82 µs à 100 MS/s voit toujours une coupure
+RAPPORT_F_MAX = 2.0    # facteur maximal sur f par appel de regle_frequence
 V_COND_MAX = 0.5       # V : drain lu pendant la conduction de Q1 (vrai : ~10 mV).
                        # Au-delà, la sonde x10 n'est pas compensée et le plateau
                        # est faux (2026-12-11 : 1,4 V lu, plateau compressé x0,72)
 VIN_TOLERANCE = 0.5    # V autour de vin_attendu (V_prim, lu au drain PWM arrêté)
-RUN_HOMME_MORT = 1.0   # s sans réarmement -> PWM coupé par l'AD2
-REARME_PERIODE = 0.2   # s entre deux réarmements
+# Sur W1, seul un redémarrage complet réarme l'homme mort, avec un trou de
+# 0,9 à 1,4 ms dans le PWM (essai-w1-20261212-0857). Réarmer toutes les 2 s
+# coûte 0,06 % du temps, à intervalle régulier ; l'homme mort passe de 1 à 3 s.
+# Sans charge fixe, D reste <= D_MAX = 13 % (~100 V sur le pont de 142 kΩ, toujours
+# monté) : 3 s de PWM figé au dernier D ne mettent rien en danger.
+RUN_HOMME_MORT = 3.0   # s sans réarmement -> PWM coupé par l'AD2
+REARME_PERIODE = 2.0   # s entre deux réarmements
 ECART_FB_DRAIN = (15.0, 0.15)  # V + fraction : au-delà, une des deux lectures ment
 
 # plages de l'oscilloscope (plage crête à crête, offset) à l'entrée de l'AD2
@@ -105,7 +118,8 @@ class Banc:
         self.simulation = simulation
         self.defaut = defaut
         self.dev = None
-        self.d = 0.0
+        self.d = 0.0                # rapport cyclique ÉQUIVALENT à FSW (= D réel à FSW)
+        self.fsw = FSW
         self.pwm_on = False
         self.homme_mort_ok = False
         self.vin_ok = False
@@ -242,17 +256,91 @@ class Banc:
         elif d > self.d + 1e-9 and self.derniere_vout > VOUT_MONTEE_MAX:
             raise PlafondVout(f"VOUT = {self.derniere_vout:.1f} V > {VOUT_MONTEE_MAX:.0f} V : "
                               "augmentation de D refusée")
-        n_haut = int(round(d * self.dev.n_periode))
+        n_haut = self.code(d)
+        d_reel = n_haut / self.dev.n_periode
+        if d_reel > D_ABSOLU + 1e-9:
+            self._arret(f"D réel = {d_reel:.3f} > {D_ABSOLU} à {self.fsw / 1e3:.1f} kHz")
+        if d_reel / self.fsw > TON_MAX + 1e-12:
+            if d > self.d:
+                raise PlafondVout(f"t_on = {d_reel / self.fsw * 1e6:.2f} µs > {TON_MAX * 1e6:.1f} µs : "
+                                  "augmentation de D refusée")
+            self._arret(f"t_on = {d_reel / self.fsw * 1e6:.2f} µs > {TON_MAX * 1e6:.1f} µs")
         self.dev.pwm_charge(n_haut)
         self.dev.pwm_demarre()
-        self.t_rearme = time.perf_counter()
-        self.t_dernier_D = self.t_rearme - self.t0   # instant du changement (échelons)
+        maintenant = time.perf_counter()
+        if self.dev.applique_rearme or not self.pwm_on:
+            self.t_rearme = maintenant
+        self.t_dernier_D = maintenant - self.t0   # instant du changement (échelons)
         if not self.pwm_on:
             self.journal("=" * 64)
-            self.journal(f"  PWM ACTIF  D = {100 * n_haut / self.dev.n_periode:.2f} %  à {FSW / 1e3:.0f} kHz")
+            self.journal(f"  PWM ACTIF  D = {100 * n_haut / self.dev.n_periode:.2f} %  à {self.fsw / 1e3:.1f} kHz")
             self.journal("=" * 64)
         self.pwm_on = True
-        self.d = n_haut / self.dev.n_periode
+        self.d = self.d_du_code(n_haut)
+
+    # ------------------------------------------- fréquence de découpage
+    def _k(self, f=None):
+        return math.sqrt((f or self.fsw) / FSW)
+
+    def code(self, d_eq):
+        """Nombre de pas d'horloge à l'état haut pour un D équivalent."""
+        return int(round(d_eq * self._k() * self.dev.n_periode))
+
+    def d_du_code(self, n):
+        return n / (self.dev.n_periode * self._k())
+
+    def code_borne(self, d_eq, pas=PAS_D_MAX):
+        """Code le plus proche de d_eq qui respecte, APRÈS arrondi, le pas maximal depuis
+        le D actuel et le plafond. Hors 100 kHz, le pas d'horloge ne vaut plus 0,1 % de D
+        équivalent : un arrondi au plus proche peut dépasser le pas de 0,005 (arrêt du
+        11/12/2026, 104,17 kHz : 0,0970 -> 0,1021)."""
+        n, n0 = self.code(d_eq), self.code(self.d)
+        plafond = min(D_ABSOLU, self.plafond_D())
+        while n != n0 and (abs(self.d_du_code(n) - self.d) > pas + 1e-9
+                           or self.d_du_code(n) > plafond + 1e-9):
+            n += -1 if n > n0 else 1
+        return n
+
+    @property
+    def d_reel(self):
+        return self.d * self._k() if self.pwm_on else 0.0
+
+    def regle_frequence(self, f):
+        """Change la fréquence de découpage à D équivalent constant (puissance ~ constante).
+
+        Lève PlafondVout (rien n'est changé) si le t_on ou le D réel qui en
+        résulteraient dépassent leurs limites ; arrêt de sécurité pour une
+        demande hors bornes.
+        """
+        if self.dev is None:
+            raise ArretSecurite("banc fermé")
+        if not self.homme_mort_ok:
+            self._arret("changement de fréquence avant le test homme mort")
+        if not (isinstance(f, (int, float)) and math.isfinite(f) and F_MIN <= f <= F_MAX):
+            self._arret(f"fréquence {f!r} Hz hors [{F_MIN / 1e3:.0f}, {F_MAX / 1e3:.0f}] kHz")
+        if max(f / self.fsw, self.fsw / f) > RAPPORT_F_MAX + 1e-9:
+            self._arret(f"fréquence {self.fsw / 1e3:.1f} -> {f / 1e3:.1f} kHz : facteur > {RAPPORT_F_MAX}")
+        d_reel = self.d * self._k(f)
+        if self.pwm_on and (d_reel > D_ABSOLU or d_reel / f > TON_MAX):
+            raise PlafondVout(f"{f / 1e3:.1f} kHz refusé : D réel {d_reel:.1%}, t_on {d_reel / f * 1e6:.2f} µs "
+                              f"(limites {D_ABSOLU:.0%}, {TON_MAX * 1e6:.1f} µs)")
+        n_periode = int(round(self.dev.horloge_do / f))
+        if n_periode < 100:
+            self._arret(f"{f / 1e3:.1f} kHz : période de {n_periode} pas d'horloge, trop courte")
+        etait = self.pwm_on
+        d_eq = self.d
+        self.dev.pwm_prepare(CANAL_PWM, f, RUN_HOMME_MORT)   # DIO : arrête ; W1 : appliqué avec le D
+        self.fsw = self.dev.horloge_do / self.dev.n_periode
+        if etait:
+            n = self.code(d_eq)
+            if self.d_du_code(n) > min(D_ABSOLU, self.plafond_D()) + 1e-9:
+                n -= 1
+            self.dev.pwm_charge(n)
+            self.dev.pwm_demarre()
+            if self.dev.applique_rearme:
+                self.t_rearme = time.perf_counter()
+            self.d = self.d_du_code(n)
+        return self.fsw
 
     def rampe_vers(self, d_cible, pas=PAS_D_MAX, palier=0.15, rappel=None):
         """Rampe de D par pas <= PAS_D_MAX, surveillance entre chaque pas.
@@ -341,14 +429,14 @@ class Banc:
         if not self.dev.pwm_tourne():
             self._arret("le PWM ne tourne pas juste après le démarrage")
         m = self._acquiert_rapide()
-        a = analyse_drain(m["t"], m["drain"], FSW, self.d)
+        a = analyse_drain(m["t"], m["drain"], self.fsw, self.d_reel)
         if not a["ok"]:
             self._arret(f"pas de conduction visible au drain à 5 % ({a.get('raison')}) : "
                         "sonde C1, J4 ou chaîne ISO7710F/74LVC1G17 à vérifier")
         time.sleep(RUN_HOMME_MORT + 0.2)
         tourne = self.dev.pwm_tourne()
         m2 = self._acquiert_rapide()
-        a2 = analyse_drain(m2["t"], m2["drain"], FSW, self.d)
+        a2 = analyse_drain(m2["t"], m2["drain"], self.fsw, self.d_reel)
         if tourne or a2["ok"]:
             self._arret("HOMME MORT INOPÉRANT : le PWM tourne encore après expiration")
         self.journal("=" * 64)
@@ -369,7 +457,7 @@ class Banc:
             return
         if not self.dev.pwm_tourne():
             self._arret("homme mort expiré : boucle trop lente, PWM déjà arrêté par l'AD2")
-        self.dev.pwm_demarre()
+        self.dev.pwm_rearme()
         self.t_rearme = time.perf_counter()
 
     def _sature(self, x, v):
@@ -406,9 +494,23 @@ class Banc:
         return m
 
     def mesure_rapide(self):
-        """82 µs à 100 MS/s : forme d'onde du drain, plateau, pic."""
+        """Drain : 82 µs à 100 MS/s (plateau, pic), fenêtre élargie sous ~43 kHz.
+
+        Sous 43 kHz, 82 µs ne couvrent plus 3,5 périodes : l'analyse se fait sur
+        une capture plus lente, mais le pic de surveillance vient toujours d'une
+        capture à 100 MS/s (la pointe de fuite dure quelques dizaines de ns).
+        """
         m = self._acquiert_rapide()
-        a = analyse_drain(m["t"], m["drain"], FSW, self.d if self.pwm_on else 0.0)
+        besoin = 3.5 / self.fsw
+        if besoin > 8192 / 100e6:
+            m_pic = m
+            m = self._acquiert(100e6 / math.ceil(besoin * 100e6 / 8192), 8192, moyenne=False)
+            m["sat"] = sorted(set(m["sat"]) | set(m_pic["sat"]))
+        else:
+            m_pic = None
+        a = analyse_drain(m["t"], m["drain"], self.fsw, self.d_reel)
+        if m_pic is not None:
+            a["pic"] = max(a["pic"], float(m_pic["drain"].max()))
         m["analyse"] = a
         m["fb"] = float(m["fb_brut"].mean())
         m["vout_fb"] = self.vout_fb(m["fb"])
