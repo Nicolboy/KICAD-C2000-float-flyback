@@ -4141,7 +4141,7 @@
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "747b552a-6649-44f5-9e40-6952a7846ae6")
-	)
+	)
 	(junction
 		(at 237.744 95.25)
 		(diameter 0)
@@ -4189,7 +4189,7 @@
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "c5f17178-009f-4c09-9477-f4b595ffc2e6")
-	)
+	)
 	(junction
 		(at 193.04 220.98)
 		(diameter 0)
@@ -4495,7 +4495,7 @@
 			(type default)
 		)
 		(uuid "21756e67-46f1-4ee4-bd4a-eacae0200c45")
-	)
+	)
 	(wire
 		(pts
 			(xy 240.538 95.25) (xy 237.744 95.25)
@@ -4525,7 +4525,7 @@
 			(type default)
 		)
 		(uuid "29801251-4b90-4a5b-8030-97c62d71a70c")
-	)
+	)
 	(wire
 		(pts
 			(xy 217.424 80.01) (xy 217.424 101.6)
@@ -4685,7 +4685,7 @@
 			(type default)
 		)
 		(uuid "445da52a-6766-4b2c-841a-813ac8512a67")
-	)
+	)
 	(wire
 		(pts
 			(xy 382.016 212.09) (xy 368.808 212.09)
@@ -4805,7 +4805,7 @@
 			(type default)
 		)
 		(uuid "4c03ac08-0476-4a26-a355-ba37bd579c10")
-	)
+	)
 	(wire
 		(pts
 			(xy 161.29 97.79) (xy 178.054 97.79)
@@ -5035,7 +5035,7 @@
 			(type default)
 		)
 		(uuid "6cae3dcb-08b4-467f-9d4e-c3a56fbd6b5e")
-	)
+	)
 	(wire
 		(pts
 			(xy 108.204 233.68) (xy 108.204 220.98)
@@ -5225,7 +5225,7 @@
 			(type default)
 		)
 		(uuid "8a7e1d9d-2ba9-4ea5-8d77-24bc8a351c25")
-	)
+	)
 	(wire
 		(pts
 			(xy 62.484 228.854) (xy 62.484 233.68)
@@ -5295,7 +5295,7 @@
 			(type default)
 		)
 		(uuid "96c2e858-d7d1-4802-95be-630de3cde9f1")
-	)
+	)
 	(wire
 		(pts
 			(xy 67.564 115.57) (xy 67.564 107.95)
@@ -5395,7 +5395,7 @@
 			(type default)
 		)
 		(uuid "a7cc1b75-7686-40ae-9922-af1b557f88d6")
-	)
+	)
 	(wire
 		(pts
 			(xy 368.808 212.09) (xy 368.808 213.36)
@@ -5535,7 +5535,7 @@
 			(type default)
 		)
 		(uuid "c9a8a8c9-12c5-4b51-9b57-82202549d8ae")
-	)
+	)
 	(wire
 		(pts
 			(xy 185.928 35.56) (xy 195.58 35.56)
@@ -5830,7 +5830,7 @@
 			)
 		)
 	)
-	(global_label "GND_CTRL"
+	(global_label "3V3_ISO"
 		(shape bidirectional)
 		(at 232.41 226.06 0)
 		(fields_autoplaced yes)
@@ -5875,7 +5875,7 @@
 				)
 			)
 		)
-	)
+	)
 	(global_label "GND_CTRL"
 		(shape bidirectional)
 		(at 237.49 251.46 270)
@@ -5923,7 +5923,7 @@
 			)
 		)
 	)
-	(global_label "GND_CTRL"
+	(global_label "3V3_ISO"
 		(shape bidirectional)
 		(at 102.906 225.95 0)
 		(fields_autoplaced yes)
@@ -5945,7 +5945,7 @@
 				)
 			)
 		)
-	)
+	)
 	(global_label "GND_CTRL"
 		(shape bidirectional)
 		(at 211.074 87.63 0)
@@ -6553,7 +6553,7 @@
 				)
 			)
 		)
-	)
+	)
 	(global_label "GND_CTRL"
 		(shape bidirectional)
 		(at 129.794 235.204 270)
@@ -7139,7 +7139,7 @@
 			)
 		)
 	)
-	(global_label "GND_CTRL"
+	(global_label "3V3_ISO"
 		(shape bidirectional)
 		(at 211.074 85.09 0)
 		(fields_autoplaced yes)
@@ -7325,7 +7325,7 @@
 				(justify left)
 			)
 		)
-	)
+	)
 	(global_label "ISNS_P"
 		(shape bidirectional)
 		(at 43.18 222.758 180)
@@ -7349,7 +7349,7 @@
 				(justify right)
 			)
 		)
-	)
+	)
 	(global_label "3V3_ISO"
 		(shape bidirectional)
 		(at 110.49 216.916 0)
@@ -7591,7 +7591,7 @@
 				)
 			)
 		)
-	)
+	)
 	(symbol
 		(lib_id "Connector:TestPoint")
 		(at 382.016 186.436 0)
@@ -8561,7 +8561,7 @@
 				)
 			)
 		)
-	)
+	)
 	(symbol
 		(lib_id "Device:R")
 		(at 181.61 223.52 90)
@@ -9882,7 +9882,7 @@
 				)
 			)
 		)
-	)
+	)
 	(symbol
 		(lib_id "Device:C")
 		(at 193.04 248.92 0)
@@ -10656,7 +10656,7 @@
 				)
 			)
 		)
-	)
+	)
 	(symbol
 		(lib_id "Device:C")
 		(at 189.992 98.552 0)

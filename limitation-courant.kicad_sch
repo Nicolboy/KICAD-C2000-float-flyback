@@ -1770,16 +1770,16 @@
 					)
 				)
 				(pin output line
-					(at 10.16 1.27 180)
+					(at 10.16 -1.27 180)
 					(length 2.54)
-					(name "Q"
+					(name "nQ"
 						(effects
 							(font
 								(size 1.27 1.27)
 							)
 						)
 					)
-					(number "5"
+					(number "3"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -1806,16 +1806,16 @@
 					)
 				)
 				(pin output line
-					(at 10.16 -1.27 180)
+					(at 10.16 1.27 180)
 					(length 2.54)
-					(name "nQ"
+					(name "Q"
 						(effects
 							(font
 								(size 1.27 1.27)
 							)
 						)
 					)
-					(number "3"
+					(number "5"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -2885,7 +2885,7 @@
 				)
 			)
 		)
-	)
+	)
 	(global_label "V_REF25"
 		(shape bidirectional)
 		(at 177.8 -54.864 0)
@@ -3657,7 +3657,7 @@
 				)
 			)
 		)
-	)
+	)
 	(global_label "ISNS_AMP_P"
 		(shape bidirectional)
 		(at 60.96 -99.06 180)
@@ -3981,7 +3981,7 @@
 				)
 			)
 		)
-	)
+	)
 	(global_label "RAIL_3V3_PRI"
 		(shape bidirectional)
 		(at 95.25 162.56 180)
@@ -4050,7 +4050,7 @@
 				)
 			)
 		)
-	)
+	)
 	(global_label "ISNS_AMP"
 		(shape bidirectional)
 		(at 141.224 -101.346 180)
@@ -4285,7 +4285,7 @@
 				(justify left)
 			)
 		)
-	)
+	)
 	(global_label "GND"
 		(shape bidirectional)
 		(at 151.384 -91.186 270)
@@ -4308,7 +4308,7 @@
 				)
 			)
 		)
-	)
+	)
 	(global_label "COMP"
 		(shape bidirectional)
 		(at 231.394 -93.726 180)
@@ -4331,7 +4331,7 @@
 				)
 			)
 		)
-	)
+	)
 	(global_label "GND"
 		(shape bidirectional)
 		(at 152.654 -30.988 270)
@@ -4504,7 +4504,7 @@
 				)
 			)
 		)
-	)
+	)
 	(symbol
 		(lib_id "custom_parts:TSV791")
 		(at 71.12 -96.52 0)
@@ -5388,7 +5388,7 @@
 				)
 			)
 		)
-	)
+	)
 	(symbol
 		(lib_id "Device:R")
 		(at 21.59 -93.98 270)

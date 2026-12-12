@@ -93,7 +93,7 @@ dans un balayage (§7, étape 4), et ne reste pas une simple ligne de liste.
 | Retard de U7 | **2,9 µs typ., 3,2 µs max** (50 %-50 %, sortie non filtrée) ; temps de montée 2,6 µs typ. Le retard pèse plus que le pôle à 120 kHz : à 5 kHz, il coûte environ 6° de phase | `amc0311r.yaml`, `tpd`, p.14 tbl 6.14 |
 | Diviseur R13/R14 avec C23, RC R15/C24 | valeurs lues au schéma à l'étape 0 | `isolation.kicad_sch` |
 | MCU | F28P550SJ9 : EPWMCLK 150 MHz (p.100) ; HRPWM 310 ps max (p.174) ; ADC 187 ns (p.8) | SPRSP85D |
-| Voies HRPWM | 12 sur 24 (p.2). Besoin : PWM principal `EPWM3_A`, consigne, et éventuellement la polarisation, soit 3 voies. Le HRPWM sur ePWM1 à 6 est une **déduction** des tableaux p.8, à confirmer dans le TRM SPRUJ53D | SPRSP85D |
+| Voies HRPWM | 12 sur 24 (p.2). Besoin : PWM principal `EPWM3_A`, consigne, et éventuellement la polarisation, soit 3 voies. Le HRPWM sur ePWM1 à 6, voies A et B, est **vérifié** (§2.6, vérification 2) : SPRUJ53D p.2498, SPRSPC5 p.8 et p.169, SysConfig `pinmux.js` | SPRSP85D, SPRSPC5, SPRUJ53D |
 | **Retard numérique** (échantillonnage, calcul, mise à jour) | **1 à 1,5 T** | **POSÉ**, balayé |
 
 ### 2.5 Matériel supposé : la carte 1, pas la carte KICAD-HT actuelle
@@ -108,10 +108,209 @@ directe de la tension du nœud par le C2000, par exemple.
 | **COMP_REG**, comparateur de régulation | un second LMV7219. Entrée + : la sortie de U14 plus la rampe du §4.6. Entrée − : V_TH, la consigne filtrée du §2.3 | 20 ns (`lmv7219.yaml`) |
 | **U16**, protection | inchangé : seuil fixe à 8,39 A par l'ATL431 et R31/R32. Il reste seul à signaler un défaut, par U19 | §2.2 |
 | **Blanking** | commun aux deux comparateurs : R33/C52 agit sur le latch, qui reçoit les deux déclenchements par un OU | §2.2 |
-| **Détecteur de vallée** | un petit condensateur haute tension sur `SW_PRI` et une résistance vers la masse donnent un courant en C·dV/dt. Un comparateur bascule au changement de signe. Le bit passe par un ISO7710 vers le C2000 (module de vallée de l'ePWM, SPRUJ53D §19.11.4.3), sur une broche `J2` à libérer | comparateur 20 ns et ISO7710 18,5 ns (**non vérifié**), soit environ 40 ns, **POSÉ** |
+| **Détecteur de vallée** | un petit condensateur haute tension sur `SW_PRI` et une résistance vers la masse donnent un courant en C·dV/dt. Un comparateur bascule au changement de signe. Le bit passe par un ISO7710 vers le C2000 (module de vallée de l'ePWM, SPRUJ53D §19.11.4.3), sur la broche 9 de `J2` libérée, puis GPIO22 (§2.6) | comparateur 20 ns, ISO7710 18,5 ns (**non vérifié**) et trio du shield environ 10 ns, soit environ 50 ns, **POSÉ** |
 
 Le détecteur de vallée sert à l'allumage en vallée, et au critère de bascule
 de l'hybride par mode (§4.7).
+
+### 2.6 Répartition des broches : connecteur principal et connecteur annexe
+
+> **Proposition, pas décision** (2026-11-28). Elle est à arbitrer (§9,
+> point 8). Elle n'affecte pas la simulation : le banc ne modélise pas le
+> connecteur.
+
+**Le constat.** Il est établi sur les netlists de la branche
+`etude-regulation` (commit 48618e3 et suivants) et sur celle du shield
+(`main`). `J2` de KICAD-HT s'enfiche sur `J21` du shield. Ses dix broches
+impaires sont toutes affectées, ses broches paires sont toutes à la masse.
+La carte 1 a besoin de deux signaux rapides de plus : la PWM de consigne et
+le bit de vallée. Sa référence REFIN (§2.4) n'est pas portée par `J21` non
+plus.
+
+La branche a déjà modifié deux broches par rapport à `main` :
+- `J2.5` (`PWM_EN`) porte la sortie d'U19, un retour de défaut vers GPIO11
+  configuré en entrée. La chaîne d'enable (Q8, U5) est supprimée ;
+- `J2.17` porte `I_ACS`, au lieu du bit de défaut.
+
+**Ce que chaque broche de `J21` atteint sur le devkit.** Tous ces chemins
+passent par un trio de protection sur le shield.
+
+| Broche | Réseau | Trio | Broche du devkit |
+|---|---|---|---|
+| 5 | `PWM_EN` | R19 100 Ω, C19 100 pF | B26 `CMP_OUT`, **GPIO11** : sa fonction mux 1 est **EPWM6_B** (SPRSP85D p.54, lu sur l'image) |
+| 9 | `Vht_EN` | R26 100 Ω, C46 100 pF | B27 `CLB_OUT`, **GPIO22** |
+| 17 | `I_Shunt_ht_comp` | R53 22 Ω, C69 | `ADC_8`, entrée de CMPSS3 |
+
+**Le principe.** On sort les signaux lents vers un petit connecteur annexe.
+Ils existent tous déjà sur le shield, dans les nappes génériques ADC-2
+(`J2`) et GPIO-1 (`J4`). Le connecteur principal garde ce qui est rapide ou
+analogique.
+
+**Les signaux lents qui sortent de `J21`.**
+
+| Signal | Nature | Ce qu'il tolère | Déjà sur le shield |
+|---|---|---|---|
+| `VREF_ADC` (REFIN des AMC) | référence continue, avec sa masse de retour | aucune dynamique | `J2` broche 5 (`VREFLO_SENSE` en 3) ; `J20` broche 15 |
+| `Vht_EN` | activation statique (Q4) | des ms | `J4` broche 19 |
+| Bit de défaut (U19) | information pour le C2000. La coupure est faite sur la carte par la chaîne locale | des µs | `nFAULT`, `J4` broche 13 → GPIO33 |
+
+`PWM_EN` ne sort pas : sur la branche, il n'est déjà plus un enable.
+
+**`J21` / `J2` proposé.** Les broches paires restent à la masse.
+
+| Broche | `main` | Branche | Carte 1 | Pourquoi |
+|---|---|---|---|---|
+| 1 | `3V3_ISO` | identique | identique | — |
+| 3 | `PWM_ht` | identique | identique | rapide |
+| **5** | `PWM_EN`, enable | défaut, en entrée sur GPIO11 | **PWM de consigne** (§2.3), en sortie EPWM6_B sur GPIO11 | rapide. Le shield la route déjà, aucune modification n'y est nécessaire |
+| 7 | `PWM_bias` | identique | identique | rapide |
+| **9** | `Vht_EN` | identique | **bit de vallée** (§2.5), en entrée sur GPIO22 | timing de l'ordre de la ns, vers le bloc de vallée de l'ePWM par la X-Bar d'entrée (vérifié, §2.6 point 3) |
+| 11 | `Vht` | identique | identique | analogique |
+| 13 | `I_Out_ht` | identique | identique | analogique |
+| 15 | `I_Shunt_ht` | identique | identique | analogique |
+| 17 | bit de défaut | `I_ACS` | `I_ACS` si les capteurs ACS37030 sont montés, sinon **réserve** | seul chemin vers un CMPSS : à garder pour une mesure de courant rapide |
+| 19 | `V_bias` | identique | identique | analogique |
+
+Par rapport à la branche, seules les broches 5 et 9 changent. Toutes deux
+**changent de sens** :
+- la broche 5 passe d'entrée à sortie du C2000. Elle redevient une sortie,
+  conforme à ce que la documentation du shield prévoit pour `PWM_EN` ;
+- la broche 9 passe de sortie à entrée.
+
+**Connecteur annexe proposé** : 2×3 broches, avec la même alternance.
+
+| | |
+|---|---|
+| 1 `VREF_ADC` | 2 `VREFLO_SENSE` |
+| 3 `Vht_EN` | 4 GND |
+| 5 `nFAULT` | 6 GND |
+
+**Les vérifications.**
+
+1. ~~Structure de `nFAULT`~~ : **vérifiée le 2026-11-28** sur la netlist du
+   shield. C'est une liaison point à point, pas un OU câblé : `J4.13` →
+   R22 (100 Ω) → `~{FAULT_MCU}`, avec C22 (100 pF) et la double diode D23
+   (BAT54S) vers `3V3_ISO_GPIO` et GND, puis la broche B28 du devkit
+   (GPIO33). Aucune autre carte ne la pilote, et il n'y a pas de tirage sur
+   le shield. La sortie push-pull d'U19 convient. Si aucune carte n'est
+   branchée, la ligne flotte : il faut un tirage interne sur GPIO33, ou une
+   résistance sur la carte comme R37 aujourd'hui.
+2. ~~La voie de la consigne~~ : **vérifiée le 2026-11-28**. EPWM6_B est
+   une voie HRPWM.
+   - **GPIO11, mux 1 = EPWM6_B** : SPRSP85D p.54 (F28P550SJ) et SPRSPC5
+     p.49, Table 5-6 (F28P551SG, la puce du devkit B). Les deux sont lus
+     sur l'image.
+   - **HRPWM sur la voie B** : le TRM SPRUJ53D p.2498 (§19.15) dit
+     « Implemented using the A and B signal path of PWM ». La fiche SPRSPC5
+     p.169 (§6.18.2) dit aussi : « For each ePWM module, there are two HR outputs »,
+     sur Channel A et sur Channel B.
+   - **HRPWM sur ePWM6** : SPRSPC5 p.8, Table 4-1, lue sur l'image, donne
+     pour le F28P551SG 24 voies ePWM dont 12 en haute résolution. Ni la
+     fiche ni le TRM ne nomment les modules. C'est le fichier
+     `driverlib/.meta/pinmux.js` de SysConfig (C2000Ware 26.01) qui liste
+     `hrpwm : EPWM1 … EPWM6` pour F28P55x et F28P551x : 6 modules × 2 voies,
+     soit 12, ce qui concorde avec la fiche. **ePWM6 est le dernier module
+     équipé** : ePWM7 à ePWM12 n'ont pas de HRPWM.
+
+   Le trio 100 Ω / 100 pF ajoute environ 10 ns, ce qui reste négligeable à
+   1 MHz.
+3. ~~Le bit de vallée sur GPIO22~~ : **vérifié le 2026-11-30** dans le TRM
+   SPRUJ53D. Toutes les pages ci-dessous sont lues sur l'image.
+   - **N'importe quelle GPIO** peut entrer dans la X-Bar d'entrée : « The
+     input of each Input X-BAR instance (INPUTx) can be any GPIO » (p.1325,
+     §11.1). Le choix se fait par INPUTxSELECT.
+   - **Chemin le plus court** : INPUT1 à INPUT3 vont directement sur
+     TZ1/TRIP1 à TZ3/TRIP3, et INPUT6 sur TRIP6, sans passer par l'ePWM X-Bar
+     (p.1327, Table 11-1). TRIP4 à TRIP12, hors TRIP6, passent en plus par
+     l'ePWM X-Bar (p.2409, §19.2).
+   - **Vers le bloc de vallée** : DCTRIPSEL choisit le TRIPIN qui alimente
+     DCAH, DCAL, DCBH ou DCBL (p.2468, Figure 19-50). DCFCTL[SRCSEL] envoie
+     ensuite l'un des DCxEVTy au bloc de vallée (p.2476, §19.11.4.3). Ce bloc
+     mesure la période d'oscillation et retarde la commutation.
+   - **Deux contraintes de réglage** :
+     - la qualification de GPIO22 doit être **asynchrone** (GPxQSEL = 11b,
+       p.2409), sinon la synchronisation ajoute des cycles d'horloge ;
+     - l'impulsion du bit doit durer au moins **3 cycles de l'horloge ePWM**
+       (p.1325, Note).
+   - Si INPUT1 à INPUT3 servent à la vallée, la zone de déclenchement TZ
+     correspondante ne doit pas être activée sur ce module.
+
+   Le trio 100 Ω / 100 pF ajoute environ 10 ns au retard **POSÉ** du §2.5.
+4. **La charge capacitive de `VREF_ADC`** : **calculée le 2026-11-30**, en
+   forme fermée, sans SPICE. La charge **n'est pas un problème** pour la
+   stabilité : ajouter la carte HT **améliore** la marge. La conclusion
+   reste à confirmer par le modèle constructeur ou au banc.
+   - **Montage** : U8 (TLV9151) en suiveur, contre-réaction prise **avant**
+     R58 (10 Ω), d'après la décision #29 du shield.
+   - **Charge relevée** :
+     - carte HV : cinq branches 10 Ω + 100 nF en parallèle derrière
+       `J3.15`, une par REFIN (R5/C6, R10/C8, R25/C22, R39/C30, R46/C35),
+       relevées sur la netlist ;
+     - carte HT : quatre REFIN, aujourd'hui sur `3V3_ISO` sans réseau
+       propre. Le calcul suppose la même convention que la carte HV, une
+       branche 10 Ω + 100 nF par REFIN.
+   - **Modèle** :
+     - GBW de 4,5 MHz, avec un second pôle placé pour donner 60° de marge à
+       G = +1 (SBOS986E p.12, tbl 6.7) ;
+     - impédance de sortie en boucle ouverte Zo plate, environ 650 Ω sous
+       1 MHz (p.19, Fig. 6-26) et 525 Ω à 1 MHz (p.12). Zo est balayée de
+       300 à 1500 Ω, parce que la fiche ne la donne pas sous 3,3 V ni au
+       courant de sortie réel.
+   - **Résultats** (marge de phase / dépassement indiciel) :
+
+     | Charge | Zo 650 Ω | Zo 1500 Ω |
+     |---|---|---|
+     | HV seule (aujourd'hui) | 72° / 0,3 % | 58° / 11 % |
+     | HT seule, 10 Ω + 100 nF par REFIN | 70° / 1 % | 55° / 13 % |
+     | **HV + HT** | **78° / 0 %** | **66° / 4 %** |
+     | HT seule, 4 × 100 nF **sans** 10 Ω | 62° / 6 % | 46° / 22 % |
+     | Une seule branche 10 Ω + 100 nF | 62° / 9 % | 46° / 24 % |
+
+   - **Pourquoi plus de capacité aide** : le zéro de R58 et de la capacité
+     totale, $\Large f_z = \frac{1}{2\pi R_{s} C}$, descend sous la
+     fréquence de croisement, autour de 80 kHz. La zone dangereuse est une
+     charge **faible et sans résistance série** : 10 à 100 nF nus donnent 14
+     à 36°. Aucune carte prévue n'est dans ce cas.
+   - **La nappe vers la carte HV** ne change rien : 0 à 1 µH en série
+     (**POSÉ**) laissent la marge à 78–80°.
+   - **Limite du modèle** : confronté à la Fig. 6-28 de la fiche (G = +1,
+     charge de 1 à 4,7 nF), il s'écarte de −12 à +26 points de dépassement.
+     Ce domaine est hors de nos cas, mais l'écart borne la confiance. Sans
+     carte branchée (environ 100 pF de nappe, **POSÉ**), il donne 22°, alors
+     que la Fig. 6-29 donne environ 45° : le modèle est pessimiste aux
+     faibles charges. La fiche ne couvre pas les charges de plusieurs
+     centaines de nF.
+   - **Effet de bord, en continu** : le courant des REFIN traverse R58 hors
+     de la boucle. Avec $R_{REFIN}$ de 81 à 111 kΩ (valeur citée par la
+     décision #29 du shield), neuf REFIN tirent jusqu'à 0,37 mA. Cela fait
+     3,7 mV de chute, soit environ 0,11 % d'erreur de gain entre `VREF_ADC`
+     et VREFHI. Les cinq REFIN de la carte HV seule donnent 0,06 %. L'erreur
+     dépend du nombre de cartes branchées. Elle est à calibrer, ou à
+     supprimer en prenant la contre-réaction après R58, ce qui ferait
+     revoir la stabilité.
+   - **Sur la carte HT** : en passant sur `VREF_ADC`, il faudra un réseau
+     10 Ω + 100 nF par REFIN, comme sur la carte HV, soit 4 R et 4 C. C'est
+     la condition du tableau. Sans les 10 Ω, la marge tombe à 46° au pire.
+5. **Accès unique.** Ces réseaux sortent aussi sur `J4` : `PWM_EN` en
+   broche 11, `Vht_EN` en broche 19. Sur `J4.11`, il y aurait donc une PWM
+   à 1 MHz. Comme pour toute nappe dupliquée, on ne câble jamais deux
+   cartes sur le même réseau.
+
+**Pas de référence locale.** Une ATL431 sur la carte HT a été envisagée le
+2026-11-28. Elle est abandonnée si le connecteur annexe est retenu : il
+apporte `VREF_ADC`, conformément à la décision du shield, et garde la
+ratiométrie avec l'ADC du C2000. Le schéma garde REFIN sur `3V3_ISO` en
+attendant ce connecteur. C'est un correctif provisoire.
+
+**Coût.**
+- Un petit connecteur 2×3 par carte.
+- Trois réseaux existants à router vers lui sur le shield : `VREF_ADC` /
+  `VREFLO_SENSE`, `Vht_EN` et `nFAULT`.
+- Rien à changer sur le shield pour les broches 5 et 9 de `J21`.
+- Sur la carte HT, il faut :
+  - déplacer U19 de `J2.5` vers le connecteur annexe ;
+  - déplacer Q4 (`Vht_EN`) de `J2.9` vers le connecteur annexe ;
+  - câbler la consigne sur `J2.5` et le bit de vallée sur `J2.9`.
 
 ## 3. Les points de la grille
 
@@ -359,6 +558,9 @@ Chaque étape a sa formule fermée, sa valeur attendue et sa tolérance.
    (§2.4). Ce n'est plus un point ouvert.
 7. Le matériel supposé de la carte 1 (§2.5) : un second comparateur, un
    blanking commun et le détecteur de vallée.
+8. La répartition des broches (§2.6) : le connecteur annexe. S'il est
+   retenu, REFIN vient de `VREF_ADC` et l'ATL431 locale n'est plus
+   nécessaire. Ce point ne bloque pas la simulation.
 
 **Ce qui bloque quoi** (revue de la révision 2) :
 - **L'étape 0 peut démarrer dès maintenant** pour la carte des modes, les

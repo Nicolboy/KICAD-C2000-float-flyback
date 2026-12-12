@@ -3088,12 +3088,6 @@
 		(uuid "a7243e7c-0a36-42e8-9893-be4b42583e6d")
 	)
 	(junction
-		(at 48.26 92.71)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "b60f159c-b4b9-4b59-afd0-d4e51a12828f")
-	)
-	(junction
 		(at 48.26 71.628)
 		(diameter 0)
 		(color 0 0 0 0)
@@ -3378,30 +3372,6 @@
 			(type default)
 		)
 		(uuid "7f7f0267-a59e-43d4-8002-5e9643a8ca45")
-	)
-	(global_label "SRC_Q1"
-		(shape bidirectional)
-		(at 48.26 86.36 270)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right)
-		)
-		(uuid "eaa235c0-0542-4046-ab2d-96d82f9bb2eb")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 48.26 86.36 270)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
 	)
 	(wire
 		(pts
@@ -4662,6 +4632,30 @@
 		(uuid "e061e82e-28c0-41f9-96ad-5e5aae914269")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 205.232 111.9498 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+	)
+	(global_label "SRC_Q1"
+		(shape bidirectional)
+		(at 48.26 86.36 270)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "eaa235c0-0542-4046-ab2d-96d82f9bb2eb")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 48.26 86.36 270)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)

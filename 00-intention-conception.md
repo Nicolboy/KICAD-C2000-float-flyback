@@ -494,7 +494,7 @@ Côté secondaire (field, VOUT_N-référencé) :
   VDD1=RAIL_3V3_SEC (Reg3)   GND1=VOUT_N   SNSN=VOUT_N (« connect to GND1 »)
   INP=VOUT_SENSE (point milieu diviseur R13/R14)
 Côté primaire (control, GND-référencé) :
-  VDD2=RAIL_3V3_PRI   GND2=GND   REFIN=GND (« connect to GND2 if unused »)
+  VDD2=RAIL_3V3_PRI   GND2=GND   REFIN=GND (« connect to GND2 if unused ») -- valable pour l'AMC0311S seulement ; périmé pour l'AMC0311R, voir §14 (corrigé le 2026-11-28)
   OUT=VOUT_FBACK_RAW (→ filtre R15/C24 → VOUT_FBACK, vers Cpu1)
 ```
 
@@ -598,8 +598,47 @@ un ADC sans étage supplémentaire), suffixe **D** = sortie différentielle à
 gain fixe (nécessite soit un réseau résistif précis soit un ampli-op
 tampon pour respecter l'impédance source voulue par l'ADC SAR du C2000).
 U7 est renommé AMC0311S→**AMC0311R** (même brochage VDD1/INP/SNSN/GND1 —
-GND2/REFIN/OUT/VDD2, fiche `datasheets/isolation/amc0311r.pdf`). Nouveau
-boîtier : **DWV** (SOIC-8 large, 5,85×11,5mm, isolation renforcée 5kVrms)
+GND2/REFIN/OUT/VDD2, fiche `datasheets/isolation/amc0311r.pdf`).
+
+> **Corrigé le 2026-11-28 : REFIN.** La migration vers les versions R avait
+> laissé REFIN (broche 6) à `GND_CTRL` sur U7, U9, U11 et U22, comme sur
+> l'AMC0311S (§13 : « REFIN=GND »). Or les versions R exigent
+> **V_REFIN ≥ 2,7 V** (AMC0311R SBASAR1A p.4 tbl 6.3 ; AMC0302R SBASB40A
+> p.5), et leur sortie vaut V_IN / V_Clipping × V_REFIN. Câblés à la masse,
+> les quatre ne mesuraient rien.
+>
+> **Correction :** REFIN est relié à **`3V3_ISO`**, le même réseau que
+> VDD2. La fiche admet ce montage (« With REFIN shorted to VDD2 », p.20,
+> §7.3.4).
+>
+> **Solution provisoire, pas celle du projet.** Le shield a déjà tranché
+> que REFIN se relie à **`VREF_ADC`**, c'est-à-dire VREFHI du C2000
+> bufferisé par U8 (TLV9151) et R58. Voir
+> `KICAD-C2000-powershield/doc/decisions.md` lignes 319-344 et #29, et
+> `nappes-shield.md`.
+>
+> **Mais `J21` (connecteur HT du shield) ne porte pas `VREF_ADC`.** Le
+> réseau n'arrive qu'à `J2` (nappe ADC-2, broche 5) et à `J20` (carte HV,
+> broche 15), d'après la netlist du shield exportée le 2026-11-28. Sur
+> `J21` et sur `J2` de cette carte, les dix broches impaires sont prises et
+> les dix paires sont à GND. L'appliquer demande donc de **réaffecter une
+> broche des deux côtés** : c'est à décider.
+>
+> **En attendant, avec REFIN sur 3V3_ISO :** la pleine échelle suit
+> l'alimentation de l'isolation. Le modèle de ce LDO n'est pas encore
+> choisi (`decisions.md` du shield, ligne 1746). L'erreur de gain par
+> rapport à VREFHI est donc la tolérance de ce LDO plus sa dérive, non
+> chiffrable aujourd'hui, et à calibrer en firmware.
+>
+> **Contrainte sur VREFHI, quelle que soit la solution :** REFIN doit
+> rester ≥ 2,7 V. Le mode de référence interne à 2,5 V du C2000 (SPRSP85D
+> p.126), ou une référence externe à 2,5 V (`spec-devkit.md` §8), est donc
+> **incompatible** avec un REFIN relié à VREF_ADC. Il faut le mode à 3,3 V.
+>
+> **Le PCB n'est pas encore mis à jour :** il faut le resynchroniser depuis
+> le schéma et reprendre la connexion des quatre broches 6.
+
+Nouveau boîtier : **DWV** (SOIC-8 large, 5,85×11,5mm, isolation renforcée 5kVrms)
 — aucune empreinte KiCad standard ne couvre cette taille (le plus grand
 SOIC-8 bundled plafonne à 7,5×5,85mm), empreinte custom créée :
 `lib_fp/SOIC_DWV.pretty/SOIC-8_DWV_5.85x11.5mm_P1.27mm.kicad_mod`, cotes

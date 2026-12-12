@@ -3244,7 +3244,7 @@
 			)
 		)
 	)
-	(global_label "GND_CTRL"
+	(global_label "3V3_ISO"
 		(shape bidirectional)
 		(at 163.576 214.122 0)
 		(fields_autoplaced yes)
