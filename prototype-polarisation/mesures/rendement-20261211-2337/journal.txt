@@ -1,0 +1,35 @@
+[23:37:21] Modèle (identification-20261211-2045) : K = 5.55 V par %, tau = 138 ms ; PI : Kp = 0.1246 % par V, Ti = 138 ms
+[23:37:21] VOUT régulé à 80 V sur 142.0 kΩ (45 mW)
+[23:37:21] A : période 9.50 -> 10.50 µs, 11 points
+[23:37:21] B : 100, 70, 50, 35, 25, 18, 150 kHz, calés sur un creux
+[23:37:21] Limites : D équivalent <= 13%, D réel <= 30%, t_on <= 4 µs, f dans [15, 200] kHz, arrêt si VOUT > 120 V ou pic drain > 35 V
+[23:37:21] Multimètre en mV aux bornes du shunt de 10 Ω (fil + de J3, avant le condensateur) ; VOUT est lu par FB_EXT (étalonné).
+[23:37:21] L'alimentation de J3 reste sous TON contrôle : le script ne peut pas la couper.
+[23:37:21] Arrêt à tout moment : Ctrl+C, ou taper « stop » + Entrée.
+[23:37:41] AD2 ouvert
+[23:37:42] V+ = 3.3 V actif sur J1 (RAIL_3V3_ISO)
+[23:37:44] Repos : V_prim (drain, PWM arrêté) = 5.00 V [5.00..5.00], FB_EXT = 0.058 V [0.057..0.058]
+[23:37:44]   >>> PWM COUPÉ (repos) : tape la valeur lue au multimètre, en mV aux bornes du shunt (Entrée seule : passer ; stop : tout arrêter)
+[23:38:13] Test homme mort : D = 5% sans réarmement pendant 1.6 s, le PWM doit s'arrêter tout seul
+[23:38:13] ================================================================
+[23:38:13]   PWM ACTIF  D = 5.00 %  à 100.0 kHz
+[23:38:13] ================================================================
+[23:38:15] ================================================================
+[23:38:15]   PWM COUPÉ PAR L'AD2 LUI-MÊME (homme mort)  -- l'alimentation de J3 reste branchée
+[23:38:15] ================================================================
+[23:38:15] Homme mort OK ; à 5 % : t_on lu 540 ns, plateau 9.76 V, V_prim 5.03 V
+[23:38:16] ================================================================
+[23:38:16]   PWM ACTIF  D = 5.00 %  à 100.0 kHz
+[23:38:16] ================================================================
+[23:38:17]   [  36.09 s] PI enclenché à D = 5.00%, VOUT = 46.9 V (consigne = VOUT)
+[23:38:17]   [  36.09 s] rampe de consigne 46.9 -> 50.0 V à 20 V/s
+[23:38:18]   [  37.29 s] rampe de consigne 50.0 -> 80.0 V à 20 V/s
+[23:38:21]   [  40.81 s] A : instant de rallumage
+[23:38:23]   >>> A : 105.26 kHz (9.50 µs), t_on 0.93 µs, rallumage à 6.85 V (creux 3.01, sommet 7.04) -- tape la valeur lue au multimètre, en mV aux bornes du shunt (Entrée seule : passer ; stop : tout arrêter)
+[23:38:57] !! sortie sur KeyboardInterrupt: stop demandé au clavier
+[23:38:57] ================================================================
+[23:38:57]   PWM COUPÉ  (fin du script)  -- l'alimentation de J3 reste branchée
+[23:38:57] ================================================================
+[23:38:57] AD2 fermé (PWM coupé, V+ coupé)
+[23:38:57] !! interrompu : stop demandé au clavier
+[23:38:57] essai  f (kHz)  t_on (µs)  rallumage (V, position)  VOUT (V)  ΔP_in (mW)  P_out (mW)  rapport

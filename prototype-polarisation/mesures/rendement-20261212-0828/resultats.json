@@ -1,0 +1,45 @@
+{
+  "date": "2026-12-12T08:28:41",
+  "simulation": false,
+  "defaut": null,
+  "statut": "arrêt de sécurité : V_prim = 3.47 V hors 5.0 ± 0.5 V",
+  "consigne": 80.0,
+  "charge_fixe": null,
+  "r_totale": 142028.98550724637,
+  "vj3": 4.9,
+  "shunt_ohm": null,
+  "repos_mA": [
+    5.0
+  ],
+  "i_repos_mA": 5.0,
+  "etalon_fb": [
+    38.22910108682532,
+    0.3562647001712483
+  ],
+  "pi": {
+    "kp": 0.0012463470938602547,
+    "ti": 0.13843908820301976,
+    "ts": 0.04,
+    "tau_bf": 0.2,
+    "modele": "identification-20261211-2045"
+  },
+  "marques": [
+    [
+      21.024425800002064,
+      "PI enclenché à D = 5.00%, VOUT = 46.0 V (consigne = VOUT)"
+    ],
+    [
+      21.024682999996003,
+      "rampe de consigne 46.0 -> 50.0 V à 20 V/s"
+    ],
+    [
+      22.264748400004464,
+      "rampe de consigne 50.0 -> 80.0 V à 20 V/s"
+    ],
+    [
+      25.82472129999951,
+      "A : instant de rallumage"
+    ]
+  ],
+  "points": []
+}

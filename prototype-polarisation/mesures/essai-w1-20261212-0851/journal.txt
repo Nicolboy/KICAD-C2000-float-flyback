@@ -1,0 +1,3 @@
+[08:51:40] Essai de W1 HORS étage de puissance : rail primaire COUPÉ, W1 sur la voie 2, PAS sur J4.
+[08:51:48] Repos : drain 4.99 V, W1 -0.115 V
+[08:51:48] W1 coupé, AD2 fermé

@@ -1,0 +1,28 @@
+{
+  "date": "2026-12-12T08:24:21",
+  "simulation": false,
+  "defaut": null,
+  "statut": "arrêt de sécurité : V_prim = 3.31 V hors 5.0 ± 0.5 V",
+  "consigne": 80.0,
+  "charge_fixe": null,
+  "r_totale": 142028.98550724637,
+  "vj3": 4.9,
+  "shunt_ohm": null,
+  "repos_mA": [
+    null
+  ],
+  "i_repos_mA": NaN,
+  "etalon_fb": [
+    38.22910108682532,
+    0.3562647001712483
+  ],
+  "pi": {
+    "kp": 0.0012463470938602547,
+    "ti": 0.13843908820301976,
+    "ts": 0.04,
+    "tau_bf": 0.2,
+    "modele": "identification-20261211-2045"
+  },
+  "marques": [],
+  "points": []
+}

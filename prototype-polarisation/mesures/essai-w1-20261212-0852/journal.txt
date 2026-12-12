@@ -1,0 +1,5 @@
+[08:52:34] Essai de W1 HORS étage de puissance : rail primaire COUPÉ, W1 sur la voie 2, PAS sur J4.
+[08:52:40] Repos : drain 0.43 V, W1 -0.117 V
+[08:52:40] 1. Niveaux et D (100 kHz, 1000 pas)
+[08:52:41]    code   50 : D demandé 5.0 %, lu 5.45 %, f 300.00 kHz, niveaux -0.14 / 1.83 V
+[08:52:41] W1 coupé, AD2 fermé

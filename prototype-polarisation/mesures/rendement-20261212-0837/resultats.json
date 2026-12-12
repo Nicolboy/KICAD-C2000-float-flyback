@@ -1,0 +1,94 @@
+{
+  "date": "2026-12-12T08:44:30",
+  "simulation": false,
+  "defaut": null,
+  "statut": "interrompu : stop demandé au clavier",
+  "consigne": 80.0,
+  "charge_fixe": null,
+  "r_totale": 142028.98550724637,
+  "vj3": 4.9,
+  "shunt_ohm": null,
+  "repos_mA": [
+    5.0
+  ],
+  "i_repos_mA": 5.0,
+  "etalon_fb": [
+    38.22910108682532,
+    0.3562647001712483
+  ],
+  "pi": {
+    "kp": 0.0012463470938602547,
+    "ti": 0.13843908820301976,
+    "ts": 0.04,
+    "tau_bf": 0.2,
+    "modele": "identification-20261211-2045"
+  },
+  "marques": [
+    [
+      12.06035939999856,
+      "PI enclenché à D = 5.00%, VOUT = 45.9 V (consigne = VOUT)"
+    ],
+    [
+      12.060607199993683,
+      "rampe de consigne 45.9 -> 50.0 V à 20 V/s"
+    ],
+    [
+      13.340634799998952,
+      "rampe de consigne 50.0 -> 80.0 V à 20 V/s"
+    ],
+    [
+      16.86093009999604,
+      "A : instant de rallumage"
+    ]
+  ],
+  "points": [
+    {
+      "essai": "A",
+      "f_kHz": 105.26315789473684,
+      "periode_us": 9.5,
+      "d_eq": 0.09746794344808965,
+      "d_reel": 0.1,
+      "ton_cmd_us": 0.93,
+      "ton_lu_us": 0.9700000000000001,
+      "tdemag_us": 0.77,
+      "f_res_MHz": 1.0512483574244413,
+      "v_on": 6.71912190230416,
+      "v_creux": 2.9142195215313405,
+      "v_sommet": 6.952520592033825,
+      "position": 0.9422037422037423,
+      "pic": 13.578356776733536,
+      "vout": 79.99926960549953,
+      "vout_eff": 0.15719532975613107,
+      "i_mA": null,
+      "tenu": true,
+      "p_in_mW": NaN,
+      "dp_in_mW": NaN,
+      "p_out_mW": 45.060401681788235,
+      "rendement": NaN
+    },
+    {
+      "essai": "A",
+      "f_kHz": 104.16666666666667,
+      "periode_us": 9.6,
+      "d_eq": 0.1010414518898061,
+      "d_reel": 0.10312500000000001,
+      "ton_cmd_us": 0.98,
+      "ton_lu_us": 1.02,
+      "tdemag_us": 0.78,
+      "f_res_MHz": 1.0911424903722722,
+      "v_on": 6.589829102957509,
+      "v_creux": 2.8806369762464956,
+      "v_sommet": 6.650277684470229,
+      "position": 0.9839643652561245,
+      "pic": 13.494400413521426,
+      "vout": 79.99890530495381,
+      "vout_eff": 0.12306838882357674,
+      "i_mA": null,
+      "tenu": true,
+      "p_in_mW": NaN,
+      "dp_in_mW": NaN,
+      "p_out_mW": 45.05999129075273,
+      "rendement": NaN
+    }
+  ]
+}
