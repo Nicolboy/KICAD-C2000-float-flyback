@@ -109,6 +109,26 @@ Ce qui est mesuré, et sur quoi :
   conditions initiales exactes et le terme de stockage (note D5 du
   gendarme).
 
+### Figures de contrôle
+
+[`figures_etape1.py`](figures_etape1.py) les trace depuis les `.raw` et le
+JSON.
+
+**Formes d'onde des cinq points**, deux dernières périodes, avec la formule
+et le régime exact :
+
+![Formes d'onde](figures/fig1_formes_onde.png)
+
+**Moyenne de Vout à chaque période**, écart au régime exact, sur les 200
+périodes enregistrées. À fronts de 1 ps, pas 20 ns et pas 2 ns se
+superposent ; à fronts de 10 ns, les courbes changent avec le pas :
+
+![Vout par période](figures/fig2_vout_par_periode.png)
+
+**Écart au régime exact de chaque cas du lot** :
+
+![Écarts](figures/fig3_ecarts.png)
+
 ### Les cinq points, configuration des fiches
 
 | Point | Vout | Écart à la formule | Écart au régime exact | ΔI (écart à $V_{in}DT/L$) | Vallée (exact) | Oscillation |
@@ -254,6 +274,16 @@ constant à −0,86 ns, soit 8 mV, ce qui rend compte de son écart de
 
 - k = 1 est POSÉ (0,9798 à l'étape 4).
 - L'ESR est le maximum de la fiche.
+- **Pointe de v(ns) à l'extinction de la diode en DCM** (ser 20 V, −2,3 V) :
+  un seul échantillon de 50 ps, à courant nul, quand le solveur franchit
+  l'extinction d'un pas de 1,5 ns. Sur R2, il raccourcit son pas et le
+  front est propre. Cause : le nœud n'a aucune capacité (ni Coss ni Cj),
+  sa tension est algébrique. Aucune énergie en jeu, aucun effet sur Vout.
+  Le vrai nœud sonnera avec L contre Coss + Cj : c'est l'étape des
+  parasites.
+
+![Extinction de la diode](figures/fig4_extinction_diode.png)
+
 - La diode garde sa chute exponentielle (10 à 15 mV au pic), dont l'effet
   est chiffré ci-dessus.
 - **L'étape 1 ne valide qu'une commande imposée.** À l'étape 2, l'instant
