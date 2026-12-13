@@ -1,0 +1,43 @@
+# FICHE DE BANC — étape 3 bis du plan de simulation (révision 4) : correcteur échantillonné
+# Boucle : pcmc_R1_R1_vC. Générée par gen_etape3bis.py depuis etape3bis_attendu.json.
+
+[montage]
+inductance    = "MSD1514-103ME 10 µH, 1:1, k = 1 (fuite au §4 seulement)"
+topologie     = "flyback 1:1"
+mode          = "CCM"
+diode         = "diode quasi idéale de l'étape 1 : modèle D, N = 0,01, RS = 1 mΩ"
+interrupteur  = "interrupteur idéal R_on 1 mΩ commandé en courant crête : comparateur (adc_bridge), blanking 200 ns, bascule SR réarmée à chaque cycle, retard pur de 124 ns, fenêtre D_max = 0,75, rampe Se = 0,63 A/µs ; consigne d_ref bloquée sur la période"
+reseau_entree = "source de tension idéale, Vin raide"
+sortie        = "Cout 660 µF et son ESR 3 mΩ (maximale), charge R = 8.4 Ω"
+rp_rs         = "Rp = 30 mΩ (Rds + R19 + DCR), Rs = 20 mΩ (Rds + DCR), comme l'étape 0"
+
+[conditions]
+vin_v  = 15.0
+vout_v = 12.6
+fsw_hz = 200e3
+commande = "PCMC, boucle fermée, correcteur numérique de l'étape 0 réglé en R1, échantillonné à mi-période, chargé à la période suivante"
+duty   = 0.459144          # attendu, non imposé : t_on/T du régime établi de l'étape 0
+dvdt_v_ns = 27600
+justification_vitesse = "interrupteur idéal, comme aux étapes 1 à 3 : allumage sur un point de rupture (front de 1 ps)"
+pas_max_s = 2.0e-9
+justification_pas = "comme à l'étape 3 (vérifié à 1 ns) ; les échantillonneurs ont τ = 5 ns, soit 2,5 pas, et 20 τ par fenêtre ; contrôle à 1 ns en R1"
+reltol = 1e-5
+justification_reltol = "comme à l'étape 1 : résonance LC de sortie peu amortie (Q ≈ 2)"
+conditions_initiales = "régime établi de l'étape 0 : vallée 1.0635 A, vC = 12.6049 V ; états du correcteur discret à l'équilibre (intégrateur à u0, autres modes à 0)"
+fenetre_s = 5.9000e-03
+
+[mesurande]
+grandeur = "gain de boucle L(f) par injection en série avec un correcteur ÉCHANTILLONNÉ (mesure sur vC) ; fc et MP interpolées sur 5 fréquences"
+reference = "étape 0 avec retard continu équivalent 1 T : fc = 1994.1 Hz, MP = 62.95°"
+tolerance = 0.10
+controles = "MP à ±5° du modèle continu (plan, étape 3 bis) ; stationnarité ; amplitude ×0,5 au voisinage de fc"
+regime   = "etabli"
+asservi  = true
+
+[provenance]
+inductance  = "datasheet"       # MSD1514-103ME p.2
+correcteur  = "deduite"         # étape 0, discrétisé par Tustin précompensé à 2 kHz
+chaine      = "datasheet"       # AMC0311R (pôle 120 kHz, retard 3,2 µs), diviseur et RC du schéma
+sequence    = "utilisateur"     # échantillonnage à mi-période, chargement à la période suivante (2026-12-13)
+k_couplage  = "POSEE"           # 1 à cette étape, 0,9798 à l'étape 4
+cout_esr    = "deduite"         # étape 0 (660 µF, ESR maximale)
