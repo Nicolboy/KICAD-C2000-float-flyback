@@ -1,0 +1,43 @@
+# FICHE DE BANC — étape 4a du plan de simulation (révision 4) : contrôle en boucle fermée avec C_nœud, clamp et fuite
+# Boucle : vmc_R1_R1. Générée par gen_etape3.py depuis etape3_attendu.json.
+
+[montage]
+inductance    = "MSD1514-103ME 10 µH, 1:1, k = 1 (sans fuite) ; C_nœud 2 nF et clamp SMCJ43A entre SW_PRI et GND"
+topologie     = "flyback 1:1"
+mode          = "CCM"
+diode         = "diode quasi idéale de l'étape 1 : modèle D, N = 0,01, RS = 1 mΩ"
+interrupteur  = "interrupteur idéal R_on 1 mΩ commandé en tension : comparaison de la commande du correcteur type III à une dent de scie de période T (échantillonnage naturel)"
+reseau_entree = "source de tension idéale, Vin raide"
+sortie        = "Cout 660 µF et son ESR 3 mΩ (maximale), charge R = 8.4 Ω"
+rp_rs         = "Rp = 30 mΩ (Rds + R19 + DCR), Rs = 20 mΩ (Rds + DCR), comme l'étape 0"
+
+[conditions]
+vin_v  = 15.0
+vout_v = 12.6
+fsw_hz = 200e3
+commande = "VMC, boucle fermée, correcteur type III de l'étape 0 réglé en R1"
+duty   = 0.459144          # attendu, non imposé : t_on/T du régime établi de l'étape 0
+dvdt_v_ns = 27600
+justification_vitesse = "interrupteur idéal, comme aux étapes 1 et 2 : allumage sur un point de rupture (front de 1 ps), ouverture au croisement commande / dent de scie, arrondi au pas"
+pas_max_s = 1.850e-09
+justification_pas = "l'ouverture est arrondie au pas : bruit de rapport cyclique ≤ pas/T = 4e-4 par cycle, contre une modulation de l'ordre de 1e-3 près de fc, projetée sur des milliers de cycles ; vérifié à 1 ns au voisinage de fc"
+reltol = 1e-5
+justification_reltol = "comme à l'étape 1 : résonance LC de sortie peu amortie (Q ≈ 2)"
+conditions_initiales = "régime établi de l'étape 0 : vallée 1.0635 A sur L1, vC = 12.6049 V sur Cout, états du correcteur et des filtres à leur valeur d'équilibre"
+fenetre_s = 5.9000e-03
+
+[mesurande]
+grandeur = "gain de boucle L(f) par injection en série, L = −Y/X à la fréquence d'injection ; fc et MP interpolées sur 5 fréquences"
+reference = "étape 0 : fc = 1994.1 Hz, MP = 61.36°"
+tolerance = 0.10
+controles = "fc à ±10 %, MP à ±5° ; stationnarité : L sur les deux moitiés de la fenêtre ; linéarité : amplitude d'injection ×0,5 et ×2 au voisinage de fc"
+regime   = "etabli"
+asservi  = true
+
+[provenance]
+inductance  = "datasheet"       # MSD1514-103ME p.2
+correcteur  = "deduite"         # étape 0, etape0_pcmc_correcteurs.json
+chaine      = "datasheet"       # AMC0311R (pôle 120 kHz, retard 3,2 µs), diviseur et RC du schéma
+retard_num  = "POSEE"           # 1,5 T, plan §6.2
+k_couplage  = "POSEE"           # 1 : contrôle sans fuite
+c_noeud     = "POSEE"           # 2 nF

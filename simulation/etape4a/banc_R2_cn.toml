@@ -1,0 +1,43 @@
+# FICHE DE BANC — étape 4a du plan de simulation (révision 4) : étage de puissance réaliste
+# Point R2, ajout « cn ». Générée par gen_etape4a.py depuis etape4a_attendu.json.
+
+[montage]
+inductance    = "MSD1514-103ME 10 µH, 1:1, k = 1.0000, sans fuite"
+topologie     = "flyback 1:1"
+mode          = "DCM"
+diode         = "diode quasi idéale de l'étape 1 : modèle D, N = 0,01, RS = 1 mΩ (Q2 + U12 remplacés)"
+interrupteur  = "interrupteur idéal R_on 1 mΩ commandé en tension, commande fixe (Q1 remplacé)"
+reseau_entree = "source de tension idéale, Vin raide"
+sortie        = "Cout 660 µF et son ESR 3.25 mΩ (maximale), charge R = 8.4 Ω"
+noeud         = "C_nœud 2 nF (POSÉE : Coss de Q1, SMCJ43A, U12) et clamp SMCJ43A entre SW_PRI et GND, modèle D(BV=47.8 IBV=1m RS=1.0) de gen_asc.py"
+rp_rs         = "Rp = 30 mΩ, Rs = 20 mΩ, comme l'étape 0"
+
+[conditions]
+vin_v  = 25.0
+vout_v = 5.5
+fsw_hz = 200e3
+commande = "rapport cyclique fixe, boucle ouverte"
+duty   = 0.152441          # t_on du régime établi de l'étape 0 (k = 1, sans C_nœud)
+dvdt_v_ns = 30500
+justification_vitesse = "interrupteur idéal, comme aux étapes 1 à 3 : allumage sur un point de rupture (front de 1 ps). La décharge de C_nœud dans R_on (τ = 2 ps) est suivie par le pas automatique"
+pas_max_s = 1.850e-09
+justification_pas = "dixième de la plus courte constante de la table de l'étape 0 (1,85 ns) ; la résonance de la fuite (178 ns) a 96 pas par période"
+reltol = 1e-5
+justification_reltol = "comme à l'étape 1 : résonance LC de sortie peu amortie"
+conditions_initiales = "régime établi de l'étape 0 : vallée 0.0000 A, vC = 5.5021 V ; C_nœud à 0"
+fenetre_s = 8.3397e-03
+justification_fenetre = "3 fois la constante lente du modèle de l'étape 0 en boucle ouverte (2.78 ms) ; mesures sur les 130 dernières périodes"
+
+[mesurande]
+grandeur = "fréquence de la vallée (DCM), tension et perte d'allumage, clamp inactif"
+reference = "vallée 1.1254 MHz ; perte d'allumage ½·C_nœud·V_on²·f ; courant de clamp nul (Vds max = Vin + Vout < BV)"
+tolerance = 0.10
+regime   = "etabli"
+asservi  = false
+
+[provenance]
+inductance  = "datasheet"       # MSD1514-103ME p.2, fuite 0,40 µH typ.
+c_noeud     = "POSEE"           # 2 nF
+clamp       = "datasheet"       # SMCJ43A, BV 47,8 V à 1 mA, Vc 69,4 V à 21,7 A (smcj43a.yaml)
+k_couplage  = "POSEE"
+cout_esr    = "datasheet"       # 16SVPG330M, ESR maximale
