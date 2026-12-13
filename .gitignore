@@ -40,3 +40,6 @@ fp-info-cache
 Thumbs.db
 *~
 *.lck
+
+# Sorties brutes des bancs ngspice par étape (.cir/.raw/.log), régénérables
+simulation/etape*/runs/

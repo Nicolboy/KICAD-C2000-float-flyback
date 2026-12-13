@@ -2,8 +2,8 @@
 
 Une fiche par point : le gendarme lit un seul Vin, un seul Vout et un seul
 mode par fiche. Les valeurs viennent de etape1_attendu.json (lancer
-etape1_attendu.py avant). Les choix marqués POSÉ sont à valider par le
-concepteur avant la première netlist.
+etape1_attendu.py avant). Les choix du banc (R_on, fronts, pas maximal,
+points de test) ont été validés par le concepteur le 2026-12-13.
 """
 import json
 import math
@@ -12,18 +12,18 @@ import pathlib
 ICI = pathlib.Path(__file__).resolve().parent
 A = json.loads((ICI / "etape1_attendu.json").read_text(encoding="utf-8"))
 
-FRONT_NS = 10.0   # POSÉ : fronts imposés de la commande de l'interrupteur idéal
-PAS_MAX_NS = 20.0  # POSÉ : T/250, pour lire Ipk et ΔI (crêtes : pas imposé)
+FRONT_NS = 1e-3   # concepteur, 2026-12-13 : 1 ps (10 ns d'abord, abandonné : voir justification_vitesse)
+PAS_MAX_NS = 20.0  # validé par le concepteur le 2026-12-13 : T/250, pour lire Ipk et ΔI (crêtes : pas imposé)
 
 MODELE = '''# FICHE DE BANC — étape 1 du plan de simulation (révision 4)
 # Point : {nom}. Préparée le 2026-12-12 depuis etape1_attendu.json.
-# Les champs marqués POSÉ sont des choix du banc, à valider par le concepteur.
+# Choix du banc (R_on, fronts, pas maximal, points de test) validés par le concepteur le 2026-12-13.
 
 [montage]                 # LE MONTAGE SIMULÉ À CETTE ÉTAPE : banc idéal du plan §7
 inductance    = "MSD1514-103ME 10 µH, 1:1, k = 1 (fuite au §4 seulement)"
 topologie     = "flyback 1:1"
 mode          = "{mode}"
-diode         = "diode idéale (redressement Q2 + U12 remplacé), R_on 1 mΩ, Vf négligeable"
+diode         = "diode quasi idéale (redressement Q2 + U12 remplacé) : modèle D, N = 0,01, RS = 1 mΩ ; chute mesurée de 10 à 15 mV au pic, soit 0,06 à 0,24 % de Vout"
 interrupteur  = "interrupteur idéal commandé (Q1 remplacé), R_on 1 mΩ"
 reseau_entree = "source de tension idéale, Vin raide"
 sortie        = "2 × 16SVPG330M = 660 µF, ESR {esr_mohm:.2f} mΩ (max), charge {r} Ω"
@@ -35,7 +35,7 @@ vout_v = {vout}
 fsw_hz = 200e3
 duty   = {d:.6f}          # imposé, boucle ouverte : formule fermée du plan §7
 dvdt_v_ns = {dvdt:.2f}
-justification_vitesse = "interrupteur idéal, fronts imposés de {front:.0f} ns (POSÉ) : ni Coss ni capacité de nœud à cette étape, le mesurande (Vout moyen) n'en dépend pas"
+justification_vitesse = "interrupteur idéal, fronts de commande de 1 ps (concepteur, 2026-12-13). Le front n'a pas de sens physique pour un interrupteur binaire : seul compte l'instant où la commande franchit Vt. Avec 10 ns, cet instant tombait au milieu du front, hors des points de rupture, et ngspice le plaçait au pas près (erreur de 0,1 à 0,9 ns, variable dans le temps, qui relançait la résonance LC). Avec 1 ps, il tombe sur les points de rupture de la source"
 pas_max_s = {pas:.1e}
 justification_pas = "T/250 : Ipk et ΔI se lisent sur une crête, le pas doit être imposé"
 reltol = 1e-5
@@ -52,6 +52,8 @@ tolerance = 0.02
 controles = "ΔI = Vin·D·T/L = {di:.3f} A à 2 % ; mode {mode} : i_vallée {ctl}"
 p_nom_w  = {p:.2f}
 regime   = "etabli"
+correction_energie_stockee = true
+justification_fenetre = "le calcul dure fenetre_s (≥ 3 τ) depuis des conditions initiales exactes ; seules les 200 dernières périodes sont enregistrées (.tran tstart). Le bilan porte le terme ½L(I₁²−I₀²) + ½C(V₁²−V₀²), et la pente des moyennes de Vout par période est mesurée"
 asservi  = false
 moyenne  = "intégrale temporelle sur un nombre entier de périodes, ou .meas AVG ; jamais la moyenne des échantillons du .raw"
 
@@ -61,8 +63,10 @@ cout       = "datasheet"       # 16SVPG330M
 esr        = "datasheet"       # max, 6,5 mΩ par condensateur
 charge     = "spec"            # R à chaud, déduite de la spec (plan §2.1)
 k_couplage = "POSEE"           # 1 à cette étape, 0,9798 à l'étape 4
-r_on       = "POSEE"
-fronts     = "POSEE"
+r_on       = "utilisateur"     # 1 mΩ, validé le 2026-12-13
+fronts     = "utilisateur"     # 1 ps, décidé le 2026-12-13
+pas_max    = "utilisateur"     # 20 ns, validé le 2026-12-13
+points     = "utilisateur"     # cinq points hors frontière, validés le 2026-12-13
 eta        = "sans objet"      # banc idéal, aucune perte modélisée hors R_on
 '''
 

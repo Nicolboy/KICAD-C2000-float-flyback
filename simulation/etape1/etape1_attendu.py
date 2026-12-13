@@ -2,7 +2,7 @@
 
 Le banc : interrupteur et diode idéaux, transformateur 1:1 à k = 1, Cout et son
 ESR, charge R, Vin raide. Pas de Rp ni de Rs : seule la résistance à l'état
-passant de l'interrupteur et de la diode idéaux reste (R_ON, POSÉE).
+passant de l'interrupteur et de la diode idéaux reste (R_ON, validée par le concepteur le 2026-12-13).
 
 Pour chaque point de test :
   - le rapport cyclique imposé, tiré de la formule fermée du plan (§7) ;
@@ -28,7 +28,7 @@ sys.path.insert(0, str(ICI.parent / "etape0"))
 import etape0_analytique as e0          # noqa: E402
 import etape0_pcmc_correcteurs as m     # noqa: E402
 
-R_ON = 1e-3          # POSÉ : interrupteur et diode idéaux, à l'état passant
+R_ON = 1e-3          # validé par le concepteur le 2026-12-13 : interrupteur et diode idéaux, à l'état passant
 TOL = 0.02           # plan §7
 
 # Points de test : aucun point frontière (étape 0, §H.1), deux modes, D > 0,5
@@ -56,19 +56,23 @@ def attendu(nom, vin, r, vout):
     k = r / (r + m.ESR)
     x1, t_on = m.cycle(x, d, vin, r, "vmc")
     ipk = m._prop(x, "on", t_on, vin, r)[0]
-    # vout moyen exact : moyenne de vc sur la période (intégration fine)
+    # vout moyen exact, intégré sur la période : vout = k (vc + i_D ESR), avec
+    # i_D le courant de diode (nul pendant la conduction et le repos). Sa
+    # moyenne vaut celle de vc (courant moyen nul dans Cout). Corrigé le
+    # 2026-12-13 : la version précédente rendait k·<vc>, soit -0,04 % en
+    # série et -0,15 % en parallèle (révélé par l'ablation de la diode).
     n = 4000
     ts = np.linspace(0, T, n, endpoint=False)
-    vc = []
+    vo = []
     for t in ts:
         if t < t_on:
             y = m._prop(x, "on", t, vin, r)
+            vo.append(k * y[1])
         else:
             y = m._prop(m._prop(x, "on", t_on, vin, r), "off", t - t_on, vin, r)
-            if y[0] < 0:
-                y = np.array([0.0, y[1]])
-        vc.append(y[1])
-    vc_moy = float(np.mean(vc))
+            i_d = max(y[0], 0.0)
+            vo.append(k * (y[1] + i_d * m.ESR))
+    vo_moy = float(np.mean(vo))
     # linéarisation : enveloppe la plus lente
     lin_A = np.zeros((2, 2))
     for j in range(2):
@@ -90,8 +94,8 @@ def attendu(nom, vin, r, vout):
         marge_dcm=(1 - d) ** 2 / K,
         D_impose=d, t_on_ns=d * T * 1e9,
         vout_formule=vout,
-        vout_regime_exact=vc_moy * k + (1 - k) * 0.0,
-        ecart_formule_exact_pct=100 * (vc_moy - vout) / vout,
+        vout_regime_exact=vo_moy,
+        ecart_formule_exact_pct=100 * (vo_moy - vout) / vout,
         ic_ival_A=float(x[0]), ic_vc_V=float(x[1]), ipk_A=float(ipk),
         delta_i_A=float(ipk - x[0]),
         delta_i_formule_A=vin * d * T / L,
