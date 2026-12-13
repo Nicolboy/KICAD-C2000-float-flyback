@@ -1,0 +1,43 @@
+# FICHE DE BANC — étape 4b-1 du plan de simulation (révision 4) : chaîne de coupure, variante pur
+# Cas : R1_15V_sans_rampe. Générée par gen_etape2.py depuis etape2_attendu.json.
+
+[montage]
+inductance    = "MSD1514-103ME 10 µH, 1:1, k = 1 (fuite au §4 seulement)"
+topologie     = "flyback 1:1"
+mode          = "CCM"
+diode         = "diode quasi idéale de l'étape 1 : modèle D, N = 0,01, RS = 1 mΩ"
+interrupteur  = "interrupteur idéal R_on 1 mΩ, commandé par la boucle de courant : comparateur (adc_bridge XSPICE), bascule SR (d_srlatch) réarmée à chaque cycle, retard pur de 124 ns sur le front de coupure (d_buffer), fenêtre D_max = 0,75"
+reseau_entree = "source de tension idéale, Vin raide"
+sortie        = "source de tension raide de 12,6 V à la place de Cout (plan §7, étape 2 : m₂ = Vout/L connu)"
+rp_rs         = "aucune : ni Rds, ni R19, ni DCR (banc idéal)"
+
+[conditions]
+vin_v  = 15.0
+vout_v = 12.6
+fsw_hz = 200e3
+commande = "PCMC, consigne fixe Ic = 4.2840 A (1 V/A), rampe Se = 0 A/s"
+duty   = 0.456522          # attendu, non imposé : D = Vout/(Vin + Vout)
+dvdt_v_ns = 27600
+justification_vitesse = "interrupteur idéal ; fenêtre de conduction et sortie de la bascule à fronts de 1 ps, comme à l'étape 1 : l'allumage tombe sur un point de rupture, l'ouverture sur le front du dac_bridge, placé à la ps près"
+pas_max_s = 5.0e-10
+justification_pas = "l'instant de basculement du comparateur est arrondi au pas : erreur sur le courant d'ouverture ≤ pas_max·(m1 + Se) = 0.75 mA, contre une perturbation de 200 mA ; vérifié en refaisant le lot à 0,25 ns"
+reltol = 1e-5
+justification_reltol = "comme à l'étape 1 ; plus de résonance LC (Cout remplacé par une source)"
+conditions_initiales = "courant de vallée du régime établi 1.0461 A, plus la perturbation δ (0 ou ±0,2 A) sur L1"
+fenetre_s = 1.200e-04
+
+[mesurande]
+grandeur = "rapport α de la perturbation du courant de vallée d'un cycle au suivant ; dépassement du courant au-delà du seuil pendant le retard"
+reference = "α = −(m₂ − Se)/(m₁ + Se) = -0.8400 ; dépassement m₁·t_d = 0.1860 A"
+tolerance = 0.03
+controles = "α à ±0,03 ; dépassement à 10 % ; mode CCM : vallée > 0 (attendu 1.0461 A)"
+regime   = "transitoire"
+asservi  = false
+
+[provenance]
+inductance = "datasheet"       # MSD1514-103ME p.2
+retard     = "spec"            # 124 ns, plan §7 (somme de la chaîne de coupure)
+rampe      = "deduite"         # Se = m₂/2 au coin 11 V, plan §4.6
+consigne   = "deduite"         # crête de l'étape 1 au même point
+k_couplage = "POSEE"           # 1 à cette étape, 0,9798 à l'étape 4
+vout_raide = "spec"            # plan §7, étape 2
