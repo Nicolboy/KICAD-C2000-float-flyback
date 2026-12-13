@@ -1,0 +1,49 @@
+# FICHE DE BANC — étape 1 du plan de simulation (révision 4)
+# Point : par_11V_6V3. Préparée le 2026-12-12 depuis etape1_attendu.json.
+# Les champs marqués POSÉ sont des choix du banc, à valider par le concepteur.
+
+[montage]                 # LE MONTAGE SIMULÉ À CETTE ÉTAPE : banc idéal du plan §7
+inductance    = "MSD1514-103ME 10 µH, 1:1, k = 1 (fuite au §4 seulement)"
+topologie     = "flyback 1:1"
+mode          = "CCM"
+diode         = "diode idéale (redressement Q2 + U12 remplacé), R_on 1 mΩ, Vf négligeable"
+interrupteur  = "interrupteur idéal commandé (Q1 remplacé), R_on 1 mΩ"
+reseau_entree = "source de tension idéale, Vin raide"
+sortie        = "2 × 16SVPG330M = 660 µF, ESR 3.25 mΩ (max), charge 2.1 Ω"
+rp_rs         = "aucune : ni Rds, ni R19, ni DCR (banc idéal, plan §7)"
+
+[conditions]              # DES PRÉMISSES, PAS DES RÉGLAGES HÉRITÉS
+vin_v  = 11.0
+vout_v = 6.3
+fsw_hz = 200e3
+duty   = 0.364162          # imposé, boucle ouverte : formule fermée du plan §7
+dvdt_v_ns = 1.73
+justification_vitesse = "interrupteur idéal, fronts imposés de 10 ns (POSÉ) : ni Coss ni capacité de nœud à cette étape, le mesurande (Vout moyen) n'en dépend pas"
+pas_max_s = 2.0e-08
+justification_pas = "T/250 : Ipk et ΔI se lisent sur une crête, le pas doit être imposé"
+reltol = 1e-5
+justification_reltol = "Q = 7.6 > 10 : tolérances par défaut interdites, étude de convergence 1e-4 / 1e-5 / 1e-6"
+r_boucle_ohm = 5.134e-03   # L / τ_enveloppe : τ = 1.95 ms, valeur propre la plus lente du banc (etape1_attendu.py)
+conditions_initiales = "régime établi exact du banc : i_vallée = 3.7072 A, v_C = 6.2904 V (etape1_attendu.json)"
+fenetre_s = 0.007      # ≥ 3 τ_enveloppe, conditions initiales exactes en plus
+
+[mesurande]               # ce qu'on cherche, et son ordre de grandeur
+grandeur = "Vout moyen"
+ordre_de_grandeur_v = 6.3
+reference = "CCM : D/(1-D) = Vout/Vin"
+tolerance = 0.02
+controles = "ΔI = Vin·D·T/L = 2.003 A à 2 % ; mode CCM : i_vallée > 0 (attendu 3.707 A)"
+p_nom_w  = 18.90
+regime   = "etabli"
+asservi  = false
+moyenne  = "intégrale temporelle sur un nombre entier de périodes, ou .meas AVG ; jamais la moyenne des échantillons du .raw"
+
+[provenance]              # "datasheet" | "utilisateur" | "spec" | "POSEE"
+inductance = "datasheet"       # MSD1514-103ME p.2
+cout       = "datasheet"       # 16SVPG330M
+esr        = "datasheet"       # max, 6,5 mΩ par condensateur
+charge     = "spec"            # R à chaud, déduite de la spec (plan §2.1)
+k_couplage = "POSEE"           # 1 à cette étape, 0,9798 à l'étape 4
+r_on       = "POSEE"
+fronts     = "POSEE"
+eta        = "sans objet"      # banc idéal, aucune perte modélisée hors R_on
