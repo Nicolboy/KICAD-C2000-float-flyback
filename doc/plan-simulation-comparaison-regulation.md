@@ -443,8 +443,10 @@ dépend de Vin et de D.
 - **Réalisation :** une rampe RC chargée pendant la conduction et remise à
   zéro à la coupure, **avec un tampon**, puis sommée sur l'entrée de mesure
   du comparateur COMP_REG. **La rampe RC est exponentielle**, donc Se varie
-  pendant la conduction. L'écart au rapport de −0,36 se calcule à l'étape
-  0 et se vérifie à l'étape 2. **Le générateur de rampe du CMPSS ne sert pas ici** : il
+  pendant la conduction. La valeur de α avec la rampe RC se calcule après
+  le dimensionnement de R et C (reste de l'étape 0) et se vérifie à l'étape
+  3 ou 4, avec la rampe exponentielle réelle. L'étape 2 valide le mécanisme
+  avec une rampe linéaire (révisé le 2026-12-13, revue du gendarme). **Le générateur de rampe du CMPSS ne sert pas ici** : il
   appartient à la voie B. La voie A, avec sa consigne filtrée, ne peut pas
   porter de rampe.
 
