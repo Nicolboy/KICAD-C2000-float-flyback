@@ -1,0 +1,44 @@
+# FICHE DE BANC — étape 4c-2 du plan de simulation (révision 4) : consigne réelle (fp5k)
+# Boucle : pcmc_R1_R1_vC. Générée par gen_etape3bis.py depuis etape3bis_attendu.json.
+
+[montage]
+inductance    = "MSD1514-103ME 10 µH, 1:1, k = 0,9798, fuite 0,40 µH ; C_nœud 2 nF et clamp SMCJ43A entre SW_PRI et GND"
+topologie     = "flyback 1:1"
+mode          = "CCM"
+diode         = "diode quasi idéale de l'étape 1 : modèle D, N = 0,01, RS = 1 mΩ"
+interrupteur  = "conductance pilotée par la grille (1 µS bloquée, R_on 1 mΩ, fronts de grille 2 ns), commandé en courant crête : comparateur (adc_bridge), blanking 200 ns, bascule SR réarmée à chaque cycle, U14 46 ns puis retards 43 ns (allumage) / 78 ns (coupure), fenêtre D_max = 0,75, rampe Se = 0,63 A/µs ; consigne d_ref bloquée sur la période"
+reseau_entree = "source de tension idéale, Vin raide"
+sortie        = "Cout 660 µF et son ESR 3 mΩ (maximale), charge R = 8.4 Ω"
+rp_rs         = "Rp = 30 mΩ (Rds + R19 + DCR), Rs = 20 mΩ (Rds + DCR), comme l'étape 0"
+
+[conditions]
+vin_v  = 15.0
+vout_v = 12.6
+fsw_hz = 200e3
+commande = "chaîne de coupure réelle (U14 46 ns, 43/78 ns) ; consigne PWM 200 kHz phase 0 T, ISO7710 18,5 ns, 2 pôles à 5 kHz ; commande quantifiée u = q·floor(u/q), q = 6.2e-05 ; PCMC, boucle fermée, correcteur numérique de l'étape 0 réglé en R1, échantillonné à mi-période, chargé à la période suivante"
+duty   = 0.459144          # attendu, non imposé : t_on/T du régime établi de l'étape 0
+dvdt_v_ns = 13.8               # 27,6 V (Vin + Vout) en 2 ns
+justification_vitesse = "fronts de grille de 2 ns POSÉS : l'interrupteur SW abrupt ne converge pas avec la fuite et le retard d'allumage de 43 ns"
+pas_max_s = 1.850e-09
+justification_pas = "comme à l'étape 3 (vérifié à 1 ns) ; les échantillonneurs ont τ = 5 ns, soit 2,5 pas, et 20 τ par fenêtre ; contrôle à 1 ns en R1"
+reltol = 1e-5
+justification_reltol = "comme à l'étape 1 : résonance LC de sortie peu amortie (Q ≈ 2)"
+conditions_initiales = "régime établi de l'étape 0 : vallée 1.0635 A, vC = 12.6049 V ; états du correcteur discret à l'équilibre (intégrateur à u0, autres modes à 0)"
+fenetre_s = 5.9000e-03
+
+[mesurande]
+grandeur = "gain de boucle L(f) par injection en série avec un correcteur ÉCHANTILLONNÉ (mesure sur vC) ; fc et MP interpolées sur 5 fréquences"
+reference = "mesure à fp = 15 kHz × L_modèle(f, fp) / L_modèle(f, 15 kHz), modèle de l'étape 0 à retard 1 T"
+tolerance = 0.5                 # dB par point (et ±3° en phase)
+controles = "écart à la référence à ±0,5 dB et ±3° par point ; consigne continue : écart à 4b-2 à ±0,5 dB et ±3°"
+regime   = "etabli"
+asservi  = true
+
+[provenance]
+inductance  = "datasheet"       # MSD1514-103ME p.2
+correcteur  = "deduite"         # étape 0, discrétisé par Tustin précompensé à 2 kHz
+chaine      = "datasheet"       # AMC0311R (pôle 120 kHz, retard 3,2 µs), diviseur et RC du schéma
+sequence    = "utilisateur"     # échantillonnage à mi-période, chargement à la période suivante (2026-12-13)
+k_couplage  = "datasheet"       # 0,9798, fuite 0,40 µH typ. MSD1514 p.2
+commutation = "POSEE"           # fronts de grille de 2 ns
+cout_esr    = "deduite"         # étape 0 (660 µF, ESR maximale)
