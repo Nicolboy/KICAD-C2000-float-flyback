@@ -1,0 +1,134 @@
+* Étape 6, pcmc ser25_12V6 charge : banc cumulé de l'étape 4 (3 bis + 4a + 4b + 4c), grand signal
+V1   vin 0 DC 25.0
+Rp   vin nl 0.029
+Vl1  nl nl1 DC 0
+L1   nl1 np 1e-05 ic=-0.226660916
+L2   0 ns 1e-05 ic=0.571863721
+K1   L1 L2 0.979796
+B1   np nsw I = v(np,nsw) * (1e-6 + 1000 * min(max(v(g), 0), 1))
+Vsh  nsw 0 DC 0
+Cn   np 0 2e-09 ic=30.9612367
+Vcl  np ncl DC 0
+Dcl  0 ncl DCL
+.model DCL D(BV=47.8 IBV=0.001 RS=1)
+Rs   ns nd 0.019
+D1   nd nout DID
+Rc   nout nesr 0.00325
+C1   nesr 0 0.00066 ic=12.6048774
+Rdiv nout 0 61000
+Vld  ld 0 PWL(0 1 5.000000e-04 1 5.000100e-04 0.5 3.500000e-03 0.5 3.500010e-03 1)
+Bl   nout 0 I = v(nout) * v(ld) / 8.4
+* courant crête de L1 par cycle : détecteur remis à zéro en début de cycle,
+* échantillonné en fin de cycle (fenêtre cu du correcteur)
+Bpc  0 pc I = max(i(Vl1) - v(pc), 0)
+Cpc  pc 0 1n ic=4.54919551
+Spc  pc 0 st 0 SRZ
+Bphi phi 0 V = v(pc)
+Sph  phi ph cu 0 SHM
+Cph  ph 0 1n ic=4.54919551
+.model SRZ SW(Ron=0.01 Roff=1e12 Vt=0.5 Vh=0)
+
+* chaîne de retour (vC -> écart retardé)
+Bm0  m0 0 V = 0.211321721 * v(nesr)
+Rm1  m0 m1 1
+Cm1  m1 0 8.360656e-07 ic=2.66373811
+Bm1  m1b 0 V = v(m1)
+Rm2  m1b m2 1
+Cm2  m2 0 1.326291e-06 ic=2.66357376
+Bm2  m2b 0 V = v(m2)
+Rm3  m2b m3 1
+Cm3  m3 0 1.000000e-07 ic=2.66356008
+Vref ref 0 DC 2.66368388
+Be   e 0 V = v(ref) - v(m3)
+Rt1  e ta 50
+Tdl  ta 0 tb 0 Z0=50 TD=3.200000e-06
+Rt2  tb 0 50
+By   y 0 V = 2 * v(tb)
+Vinj x y DC 0
+* projection de Fourier à la fréquence d'injection, sur la fenêtre (gw)
+* et sur sa première moitié (g1)
+* correcteur discret (forme modale) : pôles z -0.113888, 1
+Vzce ce 0 PULSE(0 1 2.400000000e-06 1e-12 1e-12 9.999800000e-08 5.000000e-06)
+Vzcm cm 0 PULSE(0 1 2.550000000e-06 1e-12 1e-12 1.000000000e-07 5.000000e-06)
+Vzcs cs_ 0 PULSE(0 1 2.750000000e-06 1e-12 1e-12 1.000000000e-07 5.000000e-06)
+Vzcu cu 0 PULSE(0 1 4.900000000e-06 1e-12 1e-12 9.999800000e-08 5.000000e-06)
+Bzes esi 0 V = v(x)
+Szes esi eh ce 0 SHM
+Czeh eh 0 1n ic=0.000245299669
+Bzm0 mi0 0 V = -0.113887848585 * v(xs0) + 3.62934703185 * v(eh)
+Szm0 mi0 xm0 cm 0 SHM
+Czm0 xm0 0 1n ic=0.000798947771
+Bzs0 si0 0 V = v(xm0)
+Szs0 si0 xs0 cs_ 0 SHM
+Czs0 xs0 0 1n ic=0.000798947771
+Bzm1 mi1 0 V = min(max(1 * v(xs1) + 0.0124330956467 * v(eh), 0), 1)
+Szm1 mi1 xm1 cm 0 SHM
+Czm1 xm1 0 1n ic=0.521080314
+Bzs1 si1 0 V = v(xm1)
+Szs1 si1 xs1 cs_ 0 SHM
+Czs1 xs1 0 1n ic=0.521080314
+Bzum umi 0 V = v(xs0) + v(xs1) + 4.10202657148 * v(eh)
+Szum umi um cm 0 SHM
+Czum um 0 1n ic=0.522885418
+Bzul uli 0 V = 6.200000000e-05 * floor(min(max(v(um), 0), 1) / 6.200000000e-05)
+Szul uli uh cu 0 SHM
+Czuh uh 0 1n ic=0.522846
+.model SHM SW(Ron=5 Roff=1e12 Vt=0.5 Vh=0)
+* consigne : d_ref bloqué -> V_FS/GAIN_I -> RC-RC à 15 kHz
+Vscs sawc 0 PULSE(0 1 1.850000000e-08 4.999999000e-06 1e-12 1e-15 5.000000e-06)
+Bq1  q1b 0 V = 10.123878 * u(v(uh) - v(sawc))
+Rq2  q1b q2 1
+Cq2  q2 0 1.061033e-05 ic=4.70854808
+Bq2  q2b 0 V = v(q2)
+Rq3  q2b ic 1
+Cq3  ic 0 1.061033e-05 ic=5.29252749
+* commande en courant crête (étape 2) + blanking
+Vwin win 0 PULSE(0 1 0 1e-12 1e-12 3.749999000e-06 5.000000e-06)
+Vst  st 0 PULSE(0 1 0 1e-12 1e-12 1e-08 5.000000e-06)
+Vbl  bl 0 PULSE(0 1 2.000000000e-07 1e-12 1e-12 4.799998000e-06 5.000000e-06)
+Vrmp rmp 0 PULSE(0 3.150000 0 4.999998000e-06 1e-12 1e-15 5.000000e-06)
+B14  i14 0 V = i(Vsh)
+R14  i14 cf 1
+C14  cf 0 46n ic=3.7006922e-05
+Bcs  cs 0 V = v(cf) + v(rmp)
+Bd   cmpa 0 V = v(cs) - v(ic)
+Aadc [cmpa] [dcmp] adc0
+Aads [st] [dst] adc5
+Aadb [bl] [dbl] adc5
+Bpr  cmpp 0 V = v(cf) - 8.43
+Aadp [cmpp] [dprt] adc0
+Aou  [dcmp dprt] dcp porte_ou
+Aet  [dcp dbl] drst porte_et
+Atr  [dprt dbl] dtrp porte_et
+Atl  dtrp dst un zero zero trl trln bascule0
+Bok  okv 0 V = v(uh) - 1e-6
+Aok  [okv] [dok] adc0
+Aset [dst dok] dset porte_et
+Rvtr vtr 0 1meg
+Asr  dset drst un zero zero arm armn bascule
+Adl  arm armd chaine_m
+Aun  un haut
+Azer zero bas
+Adac [armd trl] [varm vtr] dac1
+Bg   g 0 V = v(win) * v(varm)
+Rvarm varm 0 1meg
+.model adc0 adc_bridge(in_low=0 in_high=0 rise_delay=1e-12 fall_delay=1e-12)
+.model adc5 adc_bridge(in_low=0.5 in_high=0.5 rise_delay=1e-12 fall_delay=1e-12)
+.model porte_et d_and(rise_delay=1e-12 fall_delay=1e-12)
+.model retard d_buffer(rise_delay=1e-12 fall_delay=1.240000e-07)
+.model bascule d_srlatch(sr_delay=1e-12 enable_delay=1e-12 set_delay=1e-12 reset_delay=1e-12 rise_delay=1e-12 fall_delay=1e-12 ic=1)
+.model chaine_m d_buffer(rise_delay=43e-9 fall_delay=78e-9)
+.model porte_ou d_or(rise_delay=1e-12 fall_delay=1e-12)
+.model bascule0 d_srlatch(sr_delay=1e-12 enable_delay=1e-12 set_delay=1e-12 reset_delay=1e-12 rise_delay=1e-12 fall_delay=1e-12 ic=0)
+.model haut d_pullup
+.model bas d_pulldown
+.model dac1 dac_bridge(out_low=0 out_high=1 t_rise=2e-9 t_fall=2e-9)
+.model SWM SW(Ron=1m Roff=1meg Vt=0.5 Vh=0)
+.model DID D(IS=1e-14 N=0.01 RS=1m)
+.options reltol=1e-5 plotwinsize=0
+.save v(nout) v(nesr) v(uh) v(ph) v(vtr) v(vin) v(ld) v(ref)
+.tran 5e-07 1.600000000e-03 0.000000000e+00 1.85e-09 uic
+.control
+set filetype=binary
+.endc
+.end

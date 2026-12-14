@@ -1,0 +1,7 @@
+{
+ "vmc_R1_charge": {"ecart_vC_pct": 0.00044, "ecart_Ipk_pct": 0.032, "accepte": true,
+                   "note": "relu en memmap : le runner a rendu « .raw illisible » (mémoire), journal sans erreur, t fin = 20,5 ms"},
+ "pcmc_R1_charge": {"ecart_vC_pct": 0.0014, "ecart_Ipk_pct": 0.11, "accepte": true,
+                    "note": "variante P3 (minbreak=1e-11, tstop + 0,25 µs) ; tstop sur un multiple de T fait échouer ngspice au dernier pas (P1, P2)"},
+ "seuils": {"vC_pct": 0.05, "Ipk_pct": 1.0}
+}

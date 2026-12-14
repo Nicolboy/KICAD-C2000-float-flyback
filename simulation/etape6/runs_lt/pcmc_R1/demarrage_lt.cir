@@ -1,0 +1,124 @@
+* Étape 6, recoupement LTspice : pcmc R1 demarrage ; étage de puissance de l'étape 5d
+.include "C:/Users/Nicolas/workspace_ccstheia/KICAD-HT/simulation/models/IPD050N10N5.lib"
+V1   vin 0 DC 15.0
+Rp   vin nl 0.029
+Vl1  nl nl1 DC 0
+L1   nl1 n1 2.020400e-07 ic=0
+Lm1  n1 np 9.797960e-06 ic=0
+Lm2  nd n2 9.797960e-06 ic=0
+L2   n2 ns 2.020400e-07 ic=0
+K1   Lm1 Lm2 1
+* grille : commande 0/1 lissée, 8,25 V ; pilote UCC27517 + R11 (étape 5)
+Rgf  gc gf 1
+Cgf  gf 0 1n
+Bgd  g 0 V = 8.25 * v(gf)
+Bdrv g ngd I = (v(g)-v(ngd)) * (0.645161 + (0.166667-0.645161) * (0.5+0.5*tanh((v(g)-v(ngd))/0.05)))
+R7   ngd nsw 100k
+X1   np ngd nsw IPD050N10N5
+Vsh  nsw 0 DC 0
+Vcl  np ncl DC 0
+Dcl  0 ncl DCL
+Rs   ns nout 0.019
+X2   nd ngd2 0 IPD050N10N5
+Rd4  nd nd4 1.566
+Dd4  0 nd4 D54
+* U12 remplacé par une diode idéale (Q2 bloqué, Coss conservée)
+Vg2  ngd2 0 0
+Dsr  0 nd DSR
+.model DSR D(Ron=5m Roff=100Meg Vfwd=0.05)
+.model D54 D(BV=60.0 IBV=0.001 CJO=1.2022e-09 VJ=0.7 M=0.3584)
+.model DCL D(BV=47.8 IBV=0.001 RS=1 CJO=1.476e-09 VJ=0.7 M=0.3604)
+Rc   nout nesr 0.00325
+C1   nesr 0 0.00066
+Rdiv nout 0 61000
+Vld  ld 0 DC 1
+Bl   nout 0 I = v(nout) * v(ld) / 8.4
+
+Bok  okv 0 V = v(uh) - 1e-6
+Bpc  0 pc I = max(i(Vl1) - v(pc), 0)
+Cpc  pc 0 1n
+Spc  pc 0 st 0 SRZ
+Bphi phi 0 V = v(pc)
+Sph  phi ph cu 0 SHM
+Cph  ph 0 1n
+.model SRZ SW(Ron=0.01 Roff=1e12 Vt=0.5 Vh=0)
+Bm0  m0 0 V = 0.211321721 * v(nesr)
+Rm1  m0 m1 1
+Cm1  m1 0 8.360656e-07
+Bm1  m1b 0 V = v(m1)
+Rm2  m1b m2 1
+Cm2  m2 0 1.326291e-06
+Bm2  m2b 0 V = v(m2)
+Rm3  m2b m3 1
+Cm3  m3 0 1.000000e-07
+Vref ref 0 PWL(0 0 5.000000e-03 2.66368388)
+Be   e 0 V = v(ref) - v(m3)
+Rt1  e ta 50
+Tdl  ta 0 tb 0 Zo=50 Td=3.200000e-06
+Rt2  tb 0 50
+By   y 0 V = 2 * v(tb)
+Vinj x y DC 0
+Vzce ce 0 PULSE(0 1 2.400000000e-06 1e-12 1e-12 9.999800000e-08 5.000000e-06)
+Vzcm cm 0 PULSE(0 1 2.550000000e-06 1e-12 1e-12 1.000000000e-07 5.000000e-06)
+Vzcs cs_ 0 PULSE(0 1 2.750000000e-06 1e-12 1e-12 1.000000000e-07 5.000000e-06)
+Vzcu cu 0 PULSE(0 1 4.900000000e-06 1e-12 1e-12 9.999800000e-08 5.000000e-06)
+Bzes esi 0 V = v(x)
+Szes esi eh ce 0 SHM
+Czeh eh 0 1n
+Bzm0 mi0 0 V = -0.113887848585 * v(xs0) + 3.62934703185 * v(eh)
+Szm0 mi0 xm0 cm 0 SHM
+Czm0 xm0 0 1n
+Bzs0 si0 0 V = v(xm0)
+Szs0 si0 xs0 cs_ 0 SHM
+Czs0 xs0 0 1n
+Bzm1 mi1 0 V = min(max(1 * v(xs1) + 0.0124330956467 * v(eh), 0), 1)
+Szm1 mi1 xm1 cm 0 SHM
+Czm1 xm1 0 1n
+Bzs1 si1 0 V = v(xm1)
+Szs1 si1 xs1 cs_ 0 SHM
+Czs1 xs1 0 1n
+Bzum umi 0 V = v(xs0) + v(xs1) + 4.10202657148 * v(eh)
+Szum umi um cm 0 SHM
+Czum um 0 1n
+Bzul uli 0 V = 6.200000000e-05 * floor(min(max(v(um), 0), 1) / 6.200000000e-05)
+Szul uli uh cu 0 SHM
+Czuh uh 0 1n
+.model SHM SW(Ron=5 Roff=1e12 Vt=0.5 Vh=0)
+Vscs sawc 0 PULSE(0 1 1.850000000e-08 4.999999000e-06 1e-12 1e-15 5.000000e-06)
+Bq1  q1b 0 V = 10.123878 * u(v(uh) - v(sawc))
+Rq2  q1b q2 1
+Cq2  q2 0 1.061033e-05
+Bq2  q2b 0 V = v(q2)
+Rq3  q2b ic 1
+Cq3  ic 0 1.061033e-05
+Vwin win 0 PULSE(0 1 0 1e-12 1e-12 3.749999000e-06 5.000000e-06)
+Vst  st 0 PULSE(0 1 0 1e-12 1e-12 1e-08 5.000000e-06)
+Vbl  bl 0 PULSE(0 1 2.000000000e-07 1e-12 1e-12 4.799998000e-06 5.000000e-06)
+Vrmp rmp 0 PULSE(0 3.150000 0 4.999998000e-06 1e-12 1e-15 5.000000e-06)
+B14  i14 0 V = i(Vsh)
+R14  i14 cf 1
+C14  cf 0 46n
+Bcs  cs 0 V = v(cf) + v(rmp)
+Bd   cmpa 0 V = v(cs) - v(ic)
+Bpr  cmpp 0 V = v(cf) - 8.43
+* logique PCMC (portes LTspice)
+Bdcmp dcmp 0 V = u(v(cmpa))
+Bdprt dprt 0 V = u(v(cmpp))
+Bdok  dok  0 V = u(v(okv))
+Aou  dcmp dprt 0 0 0 x_ou dcp 0 OR Vhigh=1 Vlow=0 Trise=1n
+Aet  dcp bl 0 0 0 x_et drst 0 AND Vhigh=1 Vlow=0 Trise=1n
+Atr  dprt bl 0 0 0 x_tr dtrp 0 AND Vhigh=1 Vlow=0 Trise=1n
+Aset st dok 0 0 0 x_se dset 0 AND Vhigh=1 Vlow=0 Trise=1n
+Aq1  drst qn 0 0 0 arm x_q1 0 OR Vhigh=1 Vlow=0 Trise=1n Td=1n
+Aq2  dset arm 0 0 0 qn x_q2 0 OR Vhigh=1 Vlow=0 Trise=1n Td=1n
+Ad1  arm 0 0 0 0 x_d1 a43 0 BUF Vhigh=1 Vlow=0 Trise=1n Td=43n
+Ad2  arm 0 0 0 0 x_d2 a78 0 BUF Vhigh=1 Vlow=0 Trise=1n Td=78n
+Ad3  a43 a78 0 0 0 x_d3 varm 0 OR Vhigh=1 Vlow=0 Trise=1n
+At1  st trln 0 0 0 vtr x_t1 0 OR Vhigh=1 Vlow=0 Trise=1n Td=1n
+At2  dtrp vtr 0 0 0 trln x_t2 0 OR Vhigh=1 Vlow=0 Trise=1n Td=1n
+Bg   gc 0 V = v(win) * v(varm)
+
+.options reltol=1e-5 plotwinsize=0
+.save v(nout) v(nesr) v(uh) v(ph) v(vtr) v(ld) v(ref) v(np) v(nd) i(Vl1)
+.tran 20n 8.000000000e-03 0 1.85e-09
+.end
