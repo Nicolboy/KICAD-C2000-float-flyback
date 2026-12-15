@@ -1,0 +1,382 @@
+{
+ "vmc R2 demarrage": {
+  "ok": true,
+  "duree_s": 185.2402319908142,
+  "diagnostic": "OK en 182.771 s",
+  "ipk_max": 4.2023580502680735,
+  "n_trip": 0,
+  "t_fin": 0.01500025,
+  "n_pas": 10045923,
+  "vout_max": 5.518166059775597
+ },
+ "vmc front_ccm demarrage": {
+  "ok": true,
+  "duree_s": 191.24610710144043,
+  "diagnostic": "OK en 188.558 s",
+  "ipk_max": 4.930960763710656,
+  "n_trip": 0,
+  "t_fin": 0.01500025,
+  "n_pas": 10474684,
+  "vout_max": 5.5109087292580945
+ },
+ "vmc R2 vide": {
+  "ok": false,
+  "duree_s": 233.40122842788696,
+  "diagnostic": "ngspice a rendu le code 15"
+ },
+ "vmc R2 charge": {
+  "ok": true,
+  "duree_s": 255.9727590084076,
+  "diagnostic": "OK en 252.493 s",
+  "ipk_max": 2.554737954309577,
+  "n_trip": 0,
+  "t_fin": 0.020500249999999998,
+  "n_pas": 13782003,
+  "vout_max": 5.543973942265872
+ },
+ "vmc front_ccm charge": {
+  "ok": true,
+  "duree_s": 266.3342299461365,
+  "diagnostic": "OK en 262.904 s",
+  "ipk_max": 2.2923491675893852,
+  "n_trip": 0,
+  "t_fin": 0.020500249999999998,
+  "n_pas": 14229371,
+  "vout_max": 5.5672550270180885
+ },
+ "vmc R2 vin": {
+  "ok": true,
+  "duree_s": 371.2357289791107,
+  "diagnostic": "OK en 367.811 s",
+  "ipk_max": 8.766228937919186,
+  "n_trip": 6,
+  "t_fin": 0.020500249999999998,
+  "n_pas": 14007205,
+  "vout_max": 5.885644651771398
+ },
+ "pcmc R1 charge": {
+  "ok": true,
+  "duree_s": 80.67100024223328,
+  "diagnostic": "OK en 79.673 s",
+  "ipk_max": 4.767332801623908,
+  "n_trip": 0,
+  "t_fin": 0.00650025,
+  "n_pas": 4363640,
+  "vout_max": 12.71167207128417
+ },
+ "vmc front_dcm charge": {
+  "ok": false,
+  "duree_s": 275.95800018310547,
+  "diagnostic": ".raw illisible : [Errno 22] Invalid argument"
+ },
+ "vmc front_dcm demarrage": {
+  "ok": true,
+  "duree_s": 211.91950035095215,
+  "diagnostic": "OK en 197.302 s",
+  "ipk_max": 4.573717045542526,
+  "n_trip": 0,
+  "t_fin": 0.01500025,
+  "n_pas": 10359458,
+  "vout_max": 5.562493163812128
+ },
+ "vmc front_dcm vide": {
+  "ok": false,
+  "duree_s": 213.91600227355957,
+  "diagnostic": "ngspice a rendu le code 15"
+ },
+ "vmc front_ccm vin": {
+  "ok": true,
+  "duree_s": 481.8066110610962,
+  "diagnostic": "OK en 478.055 s",
+  "ipk_max": 8.766424676711566,
+  "n_trip": 6,
+  "t_fin": 0.020500249999999998,
+  "n_pas": 14027331,
+  "vout_max": 5.885564411393654
+ },
+ "vmc front_dcm vin": {
+  "ok": true,
+  "duree_s": 274.1449999809265,
+  "diagnostic": "OK en 270.873 s",
+  "ipk_max": 7.832312320657031,
+  "n_trip": 0,
+  "t_fin": 0.020500249999999998,
+  "n_pas": 13939692,
+  "vout_max": 5.778416320991213
+ },
+ "pcmc R2 charge": {
+  "ok": true,
+  "duree_s": 85.2244975566864,
+  "diagnostic": "OK en 84.247 s",
+  "ipk_max": 2.0637135366525516,
+  "n_trip": 0,
+  "t_fin": 0.00650025,
+  "n_pas": 4314564,
+  "vout_max": 5.55241181106813
+ },
+ "pcmc R2 vin": {
+  "ok": true,
+  "duree_s": 88.17950010299683,
+  "diagnostic": "OK en 87.163 s",
+  "ipk_max": 2.5724869105415813,
+  "n_trip": 0,
+  "t_fin": 0.00650025,
+  "n_pas": 4383741,
+  "vout_max": 5.532663080749261
+ },
+ "pcmc R1 vin": {
+  "ok": true,
+  "duree_s": 137.93299865722656,
+  "diagnostic": "OK en 136.933 s",
+  "ipk_max": 5.187754312115192,
+  "n_trip": 0,
+  "t_fin": 0.00650025,
+  "n_pas": 4365023,
+  "vout_max": 12.653948135617597
+ },
+ "vmc front_ccm vide": {
+  "ok": false,
+  "duree_s": 419.61399960517883,
+  "diagnostic": "ngspice a rendu le code 15"
+ },
+ "pcmc R1 demarrage": {
+  "ok": true,
+  "duree_s": 220.77450013160706,
+  "diagnostic": "OK en 219.47 s",
+  "ipk_max": 7.877613085699594,
+  "n_trip": 0,
+  "t_fin": 0.00800025,
+  "n_pas": 5366171,
+  "vout_max": 12.562272130657526
+ },
+ "pcmc R2 demarrage": {
+  "ok": true,
+  "duree_s": 209.96150159835815,
+  "diagnostic": "OK en 208.746 s",
+  "ipk_max": 2.973343307363048,
+  "n_trip": 0,
+  "t_fin": 0.00800025,
+  "n_pas": 5246648,
+  "vout_max": 5.485303665464565
+ },
+ "pcmc R1 vide": {
+  "ok": false,
+  "duree_s": 256.87249994277954,
+  "diagnostic": "ngspice a rendu le code 15"
+ },
+ "pcmc coin charge": {
+  "ok": true,
+  "duree_s": 176.87000226974487,
+  "diagnostic": "OK en 175.858 s",
+  "ipk_max": 5.005897898632529,
+  "n_trip": 0,
+  "t_fin": 0.00650025,
+  "n_pas": 4415908,
+  "vout_max": 12.727137667233178
+ },
+ "pcmc coin vin": {
+  "ok": true,
+  "duree_s": 175.96900153160095,
+  "diagnostic": "OK en 174.983 s",
+  "ipk_max": 5.751562395567959,
+  "n_trip": 0,
+  "t_fin": 0.00650025,
+  "n_pas": 4375610,
+  "vout_max": 12.691540360548718
+ },
+ "pcmc coin demarrage": {
+  "ok": true,
+  "duree_s": 217.75900030136108,
+  "diagnostic": "OK en 216.481 s",
+  "ipk_max": 8.555147842847177,
+  "n_trip": 29,
+  "t_fin": 0.00800025,
+  "n_pas": 5415649,
+  "vout_max": 12.561478569150257
+ },
+ "pcmc ser25_12V6 charge": {
+  "ok": true,
+  "duree_s": 112.97899866104126,
+  "diagnostic": "OK en 111.965 s",
+  "ipk_max": 4.6695601596600165,
+  "n_trip": 0,
+  "t_fin": 0.00650025,
+  "n_pas": 4360395,
+  "vout_max": 12.70762903667215
+ },
+ "pcmc ser25_12V6 vin": {
+  "ok": true,
+  "duree_s": 118.14950132369995,
+  "diagnostic": "OK en 117.14 s",
+  "ipk_max": 5.74864096904704,
+  "n_trip": 0,
+  "t_fin": 0.00650025,
+  "n_pas": 4382244,
+  "vout_max": 12.655292213662301
+ },
+ "pcmc R2 vide": {
+  "ok": false,
+  "duree_s": 282.4574990272522,
+  "diagnostic": "ngspice a rendu le code 15"
+ },
+ "pcmc ser25_12V6 demarrage": {
+  "ok": true,
+  "duree_s": 215.96150398254395,
+  "diagnostic": "OK en 214.743 s",
+  "ipk_max": 7.145874131457916,
+  "n_trip": 0,
+  "t_fin": 0.00800025,
+  "n_pas": 5335212,
+  "vout_max": 12.560567223157415
+ },
+ "pcmc par11_6V3 charge": {
+  "ok": true,
+  "duree_s": 175.20350098609924,
+  "diagnostic": "OK en 174.225 s",
+  "ipk_max": 6.169368716100768,
+  "n_trip": 0,
+  "t_fin": 0.00650025,
+  "n_pas": 4424476,
+  "vout_max": 6.488156362137203
+ },
+ "pcmc par11_6V3 vin": {
+  "ok": true,
+  "duree_s": 176.9724988937378,
+  "diagnostic": "OK en 175.896 s",
+  "ipk_max": 6.77114858530573,
+  "n_trip": 0,
+  "t_fin": 0.00650025,
+  "n_pas": 4417105,
+  "vout_max": 6.422556607825155
+ },
+ "pcmc par11_6V3 demarrage": {
+  "ok": true,
+  "duree_s": 181.00400233268738,
+  "diagnostic": "OK en 179.724 s",
+  "ipk_max": 7.097294063658251,
+  "n_trip": 0,
+  "t_fin": 0.00800025,
+  "n_pas": 5389219,
+  "vout_max": 6.205712316762148
+ },
+ "pcmc coin vide": {
+  "ok": false,
+  "duree_s": 344.46449995040894,
+  "diagnostic": "ngspice a rendu le code 15"
+ },
+ "pcmc par25_6V3 charge": {
+  "ok": true,
+  "duree_s": 146.075998544693,
+  "diagnostic": "OK en 145.12 s",
+  "ipk_max": 5.460938957951027,
+  "n_trip": 0,
+  "t_fin": 0.00650025,
+  "n_pas": 4313440,
+  "vout_max": 6.45870762757709
+ },
+ "pcmc front_ccm charge": {
+  "ok": true,
+  "duree_s": 84.9290018081665,
+  "diagnostic": "OK en 83.884 s",
+  "ipk_max": 2.0350347665157242,
+  "n_trip": 0,
+  "t_fin": 0.00650025,
+  "n_pas": 4457285,
+  "vout_max": 5.557764193757921
+ },
+ "pcmc par25_6V3 vin": {
+  "ok": true,
+  "duree_s": 170.46399855613708,
+  "diagnostic": "OK en 169.478 s",
+  "ipk_max": 6.720847522924022,
+  "n_trip": 0,
+  "t_fin": 0.00650025,
+  "n_pas": 4417444,
+  "vout_max": 6.376247024676061
+ },
+ "pcmc front_ccm vin": {
+  "ok": true,
+  "duree_s": 84.83800077438354,
+  "diagnostic": "OK en 83.808 s",
+  "ipk_max": 2.5769091473419263,
+  "n_trip": 0,
+  "t_fin": 0.00650025,
+  "n_pas": 4392354,
+  "vout_max": 5.556129595602935
+ },
+ "pcmc par25_6V3 demarrage": {
+  "ok": true,
+  "duree_s": 202.54100060462952,
+  "diagnostic": "OK en 201.312 s",
+  "ipk_max": 6.1162102096186235,
+  "n_trip": 0,
+  "t_fin": 0.00800025,
+  "n_pas": 5296468,
+  "vout_max": 6.2248246067368225
+ },
+ "pcmc par11_6V3 vide": {
+  "ok": false,
+  "duree_s": 366.9940004348755,
+  "diagnostic": "ngspice a rendu le code 15"
+ },
+ "pcmc ser25_12V6 vide": {
+  "ok": false,
+  "duree_s": 447.69799876213074,
+  "diagnostic": "ngspice a rendu le code 15"
+ },
+ "pcmc par25_6V3 vide": {
+  "ok": false,
+  "duree_s": 310.87300086021423,
+  "diagnostic": "ngspice a rendu le code 15"
+ },
+ "pcmc front_ccm demarrage": {
+  "ok": true,
+  "duree_s": 222.28400111198425,
+  "diagnostic": "OK en 221.0 s",
+  "ipk_max": 3.0299016775691876,
+  "n_trip": 0,
+  "t_fin": 0.00800025,
+  "n_pas": 5444832,
+  "vout_max": 5.479086927589638
+ },
+ "pcmc front_dcm charge": {
+  "ok": true,
+  "duree_s": 162.5914990901947,
+  "diagnostic": "OK en 161.602 s",
+  "ipk_max": 2.0340409975115263,
+  "n_trip": 0,
+  "t_fin": 0.00650025,
+  "n_pas": 4376847,
+  "vout_max": 5.560193025882624
+ },
+ "pcmc front_dcm vin": {
+  "ok": true,
+  "duree_s": 171.4614987373352,
+  "diagnostic": "OK en 170.506 s",
+  "ipk_max": 2.318570513739294,
+  "n_trip": 0,
+  "t_fin": 0.00650025,
+  "n_pas": 4373758,
+  "vout_max": 5.537980922035592
+ },
+ "pcmc front_dcm demarrage": {
+  "ok": true,
+  "duree_s": 208.83650040626526,
+  "diagnostic": "OK en 207.666 s",
+  "ipk_max": 2.939551691620915,
+  "n_trip": 0,
+  "t_fin": 0.00800025,
+  "n_pas": 5407904,
+  "vout_max": 5.481522962787275
+ },
+ "pcmc front_ccm vide": {
+  "ok": false,
+  "duree_s": 290.5044994354248,
+  "diagnostic": "ngspice a rendu le code 15"
+ },
+ "pcmc front_dcm vide": {
+  "ok": false,
+  "duree_s": 364.9450001716614,
+  "diagnostic": "ngspice a rendu le code 15"
+ }
+}

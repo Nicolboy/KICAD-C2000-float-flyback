@@ -61,6 +61,8 @@ R_DIV = 61e3                                  # R13 + R14, 51 k + 10 k (étape 0
 T_VIN = 10e-6                                 # rampe de l'échelon de Vin (POSÉE)
 T_RAMPE = 5e-3                                # rampe de consigne au démarrage (concepteur)
 PAS = 1.85e-9
+REGLAGE = "R1"                                # point de réglage des correcteurs (étape 7 : R2)
+ETAPE = "6"
 
 POINTS = {
     "R1": (15.0, 8.4, 12.6),
@@ -88,12 +90,12 @@ def boucle(mode, nom):
     vin, r, vout = POINTS[nom]
     pc.V_FS = A["V_FS"]
     lin = pc.lineaire(e0.point(vin, r, vout), mode)
-    nc = f"{mode}_R1"
+    nc = f"{mode}_{REGLAGE}"
     cd = A["correcteurs"][nc]
     b = dict(correcteur=nc, mode=mode, point=nom, vin=vin, r=r, vout=vout,
              ccm=bool(lin["ccm"]), u0=float(lin["u"]), ival0=float(lin["x"][0]),
              vc0=float(lin["x"][1]), t_on=float(lin["t_on"]), ipk=float(lin["ipk"]),
-             boucle=f"{mode}_R1_{nom}_vC", grandeur="vC",
+             boucle=f"{mode}_{REGLAGE}_{nom}_vC", grandeur="vC",
              injection=[dict(n=100, f=2000.0)])
     corr = ea.corr_fn(nc, g3.ATT["correcteurs"][nc])
     m = pc.marges(pc.boucle(pc.F, lin, mode, corr, 1.0 * T, A["fp_cons"] if mode == "pcmc" else None))
@@ -336,7 +338,7 @@ rp_rs         = "Rp = 30 mΩ (Rds + R19 + DCR), Rs = 20 mΩ (Rds + DCR), comme l
 vin_v  = {vin}
 vout_v = {vout}
 fsw_hz = 200e3
-commande = "{commande} ; commande quantifiée q = 6,2e-5 (HRPWM 310 ps) ; correcteur numérique de l'étape 0 réglé en R1, échantillonné à mi-période, chargé à la période suivante ; saturation {sat} et anti-emballement (état intégrateur borné aux mêmes bornes) POSÉS"
+commande = "{commande} ; commande quantifiée q = 6,2e-5 (HRPWM 310 ps) ; correcteur numérique de l'étape 0 réglé en {reglage}, échantillonné à mi-période, chargé à la période suivante ; saturation {sat} et anti-emballement (état intégrateur borné aux mêmes bornes) POSÉS"
 duty   = {duty:.6f}          # attendu, non imposé : t_on/T du régime établi de l'étape 0
 dvdt_v_ns = {dvdt:.1f}               # Vin + Vout en 2 ns
 justification_vitesse = "fronts de grille de 2 ns POSÉS (étape 4c-2) : l'interrupteur SW abrupt ne converge pas avec la fuite"
@@ -374,7 +376,7 @@ GRANDEUR = {
     "charge": "Vout et Ipk sous échelon de charge 100 % → 50 % → 100 % : creux, dépassement, temps d'établissement à 1 %",
     "vin": "Vout et Ipk sous échelon de Vin (rampe de 10 µs) : écart de Vout, temps d'établissement à 1 %",
     "demarrage": "démarrage filament chaud, consigne en rampe sur 5 ms : Ipk max, déclenchements de la protection, dépassement, temps d'établissement",
-    "vide": "passage à vide (pont de mesure seul) : ondulation de Vout, spectre sous 20 kHz, déclenchements",
+    "vide": "passage à vide (pont de mesure seul) : crête transitoire de vC après la perte de charge, déclenchements",
 }
 
 
@@ -395,10 +397,10 @@ def fiche(b, sc, fen):
         ci = "états du run d'établissement de la même loi au même point, relus au dernier instant (multiple de T)"
     vin_txt = ", échelon vers 25 V (≤ 15 V) ou 11 V (sinon) en 10 µs (POSÉ)" if sc == "vin" else ""
     return FICHE.format(titre=f"{b['mode'].upper()}, point {b['point']}, {sc}", mode_c="CCM" if b["ccm"] else "DCM",
-                        inter=inter, vin_txt=vin_txt, r=b["r"], vin=b["vin"], vout=b["vout"], commande=commande,
+                        inter=inter, vin_txt=vin_txt, r=b["r"], vin=b["vin"], vout=b["vout"], commande=commande, reglage=REGLAGE,
                         sat="0 ≤ D ≤ 0,75" if vmc else "0 ≤ d_ref ≤ 1", duty=b["t_on"] / T,
                         dvdt=(b["vin"] + b["vout"]) / 2, ci=ci, fen=fen, grandeur=GRANDEUR[sc],
-                        regime="etabli" if sc == "vide" else "transitoire")
+                        regime="transitoire")
 
 
 def cas():

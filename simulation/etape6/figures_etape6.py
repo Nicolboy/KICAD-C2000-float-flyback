@@ -61,7 +61,7 @@ def figure(sc):
             a.minorticks_on()
         if j == 0:
             a1.legend(loc="best", fontsize=9)
-    fig.suptitle(f"Étape 6 — {TITRE[sc]} (correcteurs réglés en R1 ; protection 8,43 A en tireté rouge)",
+    fig.suptitle(f"Étape {g6.ETAPE} — {TITRE[sc]} (correcteurs réglés en {g6.REGLAGE} ; protection 8,43 A en tireté rouge)",
                  fontsize=13)
     (ICI / "figures").mkdir(exist_ok=True)
     fig.savefig(ICI / "figures" / f"fig_{sc}.png", bbox_inches="tight")

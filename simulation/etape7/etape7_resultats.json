@@ -1,0 +1,959 @@
+{
+ "vmc_R2": {
+  "charge": {
+   "ipk_max": 2.554737954309577,
+   "n_trip": 0,
+   "avant": {
+    "derive_pct": -0.013568651874879678,
+    "ecart_pct": -0.005843706707997498,
+    "ipk": 1.9390313796798413,
+    "ipk_modele": 1.9033295015737817
+   },
+   "echelon1": {
+    "ecart_max_pct": 0.64540683892524,
+    "t_ecart_ms": 0.15500000000000008,
+    "t_etab_ms": 0.0,
+    "etabli": true,
+    "ecart_fin_pct": -0.00363057046168996,
+    "ipk_fin": 1.3559102080392713,
+    "alternance_pct": 0.00018608716039785915
+   },
+   "echelon2": {
+    "ecart_max_pct": -0.6950921281206791,
+    "t_ecart_ms": 0.1349999999999997,
+    "t_etab_ms": 0.0,
+    "etabli": true,
+    "ecart_fin_pct": -0.004820699035868749,
+    "ipk_fin": 1.9397134771251323,
+    "alternance_pct": 0.0005265828863528423
+   },
+   "creux_attendu_pct": 0.7195523532730974
+  },
+  "vin": {
+   "ipk_max": 8.766228937919186,
+   "n_trip": 6,
+   "avant": {
+    "derive_pct": -0.013568651874879678,
+    "ecart_pct": -0.005843706707997498,
+    "ipk": 1.9390313796798413,
+    "ipk_modele": 1.9033295015737817
+   },
+   "echelon1": {
+    "ecart_max_pct": -2.58518751369274,
+    "t_ecart_ms": 0.31500000000000006,
+    "t_etab_ms": 0.9700000000000002,
+    "etabli": true,
+    "ecart_fin_pct": -0.0001423482505445113,
+    "ipk_fin": 1.9291161037791027,
+    "alternance_pct": 0.00022804087379310769
+   },
+   "echelon2": {
+    "ecart_max_pct": 6.838951244427541,
+    "t_ecart_ms": 0.07000000000000062,
+    "t_etab_ms": 0.45000000000000073,
+    "etabli": true,
+    "ecart_fin_pct": -0.004815567615157151,
+    "ipk_fin": 1.9396870634308272,
+    "alternance_pct": 0.0002613536649310665
+   },
+   "vin_vers": 11.0
+  },
+  "demarrage": {
+   "ipk_max": 4.2023580502680735,
+   "n_trip": 0,
+   "t99_ms": 4.96,
+   "depassement_pct": 0.1711227774236601,
+   "fin": {
+    "ecart_max_pct": 0.171122777423651,
+    "t_ecart_ms": 0.050000000000000565,
+    "t_etab_ms": 0.0,
+    "etabli": true,
+    "ecart_fin_pct": -0.004822200878088706,
+    "ipk_fin": 1.9396844191849438,
+    "alternance_pct": 0.00047221726247805934
+   }
+  },
+  "vide": {
+   "ipk_max": 2.554737954309571,
+   "n_trip": 0,
+   "statut": "interrompu",
+   "t_fin_ms": 10.75,
+   "vc_crete": 5.599958087726196,
+   "depassement_pct": 1.7780413573613707,
+   "t_crete_ms": 0.385,
+   "crete_atteinte": true,
+   "vc_fin": 5.598586782087727,
+   "cycles_sautes_fin_pct": 100.0
+  }
+ },
+ "vmc_front_ccm": {
+  "charge": {
+   "ipk_max": 2.2923491675893852,
+   "n_trip": 0,
+   "avant": {
+    "derive_pct": -0.05164375190238648,
+    "ecart_pct": 0.004324293235113963,
+    "ipk": 1.9284253692890356,
+    "ipk_modele": 1.904222601187333
+   },
+   "echelon1": {
+    "ecart_max_pct": 1.061495167270923,
+    "t_ecart_ms": 0.29,
+    "t_etab_ms": 0.505,
+    "etabli": true,
+    "ecart_fin_pct": -0.002762014664923436,
+    "ipk_fin": 1.3535968003836012,
+    "alternance_pct": 3.94242187648324e-05
+   },
+   "echelon2": {
+    "ecart_max_pct": -1.2564992467624638,
+    "t_ecart_ms": 0.24000000000000063,
+    "t_etab_ms": 0.3049999999999997,
+    "etabli": true,
+    "ecart_fin_pct": -4.8561488883137516e-05,
+    "ipk_fin": 1.9293354932159041,
+    "alternance_pct": 1.227723235648009e-05
+   },
+   "creux_attendu_pct": 0.24223921522703687
+  },
+  "vin": {
+   "ipk_max": 8.766424676711566,
+   "n_trip": 6,
+   "avant": {
+    "derive_pct": -0.05164375190238648,
+    "ecart_pct": 0.004324293235113963,
+    "ipk": 1.9284253692890356,
+    "ipk_modele": 1.904222601187333
+   },
+   "echelon1": {
+    "ecart_max_pct": 6.8387548639510385,
+    "t_ecart_ms": 0.07000000000000008,
+    "t_etab_ms": 0.4500000000000001,
+    "etabli": true,
+    "ecart_fin_pct": -0.004814784162691833,
+    "ipk_fin": 1.9396851187953559,
+    "alternance_pct": 0.00024510998937761074
+   },
+   "echelon2": {
+    "ecart_max_pct": -2.5856061724371453,
+    "t_ecart_ms": 0.31500000000000106,
+    "t_etab_ms": 0.9700000000000004,
+    "etabli": true,
+    "ecart_fin_pct": -0.00014726000207272727,
+    "ipk_fin": 1.9292547725018103,
+    "alternance_pct": 8.121441015863847e-05
+   },
+   "vin_vers": 25.0
+  },
+  "demarrage": {
+   "ipk_max": 4.930960763710656,
+   "n_trip": 0,
+   "t99_ms": 4.930000000000001,
+   "depassement_pct": 0.00046546833092353523,
+   "fin": {
+    "ecart_max_pct": -0.9624965732370795,
+    "t_ecart_ms": 0.01000000000000046,
+    "t_etab_ms": 0.0,
+    "etabli": true,
+    "ecart_fin_pct": -6.135589131520655e-05,
+    "ipk_fin": 1.9293331671005163,
+    "alternance_pct": 0.0003849430351555129
+   }
+  },
+  "vide": {
+   "ipk_max": 2.2029416818728693,
+   "n_trip": 0,
+   "statut": "interrompu",
+   "t_fin_ms": 11.525,
+   "vc_crete": 5.673931405877133,
+   "depassement_pct": 3.1224906317398826,
+   "t_crete_ms": 0.745,
+   "crete_atteinte": true,
+   "vc_fin": 5.6724835125814765,
+   "cycles_sautes_fin_pct": 100.0
+  }
+ },
+ "vmc_front_dcm": {
+  "charge": {
+   "ipk_max": 2.291683865884071,
+   "n_trip": 0,
+   "avant": {
+    "derive_pct": -0.10516925482741464,
+    "ecart_pct": 0.018505517437539254,
+    "ipk": 1.9214625802571756,
+    "ipk_modele": 1.9031548345747484
+   },
+   "echelon1": {
+    "ecart_max_pct": 1.1777626602228242,
+    "t_ecart_ms": 0.3300000000000001,
+    "t_etab_ms": 0.46500000000000014,
+    "etabli": true,
+    "ecart_fin_pct": -0.0034658816038497576,
+    "ipk_fin": 1.350435680826947,
+    "alternance_pct": 0.00034966857331309906
+   },
+   "echelon2": {
+    "ecart_max_pct": -1.205210124646681,
+    "t_ecart_ms": 0.31500000000000106,
+    "t_etab_ms": 0.40500000000000086,
+    "etabli": true,
+    "ecart_fin_pct": -0.002470399690538686,
+    "ipk_fin": 1.9222104181545887,
+    "alternance_pct": 2.7269345932726254e-05
+   },
+   "creux_attendu_pct": 1.113923888190226
+  },
+  "vin": {
+   "ipk_max": 7.832312320657031,
+   "n_trip": 0,
+   "avant": {
+    "derive_pct": -0.10516925482741464,
+    "ecart_pct": 0.018505517437539254,
+    "ipk": 1.9214625802571756,
+    "ipk_modele": 1.9031548345747484
+   },
+   "echelon1": {
+    "ecart_max_pct": 4.902238089270617,
+    "t_ecart_ms": 0.06500000000000006,
+    "t_etab_ms": 0.32000000000000006,
+    "etabli": true,
+    "ecart_fin_pct": -0.004818840537656413,
+    "ipk_fin": 1.9397027221731726,
+    "alternance_pct": 0.0016609969776383337
+   },
+   "echelon2": {
+    "ecart_max_pct": -1.5178041594398908,
+    "t_ecart_ms": 0.3099999999999995,
+    "t_etab_ms": 0.5850000000000004,
+    "etabli": true,
+    "ecart_fin_pct": -0.0022164721770487417,
+    "ipk_fin": 1.9222456947759141,
+    "alternance_pct": 1.4615686618247718e-05
+   },
+   "vin_vers": 25.0
+  },
+  "demarrage": {
+   "ipk_max": 4.573717045542526,
+   "n_trip": 0,
+   "t99_ms": 4.985,
+   "depassement_pct": 0.9345187198746663,
+   "fin": {
+    "ecart_max_pct": 0.9345187198746583,
+    "t_ecart_ms": 0.03500000000000031,
+    "t_etab_ms": 0.0,
+    "etabli": true,
+    "ecart_fin_pct": -0.002442429403200838,
+    "ipk_fin": 1.9223528864448647,
+    "alternance_pct": 0.0001433906392054464
+   }
+  },
+  "vide": {
+   "ipk_max": 2.2916838658840675,
+   "n_trip": 0,
+   "statut": "interrompu",
+   "t_fin_ms": 11.58,
+   "vc_crete": 5.652642377588678,
+   "depassement_pct": 2.7355670733578474,
+   "t_crete_ms": 0.58,
+   "crete_atteinte": true,
+   "vc_fin": 5.651169036891492,
+   "cycles_sautes_fin_pct": 100.0
+  }
+ },
+ "pcmc_R1": {
+  "charge": {
+   "ipk_max": 4.767332801623908,
+   "n_trip": 0,
+   "avant": {
+    "derive_pct": -0.0014584133429185837,
+    "ecart_pct": -0.014208660721026778,
+    "ipk": 4.655246824179099,
+    "ipk_modele": 4.487917633921816
+   },
+   "echelon1": {
+    "ecart_max_pct": 0.7664795934688301,
+    "t_ecart_ms": 0.21500000000000002,
+    "t_etab_ms": 0.0,
+    "etabli": true,
+    "ecart_fin_pct": 0.41555529279488035,
+    "ipk_fin": 3.163063736980195,
+    "alternance_pct": 0.000521681002818041
+   },
+   "echelon2": {
+    "ecart_max_pct": -0.41375302602758957,
+    "t_ecart_ms": 0.18500000000000028,
+    "t_etab_ms": 0.0,
+    "etabli": true,
+    "ecart_fin_pct": -0.21243819250556056,
+    "ipk_fin": 4.6499758398995334,
+    "alternance_pct": 0.0006010942662040081
+   },
+   "creux_attendu_pct": 0.7362944204822304
+  },
+  "vin": {
+   "ipk_max": 5.187754312115192,
+   "n_trip": 0,
+   "avant": {
+    "derive_pct": -0.0014584133429185837,
+    "ecart_pct": -0.014208660721026778,
+    "ipk": 4.655246824179099,
+    "ipk_modele": 4.487917633921816
+   },
+   "echelon1": {
+    "ecart_max_pct": 0.32116644608302447,
+    "t_ecart_ms": 0.13,
+    "t_etab_ms": 0.0,
+    "etabli": true,
+    "ecart_fin_pct": 0.15864492934535554,
+    "ipk_fin": 4.5492291051061535,
+    "alternance_pct": 0.007188188183921356
+   },
+   "echelon2": {
+    "ecart_max_pct": -0.16699244227186455,
+    "t_ecart_ms": 0.19000000000000006,
+    "t_etab_ms": 0.0,
+    "etabli": true,
+    "ecart_fin_pct": -0.08514155318720767,
+    "ipk_fin": 4.652744732631391,
+    "alternance_pct": 0.00025557647840918947
+   },
+   "vin_vers": 25.0
+  },
+  "demarrage": {
+   "ipk_max": 7.877613085699594,
+   "n_trip": 0,
+   "t99_ms": 5.095000000000001,
+   "depassement_pct": -0.4266400230609757,
+   "fin": {
+    "ecart_max_pct": -2.4741793295736074,
+    "t_ecart_ms": 0.0,
+    "t_etab_ms": 0.09500000000000047,
+    "etabli": true,
+    "ecart_fin_pct": -0.43656575178504453,
+    "ipk_fin": 4.64558515241079,
+    "alternance_pct": 0.0004959338167833102
+   }
+  },
+  "vide": {
+   "ipk_max": 4.767332801623907,
+   "n_trip": 0,
+   "statut": "interrompu",
+   "t_fin_ms": 12.065000000000001,
+   "vc_crete": 12.92254024407725,
+   "depassement_pct": 2.520177662641343,
+   "t_crete_ms": 1.05,
+   "crete_atteinte": true,
+   "vc_fin": 12.919167218301101,
+   "cycles_sautes_fin_pct": 100.0
+  }
+ },
+ "pcmc_R2": {
+  "charge": {
+   "ipk_max": 2.0637135366525516,
+   "n_trip": 0,
+   "avant": {
+    "derive_pct": -0.02137602503182535,
+    "ecart_pct": -0.010003432695360193,
+    "ipk": 1.9400205431140247,
+    "ipk_modele": 1.9033295013941371
+   },
+   "echelon1": {
+    "ecart_max_pct": 0.7990318201136887,
+    "t_ecart_ms": 0.255,
+    "t_etab_ms": 0.0,
+    "etabli": true,
+    "ecart_fin_pct": 0.43442674795728453,
+    "ipk_fin": 1.3542646336026487,
+    "alternance_pct": 0.012793965469255132
+   },
+   "echelon2": {
+    "ecart_max_pct": -0.43592747200131243,
+    "t_ecart_ms": 0.19000000000000006,
+    "t_etab_ms": 0.0,
+    "etabli": true,
+    "ecart_fin_pct": -0.2273009756694825,
+    "ipk_fin": 1.9382097722274534,
+    "alternance_pct": 0.007375088834730316
+   },
+   "creux_attendu_pct": 0.7195523533411371
+  },
+  "vin": {
+   "ipk_max": 2.5724869105415813,
+   "n_trip": 0,
+   "avant": {
+    "derive_pct": -0.02137602503182535,
+    "ecart_pct": -0.010003432695360193,
+    "ipk": 1.9400205431140247,
+    "ipk_modele": 1.9033295013941371
+   },
+   "echelon1": {
+    "ecart_max_pct": -0.8790277692802729,
+    "t_ecart_ms": 0.205,
+    "t_etab_ms": 0.0,
+    "etabli": true,
+    "ecart_fin_pct": -0.4648179324801031,
+    "ipk_fin": 1.9262664794707542,
+    "alternance_pct": 0.000952944320719136
+   },
+   "echelon2": {
+    "ecart_max_pct": -0.45035027167352737,
+    "t_ecart_ms": 0.0,
+    "t_etab_ms": 0.0,
+    "etabli": true,
+    "ecart_fin_pct": 0.22064261284552417,
+    "ipk_fin": 1.9415771103779622,
+    "alternance_pct": 0.0044329153300157595
+   },
+   "vin_vers": 11.0
+  },
+  "demarrage": {
+   "ipk_max": 2.973343307363048,
+   "n_trip": 0,
+   "t99_ms": 5.0600000000000005,
+   "depassement_pct": -0.42598019953322686,
+   "fin": {
+    "ecart_max_pct": -2.0106157691133,
+    "t_ecart_ms": 0.0,
+    "t_etab_ms": 0.06000000000000016,
+    "etabli": true,
+    "ecart_fin_pct": -0.4349094782587375,
+    "ipk_fin": 1.936485051922888,
+    "alternance_pct": 0.006430790473907573
+   }
+  },
+  "vide": {
+   "ipk_max": 2.0637135366525508,
+   "n_trip": 0,
+   "statut": "interrompu",
+   "t_fin_ms": 10.285,
+   "vc_crete": 5.628889838591009,
+   "depassement_pct": 2.303869755378485,
+   "t_crete_ms": 0.375,
+   "crete_atteinte": true,
+   "vc_fin": 5.627575048023595,
+   "cycles_sautes_fin_pct": 100.0
+  }
+ },
+ "pcmc_coin": {
+  "charge": {
+   "ipk_max": 5.005897898632529,
+   "n_trip": 0,
+   "avant": {
+    "derive_pct": 0.0006422690286404795,
+    "ecart_pct": -0.015584731647788619,
+    "ipk": 4.923320173013277,
+    "ipk_modele": 4.710551457065519
+   },
+   "echelon1": {
+    "ecart_max_pct": 0.8818788484502458,
+    "t_ecart_ms": 0.23500000000000007,
+    "t_etab_ms": 0.0,
+    "etabli": true,
+    "ecart_fin_pct": 0.47700901785109034,
+    "ipk_fin": 3.155497107554426,
+    "alternance_pct": 0.0005599486291529426
+   },
+   "echelon2": {
+    "ecart_max_pct": -0.4539357714311348,
+    "t_ecart_ms": 0.24500000000000044,
+    "t_etab_ms": 0.0,
+    "etabli": true,
+    "ecart_fin_pct": -0.24238215230520282,
+    "ipk_fin": 4.918976693626777,
+    "alternance_pct": 0.34631210639688564
+   },
+   "creux_attendu_pct": 0.8583127947337278
+  },
+  "vin": {
+   "ipk_max": 5.751562395567959,
+   "n_trip": 0,
+   "avant": {
+    "derive_pct": 0.0006422690286404795,
+    "ecart_pct": -0.015584731647788619,
+    "ipk": 4.923320173013277,
+    "ipk_modele": 4.710551457065519
+   },
+   "echelon1": {
+    "ecart_max_pct": 0.6193000801270911,
+    "t_ecart_ms": 0.13,
+    "t_etab_ms": 0.0,
+    "etabli": true,
+    "ecart_fin_pct": 0.30539318700386103,
+    "ipk_fin": 4.5519660887622635,
+    "alternance_pct": 0.0030407723038963553
+   },
+   "echelon2": {
+    "ecart_max_pct": -0.30019547228346727,
+    "t_ecart_ms": 0.2500000000000002,
+    "t_etab_ms": 0.0,
+    "etabli": true,
+    "ecart_fin_pct": -0.1594297691248138,
+    "ipk_fin": 4.919825828731602,
+    "alternance_pct": 0.3613431817515245
+   },
+   "vin_vers": 25.0
+  },
+  "demarrage": {
+   "ipk_max": 8.555147842847177,
+   "n_trip": 29,
+   "t99_ms": 5.1450000000000005,
+   "depassement_pct": -0.44551090256716996,
+   "fin": {
+    "ecart_max_pct": -2.8426184687730505,
+    "t_ecart_ms": 0.0,
+    "t_etab_ms": 0.14500000000000016,
+    "etabli": true,
+    "ecart_fin_pct": -0.4554557641954754,
+    "ipk_fin": 4.915522720297512,
+    "alternance_pct": 0.307202863561706
+   }
+  },
+  "vide": {
+   "ipk_max": 5.005897898632526,
+   "n_trip": 0,
+   "statut": "interrompu",
+   "t_fin_ms": 12.400000000000002,
+   "vc_crete": 12.940672165947964,
+   "depassement_pct": 2.664026147600951,
+   "t_crete_ms": 1.235,
+   "crete_atteinte": true,
+   "vc_fin": 12.937246205563174,
+   "cycles_sautes_fin_pct": 100.0
+  }
+ },
+ "pcmc_ser25_12V6": {
+  "charge": {
+   "ipk_max": 4.6695601596600165,
+   "n_trip": 0,
+   "avant": {
+    "derive_pct": -0.0026608501785914855,
+    "ecart_pct": -0.01782488506959501,
+    "ipk": 4.5477135334270224,
+    "ipk_modele": 4.362827027187142
+   },
+   "echelon1": {
+    "ecart_max_pct": 0.7520218397570934,
+    "t_ecart_ms": 0.21500000000000002,
+    "t_etab_ms": 0.0,
+    "etabli": true,
+    "ecart_fin_pct": 0.40334632711944757,
+    "ipk_fin": 3.2060377852372652,
+    "alternance_pct": 0.0019467969001405827
+   },
+   "echelon2": {
+    "ecart_max_pct": -0.42602539154066016,
+    "t_ecart_ms": 0.1650000000000002,
+    "t_etab_ms": 0.0,
+    "etabli": true,
+    "ecart_fin_pct": -0.21203591062322635,
+    "ipk_fin": 4.54359171187307,
+    "alternance_pct": 0.00022741587567420471
+   },
+   "creux_attendu_pct": 0.6032248294385236
+  },
+  "vin": {
+   "ipk_max": 5.74864096904704,
+   "n_trip": 0,
+   "avant": {
+    "derive_pct": -0.0026608501785914855,
+    "ecart_pct": -0.01782488506959501,
+    "ipk": 4.5477135334270224,
+    "ipk_modele": 4.362827027187142
+   },
+   "echelon1": {
+    "ecart_max_pct": -0.599554067032317,
+    "t_ecart_ms": 0.23000000000000007,
+    "t_etab_ms": 0.0,
+    "etabli": true,
+    "ecart_fin_pct": -0.32075642911692903,
+    "ipk_fin": 4.917144388239665,
+    "alternance_pct": 0.332103034084735
+   },
+   "echelon2": {
+    "ecart_max_pct": 0.3317538599284625,
+    "t_ecart_ms": 0.13500000000000015,
+    "t_etab_ms": 0.0,
+    "etabli": true,
+    "ecart_fin_pct": 0.15348523425926727,
+    "ipk_fin": 4.549220887522091,
+    "alternance_pct": 0.0011569184639259322
+   },
+   "vin_vers": 11.0
+  },
+  "demarrage": {
+   "ipk_max": 7.145874131457916,
+   "n_trip": 0,
+   "t99_ms": 5.07,
+   "depassement_pct": -0.4196480009230119,
+   "fin": {
+    "ecart_max_pct": -2.1291753234316277,
+    "t_ecart_ms": 0.0,
+    "t_etab_ms": 0.06999999999999976,
+    "etabli": true,
+    "ecart_fin_pct": -0.42925533413707206,
+    "ipk_fin": 4.5401351217440356,
+    "alternance_pct": 0.003529475598838576
+   }
+  },
+  "vide": {
+   "ipk_max": 4.6695601596600165,
+   "n_trip": 0,
+   "statut": "interrompu",
+   "t_fin_ms": 11.760000000000002,
+   "vc_crete": 12.902066925092461,
+   "depassement_pct": 2.3577538464299774,
+   "t_crete_ms": 0.8000000000000002,
+   "crete_atteinte": true,
+   "vc_fin": 12.89871686495878,
+   "cycles_sautes_fin_pct": 100.0
+  }
+ },
+ "pcmc_par11_6V3": {
+  "charge": {
+   "ipk_max": 6.169368716100768,
+   "n_trip": 0,
+   "avant": {
+    "derive_pct": 0.0027141837369785518,
+    "ecart_pct": -0.05189881883600478,
+    "ipk": 6.0428813140826545,
+    "ipk_modele": 5.78352886646761
+   },
+   "echelon1": {
+    "ecart_max_pct": 2.6603256732697944,
+    "t_ecart_ms": 0.13,
+    "t_etab_ms": 3.0,
+    "etabli": false,
+    "ecart_fin_pct": 1.3259654806208643,
+    "ipk_fin": 3.524324163886803,
+    "alternance_pct": 0.013305322385614984
+   },
+   "echelon2": {
+    "ecart_max_pct": -1.4482344134938225,
+    "t_ecart_ms": 0.13500000000000015,
+    "t_etab_ms": 1.0250000000000004,
+    "etabli": true,
+    "ecart_fin_pct": -0.6583311330248653,
+    "ipk_fin": 6.00559588870083,
+    "alternance_pct": 0.0003964590010809557
+   },
+   "creux_attendu_pct": 2.5625551846415684
+  },
+  "vin": {
+   "ipk_max": 6.77114858530573,
+   "n_trip": 0,
+   "avant": {
+    "derive_pct": 0.0027141837369785518,
+    "ecart_pct": -0.05189881883600478,
+    "ipk": 6.0428813140826545,
+    "ipk_modele": 5.78352886646761
+   },
+   "echelon1": {
+    "ecart_max_pct": 1.668518334483058,
+    "t_ecart_ms": 0.10500000000000007,
+    "t_etab_ms": 1.6649999999999998,
+    "etabli": true,
+    "ecart_fin_pct": 0.7613564174802301,
+    "ipk_fin": 5.278649376106239,
+    "alternance_pct": 0.002391197952615768
+   },
+   "echelon2": {
+    "ecart_max_pct": -0.8625297695319121,
+    "t_ecart_ms": 0.14000000000000037,
+    "t_etab_ms": 0.0,
+    "etabli": true,
+    "ecart_fin_pct": -0.38660887483256146,
+    "ipk_fin": 6.022544793488423,
+    "alternance_pct": 0.0022112615765174314
+   },
+   "vin_vers": 25.0
+  },
+  "demarrage": {
+   "ipk_max": 7.097294063658251,
+   "n_trip": 0,
+   "t99_ms": null,
+   "depassement_pct": -1.8320546249351866,
+   "fin": {
+    "ecart_max_pct": -4.8152677678131255,
+    "t_ecart_ms": 0.0,
+    "t_etab_ms": 3.0,
+    "etabli": false,
+    "ecart_fin_pct": -1.8730978992123857,
+    "ipk_fin": 5.936552763496678,
+    "alternance_pct": 0.0011472309717077834
+   }
+  },
+  "vide": {
+   "ipk_max": 6.143015131380396,
+   "n_trip": 0,
+   "statut": "interrompu",
+   "t_fin_ms": 11.275,
+   "vc_crete": 6.712414089965712,
+   "depassement_pct": 6.381617178969234,
+   "t_crete_ms": 0.6900000000000001,
+   "crete_atteinte": true,
+   "vc_fin": 6.710733697840008,
+   "cycles_sautes_fin_pct": 100.0
+  }
+ },
+ "pcmc_par25_6V3": {
+  "charge": {
+   "ipk_max": 5.460938957951027,
+   "n_trip": 0,
+   "avant": {
+    "derive_pct": -0.007410231073446177,
+    "ecart_pct": -0.043720513943645845,
+    "ipk": 5.240547456886636,
+    "ipk_modele": 5.047353874128287
+   },
+   "echelon1": {
+    "ecart_max_pct": 2.2490250744715006,
+    "t_ecart_ms": 0.10000000000000005,
+    "t_etab_ms": 3.0,
+    "etabli": false,
+    "ecart_fin_pct": 1.0288472043025787,
+    "ipk_fin": 3.2708038178011356,
+    "alternance_pct": 0.00042764848913496434
+   },
+   "echelon2": {
+    "ecart_max_pct": -1.2982734889686292,
+    "t_ecart_ms": 0.10500000000000007,
+    "t_etab_ms": 0.18000000000000005,
+    "etabli": true,
+    "ecart_fin_pct": -0.5294307471990157,
+    "ipk_fin": 5.216369367009103,
+    "alternance_pct": 0.0011494023178800089
+   },
+   "creux_attendu_pct": 2.036020334301588
+  },
+  "vin": {
+   "ipk_max": 6.720847522924022,
+   "n_trip": 0,
+   "avant": {
+    "derive_pct": -0.007410231073446177,
+    "ecart_pct": -0.043720513943645845,
+    "ipk": 5.240547456886636,
+    "ipk_modele": 5.047353874128287
+   },
+   "echelon1": {
+    "ecart_max_pct": -1.606531692032538,
+    "t_ecart_ms": 0.14000000000000004,
+    "t_etab_ms": 1.885,
+    "etabli": true,
+    "ecart_fin_pct": -0.7978458074992237,
+    "ipk_fin": 5.998016326645553,
+    "alternance_pct": 0.000589997418657511
+   },
+   "echelon2": {
+    "ecart_max_pct": 0.934810034101554,
+    "t_ecart_ms": 0.10500000000000007,
+    "t_etab_ms": 0.0,
+    "etabli": true,
+    "ecart_fin_pct": 0.36775887314861405,
+    "ipk_fin": 5.259251059694643,
+    "alternance_pct": 0.001385001805001202
+   },
+   "vin_vers": 11.0
+  },
+  "demarrage": {
+   "ipk_max": 6.1162102096186235,
+   "n_trip": 0,
+   "t99_ms": null,
+   "depassement_pct": -1.4640414058394668,
+   "fin": {
+    "ecart_max_pct": -3.844231236149777,
+    "t_ecart_ms": 0.0,
+    "t_etab_ms": 3.0,
+    "etabli": false,
+    "ecart_fin_pct": -1.4967700916235356,
+    "ipk_fin": 5.170463016645594,
+    "alternance_pct": 0.008029808612151605
+   }
+  },
+  "vide": {
+   "ipk_max": 5.363733259314976,
+   "n_trip": 0,
+   "statut": "interrompu",
+   "t_fin_ms": 9.915000000000001,
+   "vc_crete": 6.646906713783045,
+   "depassement_pct": 5.343424283707288,
+   "t_crete_ms": 0.375,
+   "crete_atteinte": true,
+   "vc_fin": 6.6454152084609746,
+   "cycles_sautes_fin_pct": 100.0
+  }
+ },
+ "pcmc_front_ccm": {
+  "charge": {
+   "ipk_max": 2.0350347665157242,
+   "n_trip": 0,
+   "avant": {
+    "derive_pct": -0.021382163813939082,
+    "ecart_pct": -0.007942180100417584,
+    "ipk": 1.9297207373606589,
+    "ipk_modele": 1.9042226015113894
+   },
+   "echelon1": {
+    "ecart_max_pct": 0.8892030686362159,
+    "t_ecart_ms": 0.35000000000000003,
+    "t_etab_ms": 0.0,
+    "etabli": true,
+    "ecart_fin_pct": 0.5020993374606831,
+    "ipk_fin": 1.3515621702541978,
+    "alternance_pct": 0.009685015686494198
+   },
+   "echelon2": {
+    "ecart_max_pct": -0.4959704561103326,
+    "t_ecart_ms": 0.21500000000000036,
+    "t_etab_ms": 0.0,
+    "etabli": true,
+    "ecart_fin_pct": -0.2569251652334545,
+    "ipk_fin": 1.9277093852087988,
+    "alternance_pct": 0.0005602422137874274
+   },
+   "creux_attendu_pct": 0.6032248294317252
+  },
+  "vin": {
+   "ipk_max": 2.5769091473419263,
+   "n_trip": 0,
+   "avant": {
+    "derive_pct": -0.021382163813939082,
+    "ecart_pct": -0.007942180100417584,
+    "ipk": 1.9297207373606589,
+    "ipk_modele": 1.9042226015113894
+   },
+   "echelon1": {
+    "ecart_max_pct": 0.8610180431504996,
+    "t_ecart_ms": 0.15000000000000008,
+    "t_etab_ms": 0.0,
+    "etabli": true,
+    "ecart_fin_pct": 0.4466666775107995,
+    "ipk_fin": 1.9445105086775918,
+    "alternance_pct": 0.0001356643098311487
+   },
+   "echelon2": {
+    "ecart_max_pct": -0.4525838479143849,
+    "t_ecart_ms": 0.21500000000000036,
+    "t_etab_ms": 0.0,
+    "etabli": true,
+    "ecart_fin_pct": -0.23398644297085783,
+    "ipk_fin": 1.9279348267042777,
+    "alternance_pct": 0.008376577070424305
+   },
+   "vin_vers": 25.0
+  },
+  "demarrage": {
+   "ipk_max": 3.0299016775691876,
+   "n_trip": 0,
+   "t99_ms": 5.635000000000001,
+   "depassement_pct": -0.5778330649502506,
+   "fin": {
+    "ecart_max_pct": -2.459813129250418,
+    "t_ecart_ms": 0.0,
+    "t_etab_ms": 0.6350000000000001,
+    "etabli": true,
+    "ecart_fin_pct": -0.5916086066356303,
+    "ipk_fin": 1.9254358476031286,
+    "alternance_pct": 0.0021885089413762114
+   }
+  },
+  "vide": {
+   "ipk_max": 2.0350347665157242,
+   "n_trip": 0,
+   "statut": "interrompu",
+   "t_fin_ms": 10.96,
+   "vc_crete": 5.656583329015451,
+   "depassement_pct": 2.807193025224275,
+   "t_crete_ms": 0.9650000000000002,
+   "crete_atteinte": true,
+   "vc_fin": 5.655250129791673,
+   "cycles_sautes_fin_pct": 100.0
+  }
+ },
+ "pcmc_front_dcm": {
+  "charge": {
+   "ipk_max": 2.0340409975115263,
+   "n_trip": 0,
+   "avant": {
+    "derive_pct": -0.021884914604177734,
+    "ecart_pct": -0.01490186473087629,
+    "ipk": 1.92256373411696,
+    "ipk_modele": 1.9031548345083316
+   },
+   "echelon1": {
+    "ecart_max_pct": 0.9333493840760889,
+    "t_ecart_ms": 0.335,
+    "t_etab_ms": 0.0,
+    "etabli": true,
+    "ecart_fin_pct": 0.5171487413300825,
+    "ipk_fin": 1.3487431779640615,
+    "alternance_pct": 0.0013369183052061126
+   },
+   "echelon2": {
+    "ecart_max_pct": -0.4938991999516867,
+    "t_ecart_ms": 0.3000000000000004,
+    "t_etab_ms": 0.0,
+    "etabli": true,
+    "ecart_fin_pct": -0.270906088618624,
+    "ipk_fin": 1.9201154679696892,
+    "alternance_pct": 0.0012185498907643089
+   },
+   "creux_attendu_pct": 0.8134627294084547
+  },
+  "vin": {
+   "ipk_max": 2.318570513739294,
+   "n_trip": 0,
+   "avant": {
+    "derive_pct": -0.021884914604177734,
+    "ecart_pct": -0.01490186473087629,
+    "ipk": 1.92256373411696,
+    "ipk_modele": 1.9031548345083316
+   },
+   "echelon1": {
+    "ecart_max_pct": 0.5312054616288515,
+    "t_ecart_ms": 0.18500000000000005,
+    "t_etab_ms": 0.0,
+    "etabli": true,
+    "ecart_fin_pct": 0.28032323542060666,
+    "ipk_fin": 1.9417826517150694,
+    "alternance_pct": 0.003964860882991555
+   },
+   "echelon2": {
+    "ecart_max_pct": -0.2826771492673938,
+    "t_ecart_ms": 0.2800000000000003,
+    "t_etab_ms": 0.0,
+    "etabli": true,
+    "ecart_fin_pct": -0.15569615975837633,
+    "ipk_fin": 1.9209172226834508,
+    "alternance_pct": 0.001466480399179622
+   },
+   "vin_vers": 25.0
+  },
+  "demarrage": {
+   "ipk_max": 2.939551691620915,
+   "n_trip": 0,
+   "t99_ms": 5.090000000000001,
+   "depassement_pct": -0.5328557456698135,
+   "fin": {
+    "ecart_max_pct": -2.263315997438923,
+    "t_ecart_ms": 0.0,
+    "t_etab_ms": 0.0899999999999998,
+    "etabli": true,
+    "ecart_fin_pct": -0.5452997013535634,
+    "ipk_fin": 1.9180655678486638,
+    "alternance_pct": 0.0016808622678101276
+   }
+  },
+  "vide": {
+   "ipk_max": 2.034040997511524,
+   "n_trip": 0,
+   "statut": "interrompu",
+   "t_fin_ms": 11.655000000000001,
+   "vc_crete": 5.646823703057101,
+   "depassement_pct": 2.62981391096182,
+   "t_crete_ms": 0.75,
+   "crete_atteinte": true,
+   "vc_fin": 5.645365200119138,
+   "cycles_sautes_fin_pct": 100.0
+  }
+ }
+}

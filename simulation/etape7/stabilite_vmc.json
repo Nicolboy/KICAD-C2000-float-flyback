@@ -1,0 +1,90 @@
+{
+ "R1": {
+  "ccm": true,
+  "mp_attendue": -42.84467260273422,
+  "vc_pp_fin_pct": 0.9264456304457016,
+  "ipk_pp_fin": 4.639977933283184,
+  "ipk_modele": 4.487917634265445,
+  "ipk_max": 7.527088354138009,
+  "trips": 0,
+  "trips_4ms_fin": 0,
+  "stable": false
+ },
+ "R2": {
+  "ccm": false,
+  "mp_attendue": 63.755551758478234,
+  "vc_pp_fin_pct": 0.00014844563915064865,
+  "ipk_pp_fin": 0.0009907597437821547,
+  "ipk_modele": 1.9033295015737817,
+  "ipk_max": 2.016936023417568,
+  "trips": 0,
+  "trips_4ms_fin": 0,
+  "stable": true
+ },
+ "coin": {
+  "ccm": true,
+  "mp_attendue": -40.94931167370589,
+  "vc_pp_fin_pct": 1.228597985955317,
+  "ipk_pp_fin": 6.1758302722431635,
+  "ipk_modele": 4.710551456478564,
+  "ipk_max": 8.573999417253706,
+  "trips": 468,
+  "trips_4ms_fin": 87,
+  "stable": false
+ },
+ "ser25_12V6": {
+  "ccm": true,
+  "mp_attendue": -48.56776043556226,
+  "vc_pp_fin_pct": 0.28497446328037834,
+  "ipk_pp_fin": 1.51985924426466,
+  "ipk_modele": 4.362827027793001,
+  "ipk_max": 5.390751283323426,
+  "trips": 0,
+  "trips_4ms_fin": 0,
+  "stable": false
+ },
+ "par11_6V3": {
+  "ccm": true,
+  "mp_attendue": -42.28778213664407,
+  "vc_pp_fin_pct": 3.7313744235595956,
+  "ipk_pp_fin": 6.774460684513075,
+  "ipk_modele": 5.7835288655014985,
+  "ipk_max": 8.574006612469857,
+  "trips": 1648,
+  "trips_4ms_fin": 283,
+  "stable": false
+ },
+ "par25_6V3": {
+  "ccm": true,
+  "mp_attendue": -49.23884098681549,
+  "vc_pp_fin_pct": 3.398988779742642,
+  "ipk_pp_fin": 7.311952780777156,
+  "ipk_modele": 5.047353873429429,
+  "ipk_max": 8.76677709009765,
+  "trips": 1177,
+  "trips_4ms_fin": 198,
+  "stable": false
+ },
+ "front_ccm": {
+  "ccm": true,
+  "mp_attendue": -36.003006531210474,
+  "vc_pp_fin_pct": 0.0010929059724773538,
+  "ipk_pp_fin": 0.0021061184252215703,
+  "ipk_modele": 1.904222601187333,
+  "ipk_max": 2.007185232606668,
+  "trips": 0,
+  "trips_4ms_fin": 0,
+  "stable": true
+ },
+ "front_dcm": {
+  "ccm": false,
+  "mp_attendue": 67.04874244361105,
+  "vc_pp_fin_pct": 0.0023539775292811464,
+  "ipk_pp_fin": 0.0053035709609754456,
+  "ipk_modele": 1.9031548345747484,
+  "ipk_max": 1.9506402217488847,
+  "trips": 0,
+  "trips_4ms_fin": 0,
+  "stable": true
+ }
+}
