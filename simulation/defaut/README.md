@@ -30,6 +30,10 @@ constante de temps à régler.
 imposés) : dépassements isolés ignorés, verrouillage au second dépassement
 consécutif, réarmement à l'arrêt de la PWM.
 
+**Pour le désactiver : retirer R39 (470 Ω).** R38 maintient alors `ARM` à zéro,
+U24 reste effacé et `FAULT` ne monte jamais. La coupure cycle par cycle de U16
+reste active, mais le C2000 n'est plus prévenu et la LED reste éteinte.
+
 ## Consigne à brider à 80 %
 
 À pleine consigne (10,1 A), la consigne dépasse la protection. Au démarrage du
