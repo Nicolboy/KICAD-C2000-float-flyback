@@ -2391,7 +2391,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "560"
+		(property "Value" "5.6k"
 			(at 116.586 53.34 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2544,7 +2544,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "100"
+		(property "Value" "1k"
 			(at 131.826 36.83 0)
 			(show_name no)
 			(do_not_autoplace no)

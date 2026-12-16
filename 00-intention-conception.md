@@ -272,7 +272,7 @@ Il faut une alim auxiliaire primaire, absente de la spec initiale.
 
 Repris à l'identique du montage déjà en service sur l'autre carte de ce
 workspace (`00-intention-conception-v12.md` §7/§10, dual-boost) : **LM317M
-+ pont 100Ω/560Ω → 8,25V** pour l'UCC27517-primaire (`data/carte-puissance/
++ pont 1kΩ/5,6kΩ → 8,5V** (100/560 sur l'autre carte) pour l'UCC27517-primaire (`data/carte-puissance/
 lm317m.yaml`, déjà sourcé — repris pour `carte-flyback` avec ses propres
 repères), puis **MCP1703-3302 en cascade depuis ce rail 8,25V** (déjà
 sourcé pour le secondaire, `data/carte-flyback/mcp1703.yaml`) → 3,3V pour
@@ -282,12 +282,13 @@ depuis Vin directement : le MCP1703 n'a plus à encaisser les 25V de Vin_max
 composant à sourcer.
 
 ```
-Vout(LM317M) = 1,25×(1+R_bas/R_haut) = 1,25×(1+560/100) = 8,25V   (mêmes valeurs que l'autre carte)
-Différentiel au point bas : Vin_min − Vout = 11 − 8,25 = 2,75V
+Vout(LM317M) = 1,25×(1+R_bas/R_haut) + IAdj×R_bas
+             = 1,25×(1+5600/1000) + 50µA×5,6k = 8,25 + 0,28 = 8,53V typ
+Différentiel au point bas : Vin_min − Vout = 11 − 8,53 = 2,47V
 ```
 
 **Position des résistances** (fiche onsemi LM317M/D p.9, fig. 19) :
-R_haut = 100 Ω entre la sortie et ADJ, R_bas = 560 Ω entre ADJ et la masse.
+R_haut = 1 kΩ entre la sortie et ADJ, R_bas = 5,6 kΩ entre ADJ et la masse.
 Au schéma, R_haut = `R2` et R_bas = `R1`, soit l'inverse des noms de la
 fiche. Les valeurs y étaient inversées jusqu'au 2026-12-16 (sortie 1,47 V).
 Le composant est l'**onsemi** : le SOT-223 de TI porte ADJ et Vin à l'opposé.
@@ -303,11 +304,35 @@ suspecte sur l'autre carte) : ΔT≈82°C, Tj≈107°C à 25°C ambiant — chau
 mais sous Tj_max=150°C. Cuivre de dissipation à soigner au routage, comme
 sur l'autre carte.
 
-> **À refaire (2026-12-16)** : ce bilan ne compte ni le pont (12,5 mA), ni
-> le rail 3,3 V primaire d'aujourd'hui, ni Reg4. Pour environ 105 mm² de
-> cuivre sur B.Cu, la fig. 26 (p.10, 2 oz) donne environ 105 °C/W : à
-> Vin = 25 V, 50 °C ambiants et Tj = 125 °C, cela laisse 0,71 W, soit
-> environ 43 mA au total.
+**Pont à 1,25 mA au lieu de 12,5 mA (2026-12-16).** Deux conditions :
+- le LM317M doit débiter au moins 10 mA (ILmin max, p.3) pour réguler. Le
+  pont ne les fournit plus : c'est `RAIL_3V3_PRI` (environ 21 mA typ) qui le
+  fait. Ne pas mettre la carte sous tension sans `Reg2` et sa charge ;
+- IAdj (50 µA typ, 100 max) dans 5,6 kΩ ajoute 0,28 V, 0,56 V au pire. Pire
+  cas haut, Vref à 1,30 V : 9,14 V, sans effet sur UCC27517 et MCP1703.
+
+> **Bilan de Reg1 (2026-12-16), remplace les 20 mA ci-dessus : il ne tient
+> pas à Vin = 25 V.** Courants typiques des fiches :
+>
+> | Charge | Courant |
+> |---|---|
+> | Grille de Q1 | 14,4 mA |
+> | Pont R1/R2 | 1,25 mA |
+> | `RAIL_3V3_PRI` (AMC0302R 5,6 ; AMC0311R 4,4 ; TSV791 5,5 ; LMV7219 2×0,9 ; ISO7710 2,3 ; R30 1,2) | environ 21 mA |
+> | Reg4, polarisation 80 V : pont de mesure et R68/R69 seuls (57 mW mesurés) | 17 mA |
+> | Reg4, polarisation 80 V : 173 mW (D = 29 %, 25 µH, 100 kHz) | 56 mA |
+>
+> Capacité : environ 105 °C/W pour 105 mm² de cuivre sur B.Cu (fig. 26,
+> p.10, 2 oz). Avec 50 °C ambiants et Tj = 125 °C, 0,71 W, soit 43 mA à 25 V.
+>
+> | Cas | Total | À Vin = 25 V | Vin max admissible |
+> |---|---|---|---|
+> | sans polarisation | 36 mA | 0,60 W, passe | 28 V |
+> | polarisation, charge légère | 53 mA | 0,88 W, trop | 22 V |
+> | polarisation, 173 mW | 92 mA | 1,52 W, beaucoup trop | 16 V |
+>
+> Reg4 aussi : 5,2 V × 56 mA = 0,29 W en SOT-23A à 336 °C/W, soit environ
+> +98 °C. À traiter avant de figer le placement.
 
 ## 10. Composants sourcés — récapitulatif
 
@@ -316,7 +341,7 @@ sur l'autre carte.
 | MOSFET primaire+secondaire | Q1, Q2 | IPD050N10N5 (TO-252/DPAK, 100V, 5mΩ) | `data/carte-flyback/ipd050n10n5.yaml` |
 | Empreinte Q1/Q2 | — | `lib_fp/TO252.pretty/TO252-3_TabPin2.kicad_mod`, custom (3 pastilles, cotes Figure 1 du datasheet IPD050N10N5 fournies par l'utilisateur) — remplace la générique KiCad jugée peu lisible (4 pastilles). **Pin1(Gate)/Pin3(Source) permutées (2026-10-01)** — voir point ouvert résolu ci-dessous. Modèle 3D (2026-10-01) : d'abord le `.step` fourni avec KiCad (miroir corrigé par `scale -1 1 1`), puis **remplacé** par `composants-datasheets/datasheets/to_252_2.step` (step.parts.com, 3 broches + tab, boîtier compact — fourni par l'utilisateur). Transform identité par défaut, alignement à confirmer dans le visualiseur 3D (pas de rendu possible de mon côté) |
 | Clamp primaire | D1 | SMCJ43A (SMC/DO-214AB) | `data/carte-flyback/smcj43a.yaml` |
-| Rail 8,25V primaire | Reg1 | LM317M (SOT-223) + R2=100Ω (sortie–ADJ) / R1=560Ω (ADJ–masse) | `data/carte-flyback/lm317m.yaml` |
+| Rail 8,25V primaire | Reg1 | LM317M (SOT-223) + R2=1kΩ (sortie–ADJ) / R1=5,6kΩ (ADJ–masse) | `data/carte-flyback/lm317m.yaml` |
 | LDO ISO7710 primaire | Reg2 | MCP1703-3302 (SOT-23A, 3,3V) | `data/carte-flyback/mcp1703.yaml` |
 | LDO auxiliaire secondaire | Reg3 | MCP1703-3302 (SOT-23A, 3,3V) — VI depuis VOUT_P direct (§17), alimente VDD1 de U7 (AMC0311R) | `data/carte-flyback/mcp1703.yaml` |
 | Cin | C1 | A786MW477M1VLAV010 (KEMET, 470µF/35V, 10mΩ) | `data/carte-flyback/a786mw477m1vlav010.yaml` |
