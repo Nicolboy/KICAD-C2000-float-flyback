@@ -1,0 +1,58 @@
+* Rampe RC réelle, chaîne de coupure de l'étape 4b : R1_15V_12V6, delta = +0 A, pas 5e-10 s
+V1   vin 0 DC 15
+L1   vin np 10u ic=1.048043
+L2   0 ns 10u ic=0
+K1   L1 L2 1
+S1   np nsw g 0 SWM
+Vsh  nsw 0 DC 0
+D1   ns nout DID
+Vo   nout 0 DC 12.6
+* commande en courant crête
+Vwin win 0 PULSE(0 1 0 1e-12 1e-12 3.749999000e-06 5.000000e-06)
+Vst  st 0 PULSE(0 1 0.000000000e+00 1e-12 1e-12 1e-08 5.000000e-06)
+* réseau de la rampe : R_R depuis PWM_PRI_OUT, C_R, porte à drain ouvert, sommation
+Bisn isn 0 V = 0.11 * v(cf)
+Vpwm pwm 0 PULSE(0 3.3 0 1e-09 1e-09 3.749000000e-06 5.000000e-06)
+RR   pwm vcr 5600
+CR   vcr 0 1.5e-09 ic=0
+RD   vcr od 47
+Sod  od 0 0 pwm SWOD
+RB   vcr p 6800
+RA   isn p 1800
+CIN  p 0 5e-12 ic=0.091155
+Brmp rmp 0 V = v(vcr) * 2.406417112
+Bcs  cs 0 V = v(p) / 0.086976744
+.model SWOD SW(Ron=25 Roff=100meg Vt=-1.65 Vh=0)
+* U14 : passe-bas du 1er ordre, tau = 46 ns, sur la mesure de courant seule
+B14  i14 0 V = i(Vsh)
+R14  i14 cf 1
+C14  cf 0 4.6e-08 ic=1.048043
+Bcr  csr 0 V = i(Vsh) + v(rmp)
+Bd   cmpa 0 V = v(cs) - 6.110060
+Aadc [cmpa] [dcmp] adc0
+Aads [st] [dst] adc5
+Asr  dst dcmp un zero zero arm armn bascule
+Adl  arm armd chaine_m
+Aun  un haut
+Azer zero bas
+Adac [armd] [varm] dac1
+Bg   g 0 V = v(win) * v(varm)
+Rvarm varm 0 1meg
+.model adc0 adc_bridge(in_low=0 in_high=0 rise_delay=1e-12 fall_delay=1e-12)
+.model adc5 adc_bridge(in_low=0.5 in_high=0.5 rise_delay=1e-12 fall_delay=1e-12)
+* (retard pur remplacé)
+.model retard d_buffer(rise_delay=1e-12 fall_delay=1.240000e-07)
+.model bascule d_srlatch(sr_delay=1e-12 enable_delay=1e-12 set_delay=1e-12 reset_delay=1e-12 rise_delay=1e-12 fall_delay=1e-12 ic=1)
+.model chaine_m d_buffer(rise_delay=43e-9 fall_delay=78e-9)
+.model haut d_pullup
+.model bas d_pulldown
+.model dac1 dac_bridge(out_low=0 out_high=1 t_rise=1e-12 t_fall=1e-12)
+.model SWM SW(Ron=1m Roff=1meg Vt=0.5 Vh=0)
+.model DID D(IS=1e-14 N=0.01 RS=1m)
+.options reltol=1e-5 plotwinsize=0
+.save v(vcr) v(p) v(csr) v(cf) v(cs) v(g) v(ns) v(np) i(L1) i(L2) i(Vsh)
+.tran 5e-10 1.200000e-04 0 5e-10 uic
+.control
+set filetype=binary
+.endc
+.end
