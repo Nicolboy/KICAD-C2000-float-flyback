@@ -334,13 +334,17 @@ Vout = 1,25×(1+560/330) + 50µA×560 = 3,37 + 0,03 = 3,40V typ
 > | Régulateur | Courant | À Vin = 25 V | Verdict |
 > |---|---|---|---|
 > | Reg1 : grille de Q1 14,4 mA, pont 1,25 mA, `RAIL_3V3_PRI` environ 21 mA | 36 mA | 0,60 W | passe avec les 105 mm² actuels |
-> | Reg4, charge légère (57 mW mesurés au prototype) | 21 mA | 0,45 W | passe dès 105 mm² |
-> | Reg4, polarisation à 173 mW (D = 29 %, 25 µH, 100 kHz) | 59 mA | 1,27 W | voir ci-dessous |
+> | Reg4, polarisation sans charge extérieure (57 mW mesurés au prototype) | 21 mA | 0,45 W | passe avec 105 mm², Tj environ 97 °C |
 >
-> À 173 mW, Reg4 tient jusqu'à Vin = 15 V avec 105 mm², 20 V avec 400 mm² et
-> 22 V avec 900 mm². À 25 V, il dépasse 125 °C même avec 900 mm² (environ
-> 136 °C) si l'ambiante atteint 50 °C. Prévoir au moins 400 mm² de cuivre sur
-> `RAIL_3V3_BIAS`, loin de Reg1. Calculs, non mesurés.
+> **Hypothèse de charge (concepteur, 2026-12-16) : la polarisation ne débite
+> presque rien.** Il ne reste que les charges de la carte à 80 V : R22+R23
+> (480 kΩ) et R68+R69 (200 kΩ), soit 141 kΩ et 45 mW. C'est la charge du
+> prototype (142 kΩ). Prévoir pour Reg4 le même cuivre que Reg1, environ
+> 105 mm² sur `RAIL_3V3_BIAS`.
+>
+> Limite : si HV_BIAS devait fournir 173 mW (50 kΩ de plus), Reg4
+> passerait à 59 mA et 1,27 W à 25 V ; Vin serait alors limité à 15 V avec
+> ce cuivre. Calculs, non mesurés.
 
 ## 10. Composants sourcés — récapitulatif
 
