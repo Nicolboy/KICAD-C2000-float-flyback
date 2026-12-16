@@ -824,6 +824,7 @@ l'arc.
 | C1 | court-circuit | idem | 1, 5 | fusible |
 | Reg1 | court-circuit | 25 V sur `RAIL_8V25` | 2 | TVS 9–10 V |
 | Reg2 | court-circuit | 25 V sur le rail des isolateurs | 2 | TVS 3,6 V |
+| Reg4 (LM317M depuis 2026-12-16) | court-circuit | `VIN` sur `RAIL_3V3_BIAS` | — | D15, SMBJ05 |
 | T1 | claquage enroulements | secondaire exposé au primaire | 3 | aucune — hors chemin C2000 |
 | D3 | ouverte + pointe sur `HV80_IN` | étage de polarisation en surtension | 3 | U11 tient la barrière |
 | un isolateur | claquage de barrière | C2000 exposé | 3 | 8,5 mm au dessin |

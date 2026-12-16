@@ -745,6 +745,10 @@
       },
       {
         "netclass": "PRI",
+        "pattern": "Net-(Reg4-ADJ)"
+      },
+      {
+        "netclass": "PRI",
         "pattern": "Net-(U1-OUT)"
       },
       {

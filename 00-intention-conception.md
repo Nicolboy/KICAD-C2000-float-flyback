@@ -311,28 +311,36 @@ sur l'autre carte.
 - IAdj (50 µA typ, 100 max) dans 5,6 kΩ ajoute 0,28 V, 0,56 V au pire. Pire
   cas haut, Vref à 1,30 V : 9,14 V, sans effet sur UCC27517 et MCP1703.
 
-> **Bilan de Reg1 (2026-12-16), remplace les 20 mA ci-dessus : il ne tient
-> pas à Vin = 25 V.** Courants typiques des fiches :
+**Un LM317M par usage (2026-12-16).** Reg1 ne pouvait pas porter aussi la
+polarisation 80 V (92 mA au total, 1,5 W à 25 V). `Reg4`, MCP1703 jusque-là,
+devient un **second LM317M alimenté par `VIN`**, qui produit directement
+`RAIL_3V3_BIAS` (feuille `polarisation`) :
+
+```
+Reg4 : R71 = 330 Ω (sortie–ADJ), R72 = 560 Ω (ADJ–masse)
+Vout = 1,25×(1+560/330) + 50µA×560 = 3,37 + 0,03 = 3,40V typ
+```
+
+- Pont à 3,8 mA, car la charge disparaît quand la polarisation est coupée :
+  fig. 11 (p.7), environ 2 mA typ de courant minimal à cet écart de tension.
+- `D15` (SMBJ05, comme D7) remplace la protection de D2 : sans elle, Reg4 en
+  court-circuit mettrait `VIN` sur C76 (16 V), T2 et Q8.
+- C75 passe à 50 V, puisqu'il est désormais sur `VIN`.
+
+> **Bilan thermique**, à 50 °C ambiants et Tj = 125 °C. Résistance
+> thermique lue fig. 26 (p.10, cuivre 2 oz) : 105 °C/W pour 105 mm², 75 pour
+> 400 mm² (20×20), 68 pour 900 mm² (30×30).
 >
-> | Charge | Courant |
-> |---|---|
-> | Grille de Q1 | 14,4 mA |
-> | Pont R1/R2 | 1,25 mA |
-> | `RAIL_3V3_PRI` (AMC0302R 5,6 ; AMC0311R 4,4 ; TSV791 5,5 ; LMV7219 2×0,9 ; ISO7710 2,3 ; R30 1,2) | environ 21 mA |
-> | Reg4, polarisation 80 V : pont de mesure et R68/R69 seuls (57 mW mesurés) | 17 mA |
-> | Reg4, polarisation 80 V : 173 mW (D = 29 %, 25 µH, 100 kHz) | 56 mA |
->
-> Capacité : environ 105 °C/W pour 105 mm² de cuivre sur B.Cu (fig. 26,
-> p.10, 2 oz). Avec 50 °C ambiants et Tj = 125 °C, 0,71 W, soit 43 mA à 25 V.
->
-> | Cas | Total | À Vin = 25 V | Vin max admissible |
+> | Régulateur | Courant | À Vin = 25 V | Verdict |
 > |---|---|---|---|
-> | sans polarisation | 36 mA | 0,60 W, passe | 28 V |
-> | polarisation, charge légère | 53 mA | 0,88 W, trop | 22 V |
-> | polarisation, 173 mW | 92 mA | 1,52 W, beaucoup trop | 16 V |
+> | Reg1 : grille de Q1 14,4 mA, pont 1,25 mA, `RAIL_3V3_PRI` environ 21 mA | 36 mA | 0,60 W | passe avec les 105 mm² actuels |
+> | Reg4, charge légère (57 mW mesurés au prototype) | 21 mA | 0,45 W | passe dès 105 mm² |
+> | Reg4, polarisation à 173 mW (D = 29 %, 25 µH, 100 kHz) | 59 mA | 1,27 W | voir ci-dessous |
 >
-> Reg4 aussi : 5,2 V × 56 mA = 0,29 W en SOT-23A à 336 °C/W, soit environ
-> +98 °C. À traiter avant de figer le placement.
+> À 173 mW, Reg4 tient jusqu'à Vin = 15 V avec 105 mm², 20 V avec 400 mm² et
+> 22 V avec 900 mm². À 25 V, il dépasse 125 °C même avec 900 mm² (environ
+> 136 °C) si l'ambiante atteint 50 °C. Prévoir au moins 400 mm² de cuivre sur
+> `RAIL_3V3_BIAS`, loin de Reg1. Calculs, non mesurés.
 
 ## 10. Composants sourcés — récapitulatif
 
@@ -342,6 +350,7 @@ sur l'autre carte.
 | Empreinte Q1/Q2 | — | `lib_fp/TO252.pretty/TO252-3_TabPin2.kicad_mod`, custom (3 pastilles, cotes Figure 1 du datasheet IPD050N10N5 fournies par l'utilisateur) — remplace la générique KiCad jugée peu lisible (4 pastilles). **Pin1(Gate)/Pin3(Source) permutées (2026-10-01)** — voir point ouvert résolu ci-dessous. Modèle 3D (2026-10-01) : d'abord le `.step` fourni avec KiCad (miroir corrigé par `scale -1 1 1`), puis **remplacé** par `composants-datasheets/datasheets/to_252_2.step` (step.parts.com, 3 broches + tab, boîtier compact — fourni par l'utilisateur). Transform identité par défaut, alignement à confirmer dans le visualiseur 3D (pas de rendu possible de mon côté) |
 | Clamp primaire | D1 | SMCJ43A (SMC/DO-214AB) | `data/carte-flyback/smcj43a.yaml` |
 | Rail 8,25V primaire | Reg1 | LM317M (SOT-223) + R2=1kΩ (sortie–ADJ) / R1=5,6kΩ (ADJ–masse) | `data/carte-flyback/lm317m.yaml` |
+| Rail 3,3V polarisation | Reg4 | LM317M (SOT-223) + R71=330Ω (sortie–ADJ) / R72=560Ω (ADJ–masse), depuis VIN | `data/carte-flyback/lm317m.yaml` |
 | LDO ISO7710 primaire | Reg2 | MCP1703-3302 (SOT-23A, 3,3V) | `data/carte-flyback/mcp1703.yaml` |
 | LDO auxiliaire secondaire | Reg3 | MCP1703-3302 (SOT-23A, 3,3V) — VI depuis VOUT_P direct (§17), alimente VDD1 de U7 (AMC0311R) | `data/carte-flyback/mcp1703.yaml` |
 | Cin | C1 | A786MW477M1VLAV010 (KEMET, 470µF/35V, 10mΩ) | `data/carte-flyback/a786mw477m1vlav010.yaml` |
