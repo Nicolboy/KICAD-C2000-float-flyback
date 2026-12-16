@@ -92,13 +92,20 @@ Le pont R_A/R_B réduit le gain. Pour garder la pleine échelle de 10,12 A des
 
 ## Les connecteurs ajoutés
 
-J2 est inchangé. Feuille `isolation`, deux barrettes mâles 2x1 au pas de
-2,54 mm, signal en broche 1 et `GND_CTRL` en broche 2 :
+Feuille `isolation` :
 
 | | Signal | Destination |
 |---|---|---|
-| **J3** | `PWM_consigne` | U4, isolateur de la chaîne de consigne |
-| **J4** | `VREF_ADC` | REFIN de U7, U9, U11 et U22, par 10 Ω + 100 nF chacun |
+| **J2 broche 5** (ex-`PWM_EN`) | `PWM_consigne` | U4, isolateur de la chaîne de consigne |
+| **J4**, barrette mâle 2x1 au pas de 2,54 mm, `GND_CTRL` en broche 2 | `VREF_ADC` | REFIN de U7, U9, U11 et U22, par 10 Ω + 100 nF chacun |
+
+**Côté shield, la broche 5 s'appelle toujours `PWM_EN`** : elle mène à
+GPIO11 du C2000, à configurer en EPWM6_B (HRPWM), par 100 Ω + 100 pF. Rien
+à modifier sur le shield. Le réseau sort aussi sur sa nappe générique J4,
+broche 11 : ne pas y brancher une autre carte qui utilise `PWM_EN`.
+
+R37 tire la consigne à 0 quand la nappe est débranchée : courant nul. La
+coupure du convertisseur se fait en mettant `PWM_ht` à 0.
 
 **J4 doit être câblé** : sans `VREF_ADC`, les quatre mesures isolées n'ont
 plus de référence.

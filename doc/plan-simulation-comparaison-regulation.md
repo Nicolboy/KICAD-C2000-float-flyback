@@ -128,6 +128,9 @@ polarisation. Les gains de rendement étaient faibles pour une complexité
 > `I_Shunt_ht_comp`, et `J2.5` est libre pour la consigne. Le concepteur
 > revoit les connecteurs plus tard (2026-12-12). La simulation ne modélise
 > pas le connecteur.
+>
+> **Décidé le 2026-12-16** : `J2.5` porte `PWM_consigne` (GPIO11, EPWM6_B),
+> et `VREF_ADC` entre par la barrette J4. `J2.9` garde `Vht_EN`.
 
 > **Proposition, pas décision** (2026-11-28). Elle est à arbitrer (§9,
 > point 8). Elle n'affecte pas la simulation : le banc ne modélise pas le

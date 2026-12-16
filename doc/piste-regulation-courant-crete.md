@@ -10,6 +10,11 @@
 > inopérante (§1).** Document de passation vers une session spécialisée en
 > simulation de régulation.
 
+> **Schéma actuel (2026-12-16), différent de celui décrit ici.** L'enable
+> par `PWM_EN` (DPC817, Q8) est supprimé : mettre `PWM_ht` à 0 coupe le
+> convertisseur. `J2.5` porte maintenant `PWM_consigne`. Voir
+> `simulation/rampe/README.md`.
+
 ## 1. Contexte
 
 Flyback de la carte Filament/HT (`KICAD-HT`), 200 kHz, Vin 11–25 V, Vout

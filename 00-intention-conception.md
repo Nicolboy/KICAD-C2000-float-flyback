@@ -1032,7 +1032,7 @@ différent de celui du shield.
 | 2 | `GND_CTRL` | 12 | `GND_CTRL` |
 | 3 | `PWM_ht` | 13 | `I_Out_ht` |
 | 4 | `GND_CTRL` | 14 | `GND_CTRL` |
-| 5 | `PWM_EN` | 15 | `I_Shunt_ht` |
+| 5 | `PWM_EN` ; `PWM_consigne` depuis le 2026-12-16 (nom inchangé côté shield) | 15 | `I_Shunt_ht` |
 | 6 | `GND_CTRL` | 16 | `GND_CTRL` |
 | 7 | `PWM_bias` | 17 | `I_Shunt_ht_comp` |
 | 8 | `GND_CTRL` | 18 | `GND_CTRL` |
