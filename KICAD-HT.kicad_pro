@@ -830,6 +830,102 @@
       {
         "netclass": "PRI",
         "pattern": "TEMP"
+      },
+      {
+        "netclass": "CTRL",
+        "pattern": "PWM_consigne"
+      },
+      {
+        "netclass": "CTRL",
+        "pattern": "VREF_ADC"
+      },
+      {
+        "netclass": "CTRL",
+        "pattern": "REF_U7"
+      },
+      {
+        "netclass": "CTRL",
+        "pattern": "REF_U9"
+      },
+      {
+        "netclass": "CTRL",
+        "pattern": "REF_U11"
+      },
+      {
+        "netclass": "CTRL",
+        "pattern": "REF_U22"
+      },
+      {
+        "netclass": "PRI",
+        "pattern": "I_CONSIGNE"
+      },
+      {
+        "netclass": "PRI",
+        "pattern": "SOMME_REG"
+      },
+      {
+        "netclass": "PRI",
+        "pattern": "~{FAULT}"
+      },
+      {
+        "netclass": "PRI",
+        "pattern": "~{PRE_OCP}"
+      },
+      {
+        "netclass": "PRI",
+        "pattern": "LED_Q_A"
+      },
+      {
+        "netclass": "PRI",
+        "pattern": "/Limitation_Courant/ARM"
+      },
+      {
+        "netclass": "PRI",
+        "pattern": "/Limitation_Courant/ARM_D"
+      },
+      {
+        "netclass": "PRI",
+        "pattern": "/Limitation_Courant/ARM_RC"
+      },
+      {
+        "netclass": "PRI",
+        "pattern": "/Limitation_Courant/CONS_PONT"
+      },
+      {
+        "netclass": "PRI",
+        "pattern": "/Limitation_Courant/CONS_TAMPON"
+      },
+      {
+        "netclass": "PRI",
+        "pattern": "/Limitation_Courant/FAULT"
+      },
+      {
+        "netclass": "PRI",
+        "pattern": "/Limitation_Courant/OCP_CYCLE"
+      },
+      {
+        "netclass": "PRI",
+        "pattern": "/Limitation_Courant/OCP_PREC"
+      },
+      {
+        "netclass": "PRI",
+        "pattern": "/Limitation_Courant/PWM_CONS_PRI"
+      },
+      {
+        "netclass": "PRI",
+        "pattern": "/Limitation_Courant/RAMPE_RAZ"
+      },
+      {
+        "netclass": "PRI",
+        "pattern": "/Limitation_Courant/REG_TRIP"
+      },
+      {
+        "netclass": "PRI",
+        "pattern": "/Limitation_Courant/V_RAMPE"
+      },
+      {
+        "netclass": "PRI",
+        "pattern": "/Limitation_Courant/~{PRE_REG}"
       }
     ]
   },
