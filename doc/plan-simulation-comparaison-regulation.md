@@ -114,7 +114,7 @@ directe de la tension du nœud par le C2000, par exemple.
 | Élément | Réalisation | Retard |
 |---|---|---|
 | **COMP_REG**, comparateur de régulation | un second LMV7219. Entrée + : la sortie de U14 plus la rampe du §4.6. Entrée − : V_TH, la consigne filtrée du §2.3 | 20 ns (`lmv7219.yaml`) |
-| **U16**, protection | inchangé : seuil fixe à 8,43 A par l'ATL431 et R31/R32. Il reste seul à signaler un défaut, par U19 | §2.2 |
+| **U16**, protection | inchangé : seuil fixe à 8,43 A par l'ATL431 et R31/R32. Il reste seul à signaler un défaut, par U19 : deux dépassements consécutifs verrouillent un **défaut franc** (concepteur, 2026-12-16 ; `simulation/defaut/README.md`) | §2.2 |
 | **Blanking** | commun aux deux comparateurs : R33/C52 agit sur le latch, qui reçoit les deux déclenchements par un OU | §2.2 |
 Le détecteur de vallée des révisions 2 et 3 est **retiré** (révision 4) :
 le concepteur a abandonné le ZVS après essai sur le flyback de
@@ -313,8 +313,9 @@ Par rapport à la branche, seules les broches 5 et 9 changent. Toutes deux
 **Pas de référence locale.** Une ATL431 sur la carte HT a été envisagée le
 2026-11-28. Elle est abandonnée si le connecteur annexe est retenu : il
 apporte `VREF_ADC`, conformément à la décision du shield, et garde la
-ratiométrie avec l'ADC du C2000. Le schéma garde REFIN sur `3V3_ISO` en
-attendant ce connecteur. C'est un correctif provisoire.
+ratiométrie avec l'ADC du C2000. Depuis le 2026-12-16, les quatre REFIN
+sont sur `VREF_ADC`, par 10 Ω + 100 nF chacun, et le signal entre par la
+barrette J4. **Sans J4 câblé, aucune mesure AMC n'est valide.**
 
 **Coût.**
 - Un petit connecteur 2×3 par carte.
@@ -441,7 +442,8 @@ dépend de Vin et de D.
   valeur est déduite (le point de départ de
   `piste-regulation-courant-crete.md` §4.2 était 0,65 A/µs, **POSÉ**).
 - **Réalisation :** une rampe RC chargée pendant la conduction et remise à
-  zéro à la coupure, **avec un tampon**, puis sommée sur l'entrée de mesure
+  zéro à la coupure, **sans tampon** (concepteur, 2026-12-16 ; valeurs et
+  vérification dans `simulation/rampe/README.md`), puis sommée sur l'entrée de mesure
   du comparateur COMP_REG. **La rampe RC est exponentielle**, donc Se varie
   pendant la conduction. La valeur de α avec la rampe RC se calcule après
   le dimensionnement de R et C (reste de l'étape 0) et se vérifie à l'étape

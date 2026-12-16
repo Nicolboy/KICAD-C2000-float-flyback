@@ -1,0 +1,32 @@
+{
+ "pcmc par11_6V3 vin": {
+  "ok": true,
+  "duree_s": 157.57253098487854,
+  "diagnostic": "OK en 156.379 s",
+  "ipk_max": 6.77114858530573,
+  "n_trip": 0,
+  "t_fin": 0.00650025,
+  "n_pas": 4417105,
+  "vout_max": 6.422556607825155
+ },
+ "pcmc coin vin": {
+  "ok": true,
+  "duree_s": 163.89402866363525,
+  "diagnostic": "OK en 162.879 s",
+  "ipk_max": 5.751562395567959,
+  "n_trip": 0,
+  "t_fin": 0.00650025,
+  "n_pas": 4375610,
+  "vout_max": 12.691540360548718
+ },
+ "pcmc coin demarrage": {
+  "ok": true,
+  "duree_s": 293.0225305557251,
+  "diagnostic": "OK en 291.679 s",
+  "ipk_max": 6.736267751622143,
+  "n_trip": 0,
+  "t_fin": 0.00800025,
+  "n_pas": 5409021,
+  "vout_max": 12.668954432008869
+ }
+}

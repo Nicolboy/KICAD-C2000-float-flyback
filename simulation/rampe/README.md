@@ -21,7 +21,7 @@ v_C ──R_D 47 Ω── sortie du 74LVC1G07 (drain ouvert), entrée = PWM_PRI_
 - **PWM haut** : C_R se charge, la rampe monte. **PWM bas** : le drain
   ouvert vide C_R. Alimenter R_R par le PWM, et non par le rail, évite un
   talon de tension pendant la remise à zéro.
-- **Sans tampon : écart au plan §4.6, à valider par le concepteur.** R_A + R_B
+- **Sans tampon** (concepteur, 2026-12-16). R_A + R_B
   charge C_R ; cette charge est dans le calcul. Un tampon sur v_C amortirait
   un peu mieux (α = −0,31 au lieu de −0,41 au coin 11 V / 12,6 V, calculé),
   au prix d'un circuit de plus. Les deux conviennent.
@@ -97,11 +97,22 @@ J2 est inchangé. Feuille `isolation`, deux barrettes mâles 2x1 au pas de
 
 | | Signal | Destination |
 |---|---|---|
-| **J3** | `PWM_consigne` | isolateur de la chaîne de consigne, pas encore dessiné |
-| **J4** | `VREF_ADC` | REFIN de U7, U9, U11 et U22, encore sur `3V3_ISO` |
+| **J3** | `PWM_consigne` | U4, isolateur de la chaîne de consigne |
+| **J4** | `VREF_ADC` | REFIN de U7, U9, U11 et U22, par 10 Ω + 100 nF chacun |
 
-Les deux nets n'ont pas encore de destinataire : l'ERC le signale par deux
-avertissements `isolated_pin_label`.
+**J4 doit être câblé** : sans `VREF_ADC`, les quatre mesures isolées n'ont
+plus de référence.
+
+## Sur le schéma (feuille `limitation-courant`)
+
+| Fonction | Composants |
+|---|---|
+| Consigne | U4 (ISO7710F), U5 (tampon), R3, R4, C8, R6, C11, C7 sur V_REF25 |
+| Rampe et sommation | R16, C17, R17, U6 (remise à zéro), R20, R36 |
+| COMP_REG et portes | U2, U8 (porte de masquage), U13 (OU des trois coupures) |
+| Défaut franc | U21, U23, U24, U25 : voir [`../defaut/README.md`](../defaut/README.md) |
+
+R30 est passée à 680 Ω.
 
 ## Limites
 

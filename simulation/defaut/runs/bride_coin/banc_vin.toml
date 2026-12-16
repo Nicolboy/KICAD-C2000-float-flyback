@@ -1,0 +1,48 @@
+# FICHE DE BANC — étape 6 du plan de simulation (révision 4) : grille réduite, PCMC, point coin, vin
+# Générée par gen_etape6.py.
+
+[montage]
+inductance    = "MSD1514-103ME 10 µH, 1:1, k = 0,9798, fuite 0,40 µH ; C_nœud 2 nF et clamp SMCJ43A entre SW_PRI et GND"
+topologie     = "flyback 1:1"
+mode          = "CCM"
+diode         = "diode quasi idéale de l'étape 1 : modèle D, N = 0,01, RS = 1 mΩ"
+interrupteur  = "conductance pilotée par la grille (1 µS bloquée, R_on 1 mΩ, fronts de grille 2 ns), commandée en courant crête : comparateur, blanking 200 ns, bascule SR réarmée à chaque cycle, U14 46 ns puis retards 43 ns (allumage) / 78 ns (coupure), fenêtre D_max = 0,75, rampe Se = 0,63 A/µs ; saut de cycle si d_ref = 0 ; protection 8,43 A sur la sortie de U14, blanking commun 200 ns, coupure du cycle avec 78 ns de retard"
+reseau_entree = "source de tension idéale, Vin raide, échelon vers 25 V (≤ 15 V) ou 11 V (sinon) en 10 µs (POSÉ)"
+sortie        = "Cout 660 µF et son ESR 3 mΩ (maximale), charge R = 8.4 Ω pilotée (scénario), pont de mesure 61 kΩ en permanence"
+rp_rs         = "Rp = 30 mΩ (Rds + R19 + DCR), Rs = 20 mΩ (Rds + DCR), comme l'étape 0"
+
+[conditions]
+vin_v  = 11.0
+vout_v = 12.6
+fsw_hz = 200e3
+commande = "PCMC, boucle fermée ; consigne PWM 200 kHz phase 0, ISO7710 18,5 ns, 2 pôles à 15 kHz ; commande quantifiée q = 6,2e-5 (HRPWM 310 ps) ; correcteur numérique de l'étape 0 réglé en R2, échantillonné à mi-période, chargé à la période suivante ; saturation 0 ≤ d_ref ≤ 0.8 et anti-emballement (état intégrateur borné aux mêmes bornes) POSÉS"
+duty   = 0.537552          # attendu, non imposé : t_on/T du régime établi de l'étape 0
+dvdt_v_ns = 11.8               # Vin + Vout en 2 ns
+justification_vitesse = "fronts de grille de 2 ns POSÉS (étape 4c-2) : l'interrupteur SW abrupt ne converge pas avec la fuite"
+pas_max_s = 1.850e-09
+justification_pas = "comme aux étapes 3 et 4 (vérifié à 1 ns en R1) ; les échantillonneurs ont τ = 5 ns"
+reltol = 1e-5
+justification_reltol = "comme à l'étape 1 : résonance LC de sortie peu amortie (Q ≈ 2)"
+conditions_initiales = "états du run d'établissement de la même loi au même point, relus au dernier instant (multiple de T)"
+fenetre_s = 6.5002e-03
+
+[mesurande]
+grandeur = "Vout et Ipk sous échelon de Vin (rampe de 10 µs) : écart de Vout, temps d'établissement à 1 %"
+reference = "régime établi du modèle de l'étape 0 (Vout à la consigne, Ipk) ; ordre de grandeur du creux : ΔI/(2π·fc·Cout)"
+tolerance = 0.01                # Vout final à 1 % de la consigne
+controles = "Vout final à 1 % ; Ipk établi à 10 % du modèle de l'étape 0 (hors pertes de la fuite) ; déclenchements de la protection comptés"
+regime   = "transitoire"
+asservi  = true
+
+[provenance]
+inductance  = "datasheet"       # MSD1514-103ME p.2
+correcteur  = "deduite"         # étape 0, discrétisé par Tustin précompensé à 2 kHz
+chaine      = "datasheet"       # AMC0311R (pôle 120 kHz, retard 3,2 µs), diviseur et RC du schéma
+sequence    = "utilisateur"     # échantillonnage à mi-période, chargement à la période suivante (2026-12-13)
+k_couplage  = "datasheet"       # 0,9798, fuite 0,40 µH typ. MSD1514 p.2
+commutation = "POSEE"           # fronts de grille de 2 ns
+cout_esr    = "deduite"         # étape 0 (660 µF, ESR maximale)
+scenarios   = "utilisateur"     # charge 100/50 %, Vin 11-25 V, démarrage chaud 5 ms, à vide (2026-12-14)
+saturation  = "POSEE"           # bornes de la commande et anti-emballement
+protection  = "datasheet"       # 8,43 A, netlist du schéma 2026-12-12 (§2.2)
+saut_cycle  = "POSEE"           # PCMC : cycle non ouvert si d_ref = 0
