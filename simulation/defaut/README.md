@@ -62,7 +62,10 @@ le temps de conduction minimal (sortie en court-circuit).
 
 - **En VMC, ce défaut franc se déclencherait sur un saut de Vin** : 6 à 7
   cycles de suite au-dessus de 8,43 A à l'étape 7, jusqu'à 220 à l'étape 6. La
-  bride n'y change rien, puisque la consigne de courant n'y régule pas.
+  bride n'y change rien, puisque la consigne de courant n'y régule pas. **Le
+  défaut reste actif dans les deux modes, sans cavalier** (concepteur,
+  2026-12-16) : en VMC, un saut de Vin qui arrête la carte est un résultat de
+  la comparaison.
 - La bride est simulée avec la rampe idéale de l'étape 7, sur trois cas. Les
   sept autres démarrages PCMC n'avaient aucune coupure, même sans bride ; ils
   ne sont pas rejoués.
