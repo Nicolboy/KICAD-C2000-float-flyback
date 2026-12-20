@@ -301,7 +301,7 @@ def route_net0(nom):
         if ok:
             journal.append("%s routé %s" % (nom, "sans via" if sans_via else "avec via"))
             for _ in range(10):           # coudes inutiles redressés tout de suite : le net suivant ne vient pas s'y coller
-                if not tendre({nom}):
+                if not tendre({nom}, arcs=False):     # arcs en 3 segments : à la finition finale seulement
                     break
                 print("  " + journal[-1], flush=True)
             if os.environ.get("FINIR_PAR_NET") == "1":
@@ -321,13 +321,64 @@ def route_net0(nom):
 def finir(nets):
     """glissement, tendre, petits segments, finition, jusqu'à ce que plus rien ne bouge"""
     for _tour in range(60):
-        if not (any(glisse(n) for n in nets) or tendre(set(nets)) or petits() or finition()):
+        if not (any(glisse(n) for n in nets) or tendre(set(nets)) or chanfrein(set(nets)) or petits() or finition()):
             return
         print("  finition :", journal[-1], flush=True)
     journal.append("ÉCHEC finition : boucle sans fin")
 
 
-def tendre(nets):
+def cache(a, c):
+    """segment entièrement sous une pastille : invisible, interdit"""
+    for f in FP.values():
+        for p in f.Pads():
+            if p.HitTest(V(*a)) and p.HitTest(V(*c)):
+                return True
+    return False
+
+
+def chanfrein(nets):
+    """jamais d'angle droit : un coin à 90° reçoit un chanfrein à 45°, en gardant au moins 0,3 mm de chaque côté"""
+    global OBS
+    OBS = obstacles()
+    segs = [i.Cast() for i in grp.GetItems() if i.Cast().GetClass() == "PCB_TRACK" and court(i.Cast().GetNetname()) in nets
+            and i.Cast().GetLayer() == pcbnew.B_Cu]
+    fixes = {P2(v.GetPosition()) for v in (i.Cast() for i in grp.GetItems()) if v.GetClass() == "PCB_VIA"}
+    fixes |= {P2(p.GetPosition()) for f in FP.values() for p in f.Pads()}
+    bouts = {}
+    for s in segs:
+        for e in (P2(s.GetStart()), P2(s.GetEnd())):
+            bouts.setdefault(e, []).append(s)
+    for e, ss in bouts.items():
+        if len(ss) != 2 or e in fixes or ss[0].GetNetCode() != ss[1].GetNetCode() or ss[0].GetWidth() != ss[1].GetWidth():
+            continue
+        s1, s2 = ss
+        A = P2(s1.GetEnd()) if P2(s1.GetStart()) == e else P2(s1.GetStart())
+        B = P2(s2.GetEnd()) if P2(s2.GetStart()) == e else P2(s2.GetStart())
+        L1, L2 = math.hypot(A[0] - e[0], A[1] - e[1]), math.hypot(B[0] - e[0], B[1] - e[1])
+        if L1 < 1e-6 or L2 < 1e-6:
+            continue
+        u1 = ((A[0] - e[0]) / L1, (A[1] - e[1]) / L1); u2 = ((B[0] - e[0]) / L2, (B[1] - e[1]) / L2)
+        if abs(u1[0] * u2[0] + u1[1] * u2[1]) > 1e-6 or not (abs(u1[0]) < 1e-6 or abs(u1[1]) < 1e-6):
+            continue                    # seulement les coins à 90° entre un H et un V
+        net = court(s1.GetNetname()); w = mm(s1.GetWidth())
+        cmax = min(L1, L2) - .3
+        k = int(cmax / G + 1e-6)
+        while k >= 1:
+            c = k * G
+            A2 = (round(e[0] + u1[0] * c, 4), round(e[1] + u1[1] * c, 4)); B2 = (round(e[0] + u2[0] * c, 4), round(e[1] + u2[1] * c, 4))
+            if libre_piste(net, A2, B2, w) and not cache(A, A2) and not cache(B2, B) and c * math.sqrt(2) >= .2 - 1e-6:
+                (s1.SetEnd if P2(s1.GetEnd()) == e else s1.SetStart)(V(*A2))
+                (s2.SetEnd if P2(s2.GetEnd()) == e else s2.SetStart)(V(*B2))
+                piste(s1.GetNet(), A2, B2, w, 0)
+                if c * math.sqrt(2) < .3 - 1e-3:
+                    IMPOSES.add((A2, B2))        # chanfrein court, plutôt qu'un angle droit ou un segment caché
+                journal.append("chanfrein %s en %s : %.2f mm" % (net, e, c))
+                return True
+            k -= 1
+    return False
+
+
+def tendre(nets, arcs=True):
     """remplace une suite de segments par 1 ou 2 segments (H/V/45°) entre les mêmes points, si l'isolement le permet"""
     global OBS
     OBS = obstacles()
@@ -396,6 +447,8 @@ def tendre(nets):
                 ee = [P2(s.GetStart()), P2(s.GetEnd())]
                 pts.append(ee[1] if ee[0] == pts[-1] else ee[0])
         net = court(ch[0].GetNetname()); w = mm(ch[0].GetWidth())
+        if os.environ.get("TENDRE_DIAG") == net:
+            print("  TENDRE chaîne %s : %s" % (net, pts), flush=True)
         for span in range(len(pts) - 1, 1, -1):
             for i in range(0, len(pts) - span):
                 A, B = pts[i], pts[i + span]
@@ -408,12 +461,31 @@ def tendre(nets):
                     X1 = (round(A[0] + sx * m, 4), round(A[1] + sy * m, 4))                         # 45° d'abord
                     X2 = (round(B[0] - sx * m, 4), round(B[1] - sy * m, 4))                         # droit d'abord
                     options += [[A, X1, B], [A, X2, B]]
+                if arcs and span >= 4 and ax > 1e-6 and ay > 1e-6:
+                    # arc en 3 segments : droit (qui sort de la pastille), 45°, droit ; le plus long premier droit d'abord
+                    for h_dabord in (True, False):
+                        p_, q_ = (ax, ay) if h_dabord else (ay, ax)
+                        k_ = int((p_ - .3 / math.sqrt(2)) / G + 1e-6)
+                        while k_ * G >= .3 - 1e-6:
+                            L1 = k_ * G; r_ = p_ - L1           # reste sur le premier axe, parcouru en 45°
+                            if r_ > 1e-6 and q_ - r_ >= .3 - 1e-6:
+                                if h_dabord:
+                                    P1 = (round(A[0] + sx * L1, 4), A[1]); P2_ = (B[0], round(A[1] + sy * r_, 4))
+                                else:
+                                    P1 = (A[0], round(A[1] + sy * L1, 4)); P2_ = (round(A[0] + sx * r_, 4), B[1])
+                                options.append([A, P1, P2_, B])
+                            k_ -= 1
                 for poly in options:
+                    if os.environ.get("TENDRE_DIAG") == net:
+                        print("    essai", poly, "courts" if any(math.hypot(c[0] - a[0], c[1] - a[1]) < .3 - 1e-3 for a, c in zip(poly, poly[1:])) else "",
+                              [libre_piste(net, a, c, w) for a, c in zip(poly, poly[1:])], flush=True)
                     if len(poly) - 1 >= span:
                         continue
                     if any(math.hypot(c[0] - a[0], c[1] - a[1]) < .3 - 1e-3 for a, c in zip(poly, poly[1:])):
                         continue
                     if not all(libre_piste(net, a, c, w) for a, c in zip(poly, poly[1:])):
+                        continue
+                    if any(cache(a, c) for a, c in zip(poly, poly[1:])):
                         continue
                     vieux = ch[i:i + span]; netobj = ch[0].GetNet()
                     for s in vieux:

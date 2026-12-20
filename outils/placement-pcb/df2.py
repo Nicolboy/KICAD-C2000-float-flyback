@@ -20,7 +20,8 @@ NM = 1e6
 V = lambda x, y: pcbnew.VECTOR2I(int(round(float(x) * NM)), int(round(float(y) * NM)))
 court = lambda n: n.split("/")[-1]
 GROUPE = os.environ.get("GROUPE", "Défaut franc")
-GARDE_VIAS = os.environ.get("GARDE_VIAS") == "1"     # vias posés par le concepteur : on les garde et on s'y raccorde
+GARDE_VIAS = os.environ.get("GARDE_VIAS") == "1"
+REPRISE = os.environ.get("REPRISE") == "1"           # finition seule d'un routage existant (rien n'est retiré ni rerouté)     # vias posés par le concepteur : on les garde et on s'y raccorde
 ALIM = {"GND", "RAIL_3V3_PRI", "GND_CTRL", "3V3_ISO"}
 MASSES = {"GND", "GND_CTRL"}
 grp = [x for x in b.Groups() if x.GetName() == GROUPE][0]
@@ -32,6 +33,8 @@ defauts = []
 
 # ---------------------------------------------------------------- 0. on repart de zéro
 for i in [i.Cast() for i in grp.GetItems()]:
+    if REPRISE:
+        break
     if i.GetClass() == "PCB_TRACK" or (i.GetClass() == "PCB_VIA" and not GARDE_VIAS):
         grp.RemoveItem(i); b.Delete(i)
 
@@ -56,7 +59,7 @@ for r, f in sorted(FP.items()):
             if best is None or cle < best[0]:
                 best = (cle, dx, dy)
     _, dx, dy = best
-    if os.environ.get("RECALE") == "0":
+    if os.environ.get("RECALE") == "0" or REPRISE:
         dx = dy = 0          # aucun décalage (essai : les broches presque alignées ne se relient plus en droit)
     if dx or dy:
         f.Move(pcbnew.VECTOR2I(dx, dy)); deplaces[r] = (round(dx / NM, 4), round(dy / NM, 4))
@@ -345,6 +348,38 @@ def sources(cu, L, broches):
 
 EXCLU = set()
 SEUL_VIA = [None]      # raccord imposé à ce via (une via par broche de masse)
+IMPOSES = set()        # petits segments imposés par la position d'un via du concepteur (signalés à part)
+
+
+def raccord_direct(r, q, larg=(.4, .25)):
+    """broche -> son via en 1 ou 2 segments (H/V/45°) : on sort de la pastille dans son axe, puis 45° jusqu'au via.
+    Un petit segment (0,2 à 0,3 mm) est accepté : c'est la position du via qui l'impose"""
+    global OBS
+    OBS = obstacles()
+    p = pad_de(r); P = P2(p.GetPosition()); bb = p.GetBoundingBox(); axe_h = bb.GetWidth() >= bb.GetHeight()
+    dx, dy = q[0] - P[0], q[1] - P[1]; ax, ay = abs(dx), abs(dy); m = min(ax, ay)
+    sx, sy = (dx > 0) - (dx < 0), (dy > 0) - (dy < 0)
+    if ax < 1e-6 or ay < 1e-6 or abs(ax - ay) < 1e-6:
+        polys = [[P, q]]
+    else:
+        X_droit = (round(q[0] - sx * m, 4), round(q[1] - sy * m, 4))      # droit d'abord (dans l'axe de la pastille si c'est le grand côté)
+        X_45 = (round(P[0] + sx * m, 4), round(P[1] + sy * m, 4))
+        droit_dans_axe = (abs(X_droit[1] - P[1]) < 1e-6) == axe_h
+        polys = [[P, X_droit, q], [P, X_45, q]] if droit_dans_axe else [[P, X_45, q], [P, X_droit, q]]
+    for w in larg:
+        for poly in polys:
+            lg = [math.hypot(c[0] - a[0], c[1] - a[1]) for a, c in zip(poly, poly[1:])]
+            if min(lg) < .2 - 1e-6:
+                continue
+            if not all(libre_piste(court(p.GetNetname()), a, c, w) for a, c in zip(poly, poly[1:])):
+                continue
+            for a, c in zip(poly, poly[1:]):
+                piste(p.GetNet(), a, c, w, 0)
+                if math.hypot(c[0] - a[0], c[1] - a[1]) < .3 - 1e-3:
+                    IMPOSES.add((a, c))
+            journal.append("%s -> via (%.2f, %.2f) : %d segment(s) directs, %.2f mm" % (r, q[0], q[1], len(poly) - 1, w))
+            return True
+    return False
 
 
 def lie_a(o, broches):
@@ -626,7 +661,43 @@ def a_un_via(a):
 
 
 rnd = random.Random(graine)
-if not GARDE_VIAS:
+RESERVE = None
+OBS = []
+
+
+def d_obs(o, x, y):
+    """distance bord à bord entre le point (x, y) et l'obstacle o"""
+    if o[0] == "pad":
+        return math.hypot(max(abs(x - o[3]) - o[5], 0), max(abs(y - o[4]) - o[6], 0))
+    if o[0] == "via":
+        return max(math.hypot(x - o[3], y - o[4]) - o[5], 0)
+    x1, y1, x2, y2, hh = o[3:8]; L = (x2 - x1) ** 2 + (y2 - y1) ** 2
+    u = max(0, min(1, ((x - x1) * (x2 - x1) + (y - y1) * (y2 - y1)) / L)) if L else 0
+    return max(math.hypot(x - x1 - u * (x2 - x1), y - y1 - u * (y2 - y1)) - hh, 0)
+
+
+def libre_via(net, p):
+    """un via (rayon 0,3) en p respecte l'isolement sur toutes les couches"""
+    return all(d_obs(o, *p) - .3 >= iso_o(net, o) - 1e-6 for o in OBS if o[1] != net)
+
+
+def libre_piste(net, a, c, w):
+    """une piste B.Cu de a à c, largeur w, respecte l'isolement (échantillonnée tous les 0,02 mm)"""
+    n = max(1, int(math.hypot(c[0] - a[0], c[1] - a[1]) / .02))
+    for k in range(n + 1):
+        x, y = a[0] + (c[0] - a[0]) * k / n, a[1] + (c[1] - a[1]) * k / n
+        if RESERVE is not None and RESERVE[cel(x, y)]:
+            return False                  # couloir négocié d'un net pas encore routé
+        for o in OBS:
+            if o[1] != net and 0 in o[2] and d_obs(o, x, y) - w / 2 < iso_o(net, o) - 1e-6:
+                return False
+    return True
+
+
+
+if REPRISE:
+    pass
+elif not GARDE_VIAS:
     for ic, cap in (("U24.8", "C27.1"), ("U24.7", "U24.8"), ("U23.8", "C26.1"), ("U23.7", "U23.8"), ("U21.8", "C25.1"), ("U25.5", "C29.1")):
         meme_ci = ic.split(".")[0] == cap.split(".")[0]
         # pont entre deux broches voisines d'un même CI : largeur signal (0,25 mm, la pastille fait 0,35 mm),
@@ -653,7 +724,9 @@ else:
                 if not libres:
                     via_sortie(r); continue
                 q = min(libres, key=lambda q: d2(r, q)); libres.remove(q)
-                SEUL_VIA[0] = q; ok = relie(r, [], (.4, .25)); SEUL_VIA[0] = None
+                ok = raccord_direct(r, q)
+                if not ok:
+                    SEUL_VIA[0] = q; ok = relie(r, [], (.4, .25)); SEUL_VIA[0] = None
                 if not ok:
                     journal.append("ÉCHEC %s : son via (%.2f, %.2f) n'est pas dans l'axe de la pastille, aucun via ajouté" % (r, q[0], q[1]))
         else:
@@ -688,36 +761,6 @@ PRIO = [x for x in os.environ.get("PRIORITE", "").split(",") if x in SIG]
 ordre = PRIO + [n for n in ordre if n not in PRIO]
 print("ordre des signaux :", ordre)
 MARGE = 0.       # au pas de 0,5 mm la réserve bloque le centre des pastilles ; l'isolement réel (0,2 mm) reste exigé
-def d_obs(o, x, y):
-    """distance bord à bord entre le point (x, y) et l'obstacle o"""
-    if o[0] == "pad":
-        return math.hypot(max(abs(x - o[3]) - o[5], 0), max(abs(y - o[4]) - o[6], 0))
-    if o[0] == "via":
-        return max(math.hypot(x - o[3], y - o[4]) - o[5], 0)
-    x1, y1, x2, y2, hh = o[3:8]; L = (x2 - x1) ** 2 + (y2 - y1) ** 2
-    u = max(0, min(1, ((x - x1) * (x2 - x1) + (y - y1) * (y2 - y1)) / L)) if L else 0
-    return max(math.hypot(x - x1 - u * (x2 - x1), y - y1 - u * (y2 - y1)) - hh, 0)
-
-
-def libre_via(net, p):
-    """un via (rayon 0,3) en p respecte l'isolement sur toutes les couches"""
-    return all(d_obs(o, *p) - .3 >= iso_o(net, o) - 1e-6 for o in OBS if o[1] != net)
-
-
-def libre_piste(net, a, c, w):
-    """une piste B.Cu de a à c, largeur w, respecte l'isolement (échantillonnée tous les 0,02 mm)"""
-    n = max(1, int(math.hypot(c[0] - a[0], c[1] - a[1]) / .02))
-    for k in range(n + 1):
-        x, y = a[0] + (c[0] - a[0]) * k / n, a[1] + (c[1] - a[1]) * k / n
-        if RESERVE is not None and RESERVE[cel(x, y)]:
-            return False                  # couloir négocié d'un net pas encore routé
-        for o in OBS:
-            if o[1] != net and 0 in o[2] and d_obs(o, x, y) - w / 2 < iso_o(net, o) - 1e-6:
-                return False
-    return True
-
-
-
 # ---------------------------------------------------------------- 6. finition
 def finition():
     segs = [i.Cast() for i in grp.GetItems() if i.Cast().GetClass() == "PCB_TRACK"]
@@ -784,7 +827,7 @@ def petits():
         net = court(s.GetNetname()); w = mm(s.GetWidth())
         # a) via au bout d'un petit segment : on rapproche ou on éloigne le via
         for ev, e in ((s.GetEnd(), s.GetStart()), (s.GetStart(), s.GetEnd())):
-            vv = [v for v in vias if T2(v.GetPosition()) == T2(ev)]
+            vv = [v for v in vias if T2(v.GetPosition()) == T2(ev)] if not GARDE_VIAS else []   # vias du concepteur : on ne les bouge pas
             if not vv or sur(ev, s) or len(sur(e, s)) != 1 or T2(e) in padsP:
                 continue
             v = vv[0]; n = sur(e, s)[0]; E = P2(e); A = P2(autre(n, e)); EV = P2(ev)
@@ -836,12 +879,13 @@ def petits():
 if os.environ.get("NEGOCIE") == "1":          # essai PathFinder : ne converge pas sur ce groupe (2026-12-20)
     CORRIDORS.update(negocie(ordre))
 RESTANTS = []
-for k_, n in enumerate(ordre):
+for k_, n in enumerate([] if REPRISE else ordre):
     RESTANTS[:] = ordre[k_ + 1:]
     route_net(n)
 RESTANTS[:] = []; COUT[:] = 0.; RESERVE = None
 
-if not os.environ.get("SANS_FINITION"): finir(list(SIG))
+ALIM_GRP = sorted({court(p.GetNetname()) for f in FP.values() for p in f.Pads()} & ALIM)
+if not os.environ.get("SANS_FINITION"): finir(list(SIG) + ALIM_GRP)      # alimentations comprises (pont U4.3-U4.1)
 
 # ---------------------------------------------------------------- 7. contrôle
 segs = [i.Cast() for i in grp.GetItems() if i.Cast().GetClass() == "PCB_TRACK"]
@@ -849,7 +893,7 @@ vs = [i.Cast() for i in grp.GetItems() if i.Cast().GetClass() == "PCB_VIA"]
 pads = [p for f in FP.values() for p in f.Pads()]
 for t in segs:
     a, c = P2(t.GetStart()), P2(t.GetEnd())
-    if math.hypot(c[0] - a[0], c[1] - a[1]) < .3 - 1e-3:
+    if math.hypot(c[0] - a[0], c[1] - a[1]) < .3 - 1e-3 and (a, c) not in IMPOSES and (c, a) not in IMPOSES:
         defauts.append("segment court %s %.3f mm en %s" % (court(t.GetNetname()), math.hypot(c[0] - a[0], c[1] - a[1]), a))
     if not exact(a, c):
         defauts.append("segment désaxé %s en %s" % (court(t.GetNetname()), a))
