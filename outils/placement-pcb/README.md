@@ -55,3 +55,20 @@ signaux contre 76,7, sans via ni défaut, DRC identique (`defaut-franc-routeur-c
 
 Essayés puis écartés : réserver le couloir idéal des nets suivants, négociation de type PathFinder
 (`NEGOCIE=1`, ne converge pas sur la grille de 0,1 mm), finition complète après chaque net (`FINIR_PAR_NET=1`).
+
+### Autre groupe, vias du concepteur gardés
+
+```
+GROUPE="PCMC consigne" GARDE_VIAS=1 PAS=.05 df2.py entree sortie 0
+```
+
+- `GARDE_VIAS=1` : les vias déjà posés restent ; chaque broche de masse rejoint **son** via (le plus proche encore
+  libre), jamais une autre piste ; rail : condensateur -> via, puis broches du CI -> condensateur. Aucun via ajouté :
+  un via hors de l'axe de sa pastille est signalé (`ÉCHEC ... n'est pas dans l'axe`).
+- `PAS=.05` : grille de 0,05 mm ; les composants sont recalés de 0,025 mm au plus, les vias posés au pas de 0,05 restent dans l'axe.
+- isolateur (broches de commande et de puissance sur le même boîtier) : ses pastilles gardent 0,2 mm, aucune piste ni via
+  entre ses rangées ; ailleurs, 4 mm entre commande et puissance.
+- recherche de chemin : si la recherche classique échoue, une seconde distingue le sens d'arrivée près des pastilles.
+
+Premier essai sur « PCMC consigne » (`pcmc-consigne-routeur.png`) : tous les signaux sans via ; R4.2 non relié
+(pastille à 0,025 mm de l'axe de son via) ; deux coudes de 0,28 mm vers les vias de U4.4 et U4.5 (0,18 mm hors axe).

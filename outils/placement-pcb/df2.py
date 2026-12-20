@@ -19,16 +19,20 @@ mm = lambda v: pcbnew.ToMM(v)
 NM = 1e6
 V = lambda x, y: pcbnew.VECTOR2I(int(round(float(x) * NM)), int(round(float(y) * NM)))
 court = lambda n: n.split("/")[-1]
-grp = [x for x in b.Groups() if x.GetName() == "Défaut franc"][0]
+GROUPE = os.environ.get("GROUPE", "Défaut franc")
+GARDE_VIAS = os.environ.get("GARDE_VIAS") == "1"     # vias posés par le concepteur : on les garde et on s'y raccorde
+ALIM = {"GND", "RAIL_3V3_PRI", "GND_CTRL", "3V3_ISO"}
+MASSES = {"GND", "GND_CTRL"}
+grp = [x for x in b.Groups() if x.GetName() == GROUPE][0]
 FP = {i.Cast().GetReference(): i.Cast() for i in grp.GetItems() if i.Type() == pcbnew.PCB_FOOTPRINT_T}
-G = .1
+G = float(os.environ.get("PAS", ".1"))       # pas de la grille de recherche (0,05 mm pour un placement à 0,05)
 GN = int(G * NM)
 LAY = (pcbnew.B_Cu, pcbnew.In2_Cu)
 defauts = []
 
 # ---------------------------------------------------------------- 0. on repart de zéro
 for i in [i.Cast() for i in grp.GetItems()]:
-    if i.GetClass() in ("PCB_TRACK", "PCB_VIA"):
+    if i.GetClass() == "PCB_TRACK" or (i.GetClass() == "PCB_VIA" and not GARDE_VIAS):
         grp.RemoveItem(i); b.Delete(i)
 
 # ---------------------------------------------------------------- 1. composants sur la grille
@@ -45,13 +49,15 @@ for r, f in sorted(FP.items()):
         return [d for d in s if abs(d) <= GN // 2]
     for dx in cand([p.GetPosition().x for p in pads]):
         for dy in cand([p.GetPosition().y for p in pads]):
-            poids = lambda p: 1 if court(p.GetNetname()) in ("GND", "RAIL_3V3_PRI") else 3
+            poids = lambda p: 1 if court(p.GetNetname()) in ALIM else 3
             hors = sum(poids(p) * ((not surg(p.GetPosition().x + dx)) + (not surg(p.GetPosition().y + dy))
                                    + 10 * ((not surg(p.GetPosition().x + dx)) and (not surg(p.GetPosition().y + dy)))) for p in pads)
             cle = (hors, abs(dx) + abs(dy))
             if best is None or cle < best[0]:
                 best = (cle, dx, dy)
     _, dx, dy = best
+    if os.environ.get("RECALE") == "0":
+        dx = dy = 0          # aucun décalage (essai : les broches presque alignées ne se relient plus en droit)
     if dx or dy:
         f.Move(pcbnew.VECTOR2I(dx, dy)); deplaces[r] = (round(dx / NM, 4), round(dy / NM, 4))
     hors = [p.GetNumber() for p in pads if not (surg(p.GetPosition().x) and surg(p.GetPosition().y))]
@@ -69,6 +75,30 @@ EPS = 1e-4
 MARGE = .03                      # réserve pour l'ajustement final des coudes
 CTRL = {"3V3_ISO", "GND_CTRL", "PWM_consigne", "VREF_ADC"}
 iso = lambda a, c: 0 if a == c else (4.02 if (a in CTRL) != (c in CTRL) else .2)
+# isolateur (ISO7710...) : ses deux rangées de broches sont à 3 mm, c'est le boîtier qui fixe l'écart.
+# Ses pastilles gardent l'isolement courant (0,2 mm) ; en échange, aucune piste ni via entre ses rangées (barrière).
+ISOL = {}
+for _r, _f in FP.items():
+    _pc = [p for p in _f.Pads() if court(p.GetNetname()) in CTRL]
+    _pp = [p for p in _f.Pads() if court(p.GetNetname()) not in CTRL and not court(p.GetNetname()).startswith("unconnected")]
+    if _pc and _pp:
+        bc = [p.GetBoundingBox() for p in _f.Pads()]
+        xs_c = [mm(p.GetPosition().x) for p in _pc]; xs_p = [mm(p.GetPosition().x) for p in _pp]
+        g_ = [p for p in _f.Pads() if (mm(p.GetPosition().x) < sum(xs_c + xs_p) / len(xs_c + xs_p))]
+        d_ = [p for p in _f.Pads() if p not in g_]
+        x0_ = max(mm(p.GetBoundingBox().GetRight()) for p in g_); x1_ = min(mm(p.GetBoundingBox().GetLeft()) for p in d_)
+        y0_ = min(mm(s.GetTop()) for s in bc); y1_ = max(mm(s.GetBottom()) for s in bc)
+        ISOL[_r] = ("pad", "__barriere__", [0, 1], (x0_ + x1_) / 2, (y0_ + y1_) / 2, (x1_ - x0_) / 2, (y1_ - y0_) / 2 + .3, _r + ".barriere")
+        print("isolateur %s : barrière x %.2f..%.2f, y %.2f..%.2f" % (_r, x0_, x1_, y0_ - .3, y1_ + .3))
+
+
+def iso_o(net, o):
+    """isolement entre le net et l'obstacle o : courant contre les pastilles et la barrière d'un isolateur"""
+    if o[1] == net:
+        return 0
+    if o[1] == "__barriere__" or (o[0] == "pad" and o[7].split(".")[0] in ISOL):
+        return .2
+    return iso(net, o[1])
 dans = lambda x, y: X0 - 2 < x < X1 + 2 and Y0 - 2 < y < Y1 + 2
 cel = lambda x, y: (int(round((x - X0) / G)), int(round((y - Y0) / G)))
 xy = lambda i, j: (round(X0 + i * G, 4), round(Y0 + j * G, 4))
@@ -89,6 +119,7 @@ def obstacles():
                 lay = [0, 1]
             O.append(("pad", court(p.GetNetname()), lay, mm(q.x), mm(q.y), mm(s.GetWidth()) / 2, mm(s.GetHeight()) / 2,
                       f.GetReference() + "." + p.GetNumber()))
+    O += list(ISOL.values())
     for t in b.GetTracks():
         a, c = t.GetStart(), t.GetEnd()
         if not (dans(mm(a.x), mm(a.y)) or dans(mm(c.x), mm(c.y))):
@@ -207,11 +238,11 @@ _cpt = {}
 for _f in FP.values():
     for _p in _f.Pads():
         _cpt[court(_p.GetNetname())] = _cpt.get(court(_p.GetNetname()), 0) + 1
-for r in ("U21", "U23", "U24"):
+for r in [r for r in ("U21", "U23", "U24") if r in FP and GROUPE == "Défaut franc"]:
     f = FP[r]; c = P2(f.GetPosition())
     for p in f.Pads():
         n = court(p.GetNetname())
-        if n not in ("GND", "RAIL_3V3_PRI"):       # signaux : départ libre du centre de la pastille (méthode du 2026-12-20)
+        if n not in ALIM:       # signaux : départ libre du centre de la pastille (méthode du 2026-12-20)
             continue
         px, py = P2(p.GetPosition()); s = p.GetBoundingBox(); w, h = mm(s.GetWidth()) / 2, mm(s.GetHeight()) / 2
         if w > h:
@@ -233,8 +264,8 @@ def masques(net, hw):
         D = dist(o)
         if o[1] != net:
             for l in o[2]:
-                L[l] &= D >= iso(net, o[1]) + hw + MARGE - EPS
-            Wv &= D >= iso(net, o[1]) + .3 - EPS
+                L[l] &= D >= iso_o(net, o) + hw + MARGE - EPS
+            Wv &= D >= iso_o(net, o) + .3 - EPS
         else:
             cu.append(o)
             if o[0] == "pad":
@@ -291,14 +322,20 @@ def sources(cu, L, broches):
             for c in cible(o[7], L, .125):
                 s[c] = 0.
         elif o[0] == "via":
+            if SEUL_VIA[0] is not None and math.hypot(o[3] - SEUL_VIA[0][0], o[4] - SEUL_VIA[0][1]) > 1e-6:
+                continue
             i, j = cel(o[3], o[4])
             if abs(XX[i, j] - o[3]) < 1e-6 and abs(YY[i, j] - o[4]) < 1e-6:
                 for l in (0, 1):
                     if L[l][i, j]:
                         s[(l, i, j)] = 0.
+            else:            # via posé hors grille (par le concepteur) : on l'aborde sur un de ses axes
+                m_ = (np.hypot(XX - o[3], YY - o[4]) <= o[5] - .05) & ((abs(XX - o[3]) < 1e-6) | (abs(YY - o[4]) < 1e-6))
+                for i, j in np.argwhere(m_ & L[0]):
+                    s[(0, int(i), int(j))] = 0.
         else:
-            if not lie_a(o, broches):
-                continue
+            if SEUL_VIA[0] is not None or not lie_a(o, broches):
+                continue                 # broche de masse : seulement SON via, pas une autre piste du net
             D = dist(o, h=0)
             for l in o[2]:
                 for i, j in np.argwhere((D <= 1e-6) & L[l]):
@@ -307,6 +344,7 @@ def sources(cu, L, broches):
 
 
 EXCLU = set()
+SEUL_VIA = [None]      # raccord imposé à ce via (une via par broche de masse)
 
 
 def lie_a(o, broches):
@@ -340,7 +378,7 @@ def ancre(pt, net, l):
     return pt, None
 
 
-def astar(srcs, but, L, Wv, cvia=4.):
+def astar_simple(srcs, but, L, Wv, cvia=4.):
     if not srcs or not but:
         return None
     if isinstance(but, set):
@@ -380,6 +418,66 @@ def astar(srcs, but, L, Wv, cvia=4.):
             if ng < g.get(n, 1e9):
                 g[n] = ng; par[n] = c; dd.pop(n, None); heapq.heappush(Q, (ng + h(i, j), n))
     return None
+
+
+def astar_sens(srcs, but, L, Wv, cvia=4.):
+    """A* sur la grille. Près des pastilles (cases où l'on doit aller tout droit), l'état retient aussi le sens
+    d'arrivée : une case atteinte d'abord dans le mauvais sens ne ferme plus l'entrée droite vers le centre (U4.3)"""
+    if not srcs or not but:
+        return None
+    if isinstance(but, set):
+        bx = [c[1] for c in but]; by = [c[2] for c in but]; x1, x2, y1, y2 = min(bx), max(bx), min(by), max(by)
+        h = lambda i, j: (lambda a, c: max(a, c) + .414 * min(a, c))(max(x1 - i, i - x2, 0), max(y1 - j, j - y2, 0))
+        fin = lambda c: c in but
+    else:
+        h = lambda i, j: 0; fin = but
+    zone = set()
+    for (l_, i_, j_) in NOVIR:
+        for dx_, dy_ in DIRS + [(0, 0)]:
+            zone.add((l_, i_ + dx_, j_ + dy_))
+    cle = lambda c, d: (c, d if c in zone else None)
+    g = {}; par = {}; dd = {}; Q = []
+    for c, v in srcs.items():
+        s_ = (c, None); g[s_] = v; dd[s_] = None; Q.append((v + h(c[1], c[2]), s_))
+    heapq.heapify(Q); vu = set()
+    while Q:
+        f, st = heapq.heappop(Q)
+        if st in vu:
+            continue
+        vu.add(st); c = st[0]; d0 = dd.get(st)
+        if fin(c) and (c not in SENS or d0 is None or d0 in SENS[c] or c in srcs):
+            ch = [c]
+            while st in par:
+                st = par[st]; ch.append(st[0])
+            return ch[::-1]
+        l, i, j = c; gc = g[st]
+        for k, (dx, dy) in enumerate(DIRS):
+            a, e = i + dx, j + dy
+            if not (0 <= a < nx and 0 <= e < ny) or not L[l][a, e]:
+                continue
+            vir = 0 if d0 is None else min((k - d0) % 8, (d0 - k) % 8)
+            if vir > 2:
+                continue
+            if c in srcs and st not in par and c in SENS and k not in SENS[c]:
+                continue
+            if d0 is not None and k != d0 and (c in NOVIR or (l, a, e) in NOVIR):
+                continue
+            n = (l, a, e); ns = cle(n, k)
+            ng = gc + (1.414 if dx and dy else 1) * (1 if l == 0 else 5.) + (0, .8, 4)[vir] + (COUT[a, e] if l == 0 else 0.)
+            if ng < g.get(ns, 1e9):
+                g[ns] = ng; par[ns] = st; dd[ns] = k; heapq.heappush(Q, (ng + h(a, e), ns))
+        if Wv[i, j]:
+            n = (1 - l, i, j); ns = (n, None); ng = gc + cvia / G
+            if ng < g.get(ns, 1e9):
+                g[ns] = ng; par[ns] = st; dd[ns] = None; heapq.heappush(Q, (ng + h(i, j), ns))
+    return None
+
+
+def astar(srcs, but, L, Wv, cvia=4.):
+    """recherche classique d'abord (celle qui a donné ARM en 25,7 mm) ; si elle ne trouve rien, recherche qui
+    distingue le sens d'arrivée près des pastilles (U4.3 de PCMC consigne)"""
+    ch = astar_simple(srcs, but, L, Wv, cvia)
+    return ch if ch is not None else astar_sens(srcs, but, L, Wv, cvia)
 
 
 def pose(ch, net, w, via_fin=False):
@@ -461,7 +559,20 @@ def relie1(a, cibles, larg, dernier):
         for essai in range(15):
             ch = astar({k: v for k, v in s.items() if k not in interdits}, but - interdits, L, Wv)
             if not ch:
-                RAISON.append("aucun chemin (départs %d, arrivées %d)" % (len(s), len(but))); break
+                RAISON.append("aucun chemin (départs %d, arrivées %d)" % (len(s), len(but)))
+                if os.environ.get("DIAG"):
+                    vu_ = set(c for c in but if c[0] == 0); pile = list(vu_)
+                    while pile:
+                        l_, i_, j_ = pile.pop()
+                        for dx_, dy_ in DIRS:
+                            n_ = (0, i_ + dx_, j_ + dy_)
+                            if n_ not in vu_ and 0 <= n_[1] < nx and 0 <= n_[2] < ny and L[0][n_[1], n_[2]]:
+                                vu_.add(n_); pile.append(n_)
+                    pts = [xy(c[1], c[2]) for c in vu_]
+                    print("  DIAG %s w=%.2f : %d cases atteignables depuis la broche, x %.2f..%.2f y %.2f..%.2f, départs touchés %d"
+                          % (a, w, len(vu_), min(p[0] for p in pts), max(p[0] for p in pts), min(p[1] for p in pts), max(p[1] for p in pts),
+                             len([c for c in s if c in vu_])), flush=True)
+                break
             nv = pose(ch, net, w)
             if nv is not None:
                 journal.append("%s -> %s : %.2f mm, %d via" % (a, "/".join(cibles), w, nv)); return True
@@ -515,20 +626,58 @@ def a_un_via(a):
 
 
 rnd = random.Random(graine)
-for ic, cap in (("U24.8", "C27.1"), ("U24.7", "U24.8"), ("U23.8", "C26.1"), ("U23.7", "U23.8"), ("U21.8", "C25.1"), ("U25.5", "C29.1")):
-    meme_ci = ic.split(".")[0] == cap.split(".")[0]
-    # pont entre deux broches voisines d'un même CI : largeur signal (0,25 mm, la pastille fait 0,35 mm),
-    # comme le concepteur ; en 0,4 mm il déborde de la pastille et ferme le passage sous la broche voisine (ARM sous U23.7)
-    relie(ic, [cap], (.25,) if meme_ci else (.4, .25))
-for a in ("U24.4", "U23.4", "U21.2", "U21.4", "U25.3", "C25.2", "C26.2", "C27.2", "C29.2", "C30.2", "R38.2", "C25.1", "C29.1", "C26.1", "C27.1"):
-    if not a_un_via(a):
-        via_sortie(a)
+if not GARDE_VIAS:
+    for ic, cap in (("U24.8", "C27.1"), ("U24.7", "U24.8"), ("U23.8", "C26.1"), ("U23.7", "U23.8"), ("U21.8", "C25.1"), ("U25.5", "C29.1")):
+        meme_ci = ic.split(".")[0] == cap.split(".")[0]
+        # pont entre deux broches voisines d'un même CI : largeur signal (0,25 mm, la pastille fait 0,35 mm),
+        # comme le concepteur ; en 0,4 mm il déborde de la pastille et ferme le passage sous la broche voisine (ARM sous U23.7)
+        relie(ic, [cap], (.25,) if meme_ci else (.4, .25))
+    for a in ("U24.4", "U23.4", "U21.2", "U21.4", "U25.3", "C25.2", "C26.2", "C27.2", "C29.2", "C30.2", "R38.2", "C25.1", "C29.1", "C26.1", "C27.1"):
+        if not a_un_via(a):
+            via_sortie(a)
+else:
+    # vias du concepteur gardés : chaque broche de masse rejoint SON via (le plus proche encore libre) ;
+    # rail : condensateur -> via, puis broches du CI -> condensateur, la plus proche d'abord
+    d2 = lambda r, q: math.hypot(P2(pad_de(r).GetPosition())[0] - q[0], P2(pad_de(r).GetPosition())[1] - q[1])
+    vias_grp = [(court(v.GetNetname()), P2(v.GetPosition())) for v in (i.Cast() for i in grp.GetItems()) if v.GetClass() == "PCB_VIA"]
+    alim = {}
+    for r, f in sorted(FP.items()):
+        for p in f.Pads():
+            if court(p.GetNetname()) in ALIM:
+                alim.setdefault(court(p.GetNetname()), []).append(r + "." + p.GetNumber())
+    for n in sorted(alim, key=lambda n: (n in MASSES, n)):
+        vs_ = [q for k, q in vias_grp if k == n]
+        if n in MASSES:
+            libres = list(vs_)
+            for r in sorted(alim[n], key=lambda r: min([d2(r, q) for q in libres] or [1e9])):
+                if not libres:
+                    via_sortie(r); continue
+                q = min(libres, key=lambda q: d2(r, q)); libres.remove(q)
+                SEUL_VIA[0] = q; ok = relie(r, [], (.4, .25)); SEUL_VIA[0] = None
+                if not ok:
+                    journal.append("ÉCHEC %s : son via (%.2f, %.2f) n'est pas dans l'axe de la pastille, aucun via ajouté" % (r, q[0], q[1]))
+        else:
+            caps = [r for r in alim[n] if r.startswith("C")]; fait = []
+            for c_ in caps:
+                if vs_:
+                    SEUL_VIA[0] = min(vs_, key=lambda q: d2(c_, q)); relie(c_, [], (.4, .25)); SEUL_VIA[0] = None
+                else:
+                    via_sortie(c_)
+                fait.append(c_)
+            autres = [r for r in alim[n] if r not in caps]
+            while autres:
+                r = min(autres, key=lambda r: min([d2(r, P2(pad_de(c).GetPosition())) for c in fait] or [0])); autres.remove(r)
+                if fait:
+                    relie(r, list(fait), (.4, .25))
+                elif vs_:
+                    SEUL_VIA[0] = min(vs_, key=lambda q: d2(r, q)); relie(r, [], (.4, .25)); SEUL_VIA[0] = None
+                fait.append(r)
 exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "methode.py"), encoding="utf-8").read(), "methode.py", "exec"))
 SIG = {}
 for r, f in FP.items():
     for p in f.Pads():
         n = court(p.GetNetname())
-        if n not in ("GND", "RAIL_3V3_PRI") and not n.startswith("unconnected"):
+        if n not in ALIM and not n.startswith("unconnected"):
             SIG.setdefault(n, []).append(r + "." + p.GetNumber())
 SIG = {n: l for n, l in SIG.items() if len(l) > 1}
 ordre = ordre_signaux(SIG)
@@ -552,7 +701,7 @@ def d_obs(o, x, y):
 
 def libre_via(net, p):
     """un via (rayon 0,3) en p respecte l'isolement sur toutes les couches"""
-    return all(d_obs(o, *p) - .3 >= iso(net, o[1]) - 1e-6 for o in OBS if o[1] != net)
+    return all(d_obs(o, *p) - .3 >= iso_o(net, o) - 1e-6 for o in OBS if o[1] != net)
 
 
 def libre_piste(net, a, c, w):
@@ -563,7 +712,7 @@ def libre_piste(net, a, c, w):
         if RESERVE is not None and RESERVE[cel(x, y)]:
             return False                  # couloir négocié d'un net pas encore routé
         for o in OBS:
-            if o[1] != net and 0 in o[2] and d_obs(o, x, y) - w / 2 < iso(net, o[1]) - 1e-6:
+            if o[1] != net and 0 in o[2] and d_obs(o, x, y) - w / 2 < iso_o(net, o) - 1e-6:
                 return False
     return True
 
@@ -738,8 +887,8 @@ for t_ in segs:                 # bout qui touche une autre piste du même net s
                 defauts.append("bout hors axe %s en %s (%.3f mm de l'axe)" % (court(t_.GetNetname()), e, dd_))
 print("\n".join(journal))
 print("échecs", sum(j.startswith("ÉCHEC") for j in journal), "vias", len(vs), "segments", len(segs), "défauts", len(defauts))
-_ls = sum(mm(s.GetLength()) for s in segs if court(s.GetNetname()) not in ("GND", "RAIL_3V3_PRI"))
-_vs = sum(1 for v in vs if court(v.GetNetname()) not in ("GND", "RAIL_3V3_PRI"))
+_ls = sum(mm(s.GetLength()) for s in segs if court(s.GetNetname()) not in ALIM)
+_vs = sum(1 for v in vs if court(v.GetNetname()) not in ALIM)
 print("BILAN échecs %d vias_signaux %d défauts %d longueur_signaux %.2f" % (sum(j.startswith("ÉCHEC") for j in journal), _vs, len(defauts), _ls))
 for d in defauts:
     print("  DÉFAUT", d)

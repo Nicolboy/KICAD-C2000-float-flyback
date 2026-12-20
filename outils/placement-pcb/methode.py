@@ -444,7 +444,7 @@ def lignes_obstacles(netname, w, zone, genres=None):
     for o in OBS:
         if o[1] == netname or (genres and o[0] not in genres):
             continue
-        r = iso(netname, o[1]) + w / 2 + 1e-4
+        r = iso_o(netname, o) + w / 2 + 1e-4
         if o[0] == "pad":
             cx, cy, hw, hh = o[3], o[4], o[5], o[6]
             if not (x0 - 3 < cx < x1 + 3 and y0 - 3 < cy < y1 + 3):
