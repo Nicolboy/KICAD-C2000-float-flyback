@@ -46,7 +46,7 @@ def couloir(nom):
         for p in f.Pads():
             if court(p.GetNetname()) == nom:
                 q = P2(p.GetPosition()); pres |= np.hypot(XX - q[0], YY - q[1]) < float(os.environ.get("PEN_HORS_BROCHE", "0"))
-    for i in grp.GetItems():
+    for i in ITEMS():
         o = i.Cast()
         if o.GetClass() == "PCB_TRACK" and court(o.GetNetname()) == nom and o.GetLayer() == pcbnew.B_Cu:
             a_, c_ = P2(o.GetStart()), P2(o.GetEnd())
@@ -292,7 +292,7 @@ def route_net(nom):
     if nom in VARIANTES:
         if route_net0(nom):
             c_ = couloir(nom)
-            for i in [i.Cast() for i in grp.GetItems()]:
+            for i in [i.Cast() for i in ITEMS()]:
                 if i.GetClass() in ("PCB_TRACK", "PCB_VIA") and court(i.GetNetname()) == nom:
                     grp.RemoveItem(i); b.Delete(i)
             PEN[c_] += 4.
@@ -310,7 +310,7 @@ def route_net0(nom):
     if autres:
         RESERVE = np.logical_or.reduce(autres)
         COUT[:] += np.where(RESERVE, POIDS_RESERVE, 0.)
-    avant = {i.Cast().m_Uuid.AsString() for i in grp.GetItems()}
+    avant = {i.Cast().m_Uuid.AsString() for i in ITEMS()}
     for sans_via in (True, False):
         if sans_via:
             SANS_VIA_FORCE.add(nom)
@@ -332,7 +332,7 @@ def route_net0(nom):
                         break
                     print("  " + journal[-1], flush=True)
             return True
-        for i in [i.Cast() for i in grp.GetItems()]:
+        for i in [i.Cast() for i in ITEMS()]:
             if i.m_Uuid.AsString() not in avant and i.GetClass() in ("PCB_TRACK", "PCB_VIA") and court(i.GetNetname()) == nom:
                 grp.RemoveItem(i); b.Delete(i)
     journal.append("ÉCHEC %s" % nom); return False
@@ -368,7 +368,7 @@ def coude_court(nets):
     if not REGLES_CI:
         return False
     OBS = obstacles()
-    segs = [i.Cast() for i in grp.GetItems() if i.Cast().GetClass() == "PCB_TRACK" and court(i.Cast().GetNetname()) in nets
+    segs = [i.Cast() for i in ITEMS() if i.Cast().GetClass() == "PCB_TRACK" and court(i.Cast().GetNetname()) in nets
             and i.Cast().GetLayer() == pcbnew.B_Cu]
     def autres(s, e):
         return [o for o in segs if o is not s and o.GetNetCode() == s.GetNetCode() and e in (P2(o.GetStart()), P2(o.GetEnd()))]
@@ -417,9 +417,9 @@ def chanfrein(nets):
     """jamais d'angle droit : un coin à 90° reçoit un chanfrein à 45°, en gardant au moins 0,3 mm de chaque côté"""
     global OBS
     OBS = obstacles()
-    segs = [i.Cast() for i in grp.GetItems() if i.Cast().GetClass() == "PCB_TRACK" and court(i.Cast().GetNetname()) in nets
+    segs = [i.Cast() for i in ITEMS() if i.Cast().GetClass() == "PCB_TRACK" and court(i.Cast().GetNetname()) in nets
             and i.Cast().GetLayer() == pcbnew.B_Cu]
-    fixes = {P2(v.GetPosition()) for v in (i.Cast() for i in grp.GetItems()) if v.GetClass() == "PCB_VIA"}
+    fixes = {P2(v.GetPosition()) for v in (i.Cast() for i in ITEMS()) if v.GetClass() == "PCB_VIA"}
     fixes |= {P2(p.GetPosition()) for f in FP.values() for p in f.Pads()}
     bouts = {}
     for s in segs:
@@ -498,9 +498,9 @@ def tendre(nets, arcs=True):
     global OBS
     OBS = obstacles()
     uid = lambda o: o.m_Uuid.AsString()
-    segs = [i.Cast() for i in grp.GetItems() if i.Cast().GetClass() == "PCB_TRACK" and court(i.Cast().GetNetname()) in nets
+    segs = [i.Cast() for i in ITEMS() if i.Cast().GetClass() == "PCB_TRACK" and court(i.Cast().GetNetname()) in nets
             and i.Cast().GetLayer() == pcbnew.B_Cu]
-    fixes = {P2(v.GetPosition()) for v in (i.Cast() for i in grp.GetItems()) if v.GetClass() == "PCB_VIA"}
+    fixes = {P2(v.GetPosition()) for v in (i.Cast() for i in ITEMS()) if v.GetClass() == "PCB_VIA"}
     fixes |= {P2(p.GetPosition()) for f in FP.values() for p in f.Pads()}
     def porte_T(s):            # un autre bout s'appuie au milieu de s : on ne touche pas à s
         a, c = P2(s.GetStart()), P2(s.GetEnd())
@@ -703,9 +703,9 @@ def glisse(netname, plaquer=False):
     global OBS
     OBS = obstacles()
     uid = lambda o: o.m_Uuid.AsString()
-    segs = [i.Cast() for i in grp.GetItems() if i.Cast().GetClass() == "PCB_TRACK" and court(i.Cast().GetNetname()) == netname
+    segs = [i.Cast() for i in ITEMS() if i.Cast().GetClass() == "PCB_TRACK" and court(i.Cast().GetNetname()) == netname
             and i.Cast().GetLayer() == pcbnew.B_Cu]
-    fixes = {P2(v.GetPosition()) for v in (i.Cast() for i in grp.GetItems()) if v.GetClass() == "PCB_VIA"}
+    fixes = {P2(v.GetPosition()) for v in (i.Cast() for i in ITEMS()) if v.GetClass() == "PCB_VIA"}
     fixes |= {P2(p.GetPosition()) for f in FP.values() for p in f.Pads()}
     voisins = lambda e, s: [o for o in segs if uid(o) != uid(s) and e in (P2(o.GetStart()), P2(o.GetEnd()))]
     autre = lambda o, e: P2(o.GetEnd()) if P2(o.GetStart()) == e else P2(o.GetStart())

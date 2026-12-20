@@ -25,14 +25,29 @@ REPRISE = os.environ.get("REPRISE") == "1"           # finition seule d'un routa
 ALIM = {"GND", "RAIL_3V3_PRI", "GND_CTRL", "3V3_ISO"}
 MASSES = {"GND", "GND_CTRL"}
 grp = [x for x in b.Groups() if x.GetName() == GROUPE][0]
-FP = {i.Cast().GetReference(): i.Cast() for i in grp.GetItems() if i.Type() == pcbnew.PCB_FOOTPRINT_T}
+def ITEMS():
+    """éléments du groupe dans un ordre FIXE : KiCad les rend dans un ordre qui change d'un lancement à l'autre
+    (ARM 25,7 ou 30,7 mm selon le lancement, 2026-12-20)"""
+    def cle(i):
+        o = i.Cast(); c = o.GetClass()
+        if c == "FOOTPRINT":
+            return (0, o.GetReference(), 0, 0, 0, 0)
+        if c in ("PCB_TRACK", "PCB_ARC", "PCB_VIA"):
+            s, e = o.GetStart(), o.GetEnd()
+            return (1 if c != "PCB_VIA" else 2, o.GetNetname(), min((s.x, s.y), (e.x, e.y)), max((s.x, s.y), (e.x, e.y)),
+                    0 if c == "PCB_VIA" else o.GetWidth(), 0 if c == "PCB_VIA" else o.GetLayer())    # PCB_VIA.GetWidth() sans couche : alerte wx
+        return (3, c, o.GetPosition().x, o.GetPosition().y, 0, 0)
+    return sorted(list(grp.GetItems()), key=cle)
+
+
+FP = {i.Cast().GetReference(): i.Cast() for i in ITEMS() if i.Type() == pcbnew.PCB_FOOTPRINT_T}
 G = float(os.environ.get("PAS", ".1"))       # pas de la grille de recherche (0,05 mm pour un placement à 0,05)
 GN = int(G * NM)
 LAY = (pcbnew.B_Cu, pcbnew.In2_Cu)
 defauts = []
 
 # ---------------------------------------------------------------- 0. on repart de zéro
-for i in [i.Cast() for i in grp.GetItems()]:
+for i in [i.Cast() for i in ITEMS()]:
     if REPRISE:
         break
     if i.GetClass() == "PCB_TRACK" or (i.GetClass() == "PCB_VIA" and not GARDE_VIAS):
@@ -804,7 +819,7 @@ else:
     # vias du concepteur gardés : chaque broche de masse rejoint SON via (le plus proche encore libre) ;
     # rail : condensateur -> via, puis broches du CI -> condensateur, la plus proche d'abord
     d2 = lambda r, q: math.hypot(P2(pad_de(r).GetPosition())[0] - q[0], P2(pad_de(r).GetPosition())[1] - q[1])
-    vias_grp = [(court(v.GetNetname()), P2(v.GetPosition())) for v in (i.Cast() for i in grp.GetItems()) if v.GetClass() == "PCB_VIA"]
+    vias_grp = [(court(v.GetNetname()), P2(v.GetPosition())) for v in (i.Cast() for i in ITEMS()) if v.GetClass() == "PCB_VIA"]
     alim = {}
     for r, f in sorted(FP.items()):
         for p in f.Pads():
@@ -870,9 +885,9 @@ print("ordre des signaux :", ordre)
 MARGE = 0.       # au pas de 0,5 mm la réserve bloque le centre des pastilles ; l'isolement réel (0,2 mm) reste exigé
 # ---------------------------------------------------------------- 6. finition
 def finition():
-    segs = [i.Cast() for i in grp.GetItems() if i.Cast().GetClass() == "PCB_TRACK"]
+    segs = [i.Cast() for i in ITEMS() if i.Cast().GetClass() == "PCB_TRACK"]
     T2 = lambda v: (v.x, v.y)
-    fixes = {T2(v.GetPosition()) for v in (i.Cast() for i in grp.GetItems()) if v.GetClass() == "PCB_VIA"}
+    fixes = {T2(v.GetPosition()) for v in (i.Cast() for i in ITEMS()) if v.GetClass() == "PCB_VIA"}
     fixes |= {T2(p.GetPosition()) for f in FP.values() for p in f.Pads()}
     uid = lambda o: o.m_Uuid.AsString()
     def voisin(s, e):
@@ -920,8 +935,8 @@ while finition():
 def petits():
     global OBS
     OBS = obstacles()
-    segs = [i.Cast() for i in grp.GetItems() if i.Cast().GetClass() == "PCB_TRACK"]
-    vias = [i.Cast() for i in grp.GetItems() if i.Cast().GetClass() == "PCB_VIA"]
+    segs = [i.Cast() for i in ITEMS() if i.Cast().GetClass() == "PCB_TRACK"]
+    vias = [i.Cast() for i in ITEMS() if i.Cast().GetClass() == "PCB_VIA"]
     uid = lambda o: o.m_Uuid.AsString()
     T2 = lambda v: (v.x, v.y)
     sur = lambda e, s: [o for o in segs if uid(o) != uid(s) and o.GetNetCode() == s.GetNetCode() and o.GetLayer() == s.GetLayer()
@@ -995,8 +1010,8 @@ ALIM_GRP = sorted({court(p.GetNetname()) for f in FP.values() for p in f.Pads()}
 if not os.environ.get("SANS_FINITION"): finir(list(SIG) + ALIM_GRP)      # alimentations comprises (pont U4.3-U4.1)
 
 # ---------------------------------------------------------------- 7. contrôle
-segs = [i.Cast() for i in grp.GetItems() if i.Cast().GetClass() == "PCB_TRACK"]
-vs = [i.Cast() for i in grp.GetItems() if i.Cast().GetClass() == "PCB_VIA"]
+segs = [i.Cast() for i in ITEMS() if i.Cast().GetClass() == "PCB_TRACK"]
+vs = [i.Cast() for i in ITEMS() if i.Cast().GetClass() == "PCB_VIA"]
 pads = [p for f in FP.values() for p in f.Pads()]
 for t in segs:
     a, c = P2(t.GetStart()), P2(t.GetEnd())
