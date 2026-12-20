@@ -1,0 +1,738 @@
+"""Routeur du groupe « Défaut franc », version qui pose juste du premier coup.
+
+Règles (corrections de l'utilisateur, 2026-12-20) :
+- chaque piste se raccorde au CENTRE exact des pastilles et des vias ;
+- segments exactement à 0, 45 ou 90° ; aucun segment de moins de 0,1 mm, ni caché ;
+- composants calés sur la grille de routage (décalage de 0,05 mm au plus) pour que
+  leurs pastilles tombent sur la grille ; sinon le tracé absorbe l'écart dans un coude.
+Couches : B.Cu d'abord, In2.Cu en saut court.
+
+Usage : df2.py entree sortie [graine]   (les pistes et vias du groupe sont refaits)"""
+import sys, math, heapq, random, os
+import numpy as np
+import pcbnew
+
+src, dst = sys.argv[1:3]
+graine = int(sys.argv[3]) if len(sys.argv) > 3 else 0
+b = pcbnew.LoadBoard(src)
+mm = lambda v: pcbnew.ToMM(v)
+NM = 1e6
+V = lambda x, y: pcbnew.VECTOR2I(int(round(float(x) * NM)), int(round(float(y) * NM)))
+court = lambda n: n.split("/")[-1]
+grp = [x for x in b.Groups() if x.GetName() == "Défaut franc"][0]
+FP = {i.Cast().GetReference(): i.Cast() for i in grp.GetItems() if i.Type() == pcbnew.PCB_FOOTPRINT_T}
+G = .1
+GN = int(G * NM)
+LAY = (pcbnew.B_Cu, pcbnew.In2_Cu)
+defauts = []
+
+# ---------------------------------------------------------------- 0. on repart de zéro
+for i in [i.Cast() for i in grp.GetItems()]:
+    if i.GetClass() in ("PCB_TRACK", "PCB_VIA"):
+        grp.RemoveItem(i); b.Delete(i)
+
+# ---------------------------------------------------------------- 1. composants sur la grille
+surg = lambda v: v % GN == 0
+deplaces = {}
+for r, f in sorted(FP.items()):
+    pads = [p for p in f.Pads() if not court(p.GetNetname()).startswith("unconnected")]
+    best = None
+    def cand(vals):
+        s = {0}
+        for v in vals:
+            r = v % GN
+            s |= {-r, GN - r}
+        return [d for d in s if abs(d) <= GN // 2]
+    for dx in cand([p.GetPosition().x for p in pads]):
+        for dy in cand([p.GetPosition().y for p in pads]):
+            poids = lambda p: 1 if court(p.GetNetname()) in ("GND", "RAIL_3V3_PRI") else 3
+            hors = sum(poids(p) * ((not surg(p.GetPosition().x + dx)) + (not surg(p.GetPosition().y + dy))
+                                   + 10 * ((not surg(p.GetPosition().x + dx)) and (not surg(p.GetPosition().y + dy)))) for p in pads)
+            cle = (hors, abs(dx) + abs(dy))
+            if best is None or cle < best[0]:
+                best = (cle, dx, dy)
+    _, dx, dy = best
+    if dx or dy:
+        f.Move(pcbnew.VECTOR2I(dx, dy)); deplaces[r] = (round(dx / NM, 4), round(dy / NM, 4))
+    hors = [p.GetNumber() for p in pads if not (surg(p.GetPosition().x) and surg(p.GetPosition().y))]
+    if hors:
+        print("  %s : pastilles hors grille %s" % (r, hors))
+print("composants décalés (mm) :", deplaces)
+
+# ---------------------------------------------------------------- 2. grille et obstacles
+bb = grp.GetBoundingBox()
+X0 = math.floor((mm(bb.GetLeft()) - 4) / G) * G; Y0 = math.floor((mm(bb.GetTop()) - 4) / G) * G
+X1, Y1 = mm(bb.GetRight()) + 4, mm(bb.GetBottom()) + 4
+nx, ny = int((X1 - X0) / G) + 1, int((Y1 - Y0) / G) + 1
+XX, YY = np.meshgrid(X0 + np.arange(nx) * G, Y0 + np.arange(ny) * G, indexing="ij")
+EPS = 1e-4
+MARGE = .03                      # réserve pour l'ajustement final des coudes
+CTRL = {"3V3_ISO", "GND_CTRL", "PWM_consigne", "VREF_ADC"}
+iso = lambda a, c: 0 if a == c else (4.02 if (a in CTRL) != (c in CTRL) else .2)
+dans = lambda x, y: X0 - 2 < x < X1 + 2 and Y0 - 2 < y < Y1 + 2
+cel = lambda x, y: (int(round((x - X0) / G)), int(round((y - Y0) / G)))
+xy = lambda i, j: (round(X0 + i * G, 4), round(Y0 + j * G, 4))
+P2 = lambda v: (mm(v.x), mm(v.y))
+COUT = np.zeros((nx, ny))       # surcoût par case (B.Cu) : abords des broches des nets pas encore routés
+
+
+def obstacles():
+    O = []
+    for f in b.GetFootprints():
+        for p in f.Pads():
+            q = p.GetPosition()
+            if not dans(mm(q.x), mm(q.y)):
+                continue
+            s = p.GetBoundingBox()
+            lay = [i for i, l in enumerate(LAY) if p.IsOnLayer(l)]
+            if p.GetAttribute() == pcbnew.PAD_ATTRIB_PTH:
+                lay = [0, 1]
+            O.append(("pad", court(p.GetNetname()), lay, mm(q.x), mm(q.y), mm(s.GetWidth()) / 2, mm(s.GetHeight()) / 2,
+                      f.GetReference() + "." + p.GetNumber()))
+    for t in b.GetTracks():
+        a, c = t.GetStart(), t.GetEnd()
+        if not (dans(mm(a.x), mm(a.y)) or dans(mm(c.x), mm(c.y))):
+            continue
+        if t.Type() == pcbnew.PCB_VIA_T:
+            O.append(("via", court(t.GetNetname()), [0, 1], mm(a.x), mm(a.y), mm(t.GetWidth(pcbnew.F_Cu)) / 2))
+        elif t.GetLayer() in LAY:
+            O.append(("seg", court(t.GetNetname()), [LAY.index(t.GetLayer())], mm(a.x), mm(a.y), mm(c.x), mm(c.y), mm(t.GetWidth()) / 2))
+        elif t.GetLayer() in (pcbnew.F_Cu, pcbnew.In1_Cu):
+            O.append(("seg", court(t.GetNetname()), [], mm(a.x), mm(a.y), mm(c.x), mm(c.y), mm(t.GetWidth()) / 2))
+    return O
+
+
+def dist(o, h=None):
+    if o[0] == "pad":
+        return np.hypot(np.maximum(abs(XX - o[3]) - o[5], 0), np.maximum(abs(YY - o[4]) - o[6], 0))
+    if o[0] == "via":
+        return np.maximum(np.hypot(XX - o[3], YY - o[4]) - (o[5] if h is None else h), 0)
+    x1, y1, x2, y2 = o[3:7]; hh = o[7] if h is None else h
+    L = (x2 - x1) ** 2 + (y2 - y1) ** 2
+    u = np.clip(((XX - x1) * (x2 - x1) + (YY - y1) * (y2 - y1)) / L, 0, 1) if L else 0
+    return np.maximum(np.hypot(XX - x1 - u * (x2 - x1), YY - y1 - u * (y2 - y1)) - hh, 0)
+
+
+def piste(net, a, c, w, l=0):
+    t = pcbnew.PCB_TRACK(b); t.SetStart(V(*a)); t.SetEnd(V(*c)); t.SetWidth(int(round(w * NM)))
+    t.SetLayer(LAY[l]); t.SetNet(net); b.Add(t); grp.AddItem(t); return t
+
+
+def via(net, p):
+    v = pcbnew.PCB_VIA(b); v.SetPosition(V(*p)); v.SetWidth(int(.6 * NM)); v.SetDrill(int(.3 * NM))
+    v.SetNet(net); b.Add(v); grp.AddItem(v); return v
+
+
+def pad_de(rn):
+    r, n = rn.split(".")
+    return [p for p in FP[r].Pads() if p.GetNumber() == n][0]
+
+
+# ---------------------------------------------------------------- 3. géométrie exacte
+DIRS = [(1, 0), (1, 1), (0, 1), (-1, 1), (-1, 0), (-1, -1), (0, -1), (1, -1)]
+
+
+def exact(a, c):
+    dx, dy = round((c[0] - a[0]) * NM), round((c[1] - a[1]) * NM)
+    return dx == 0 or dy == 0 or abs(dx) == abs(dy)
+
+
+def inter(p, d, q, e):
+    den = d[0] * e[1] - d[1] * e[0]
+    if den == 0:
+        return None
+    t = ((q[0] - p[0]) * e[1] - (q[1] - p[1]) * e[0]) / den
+    return (round(p[0] + t * d[0], 6), round(p[1] + t * d[1], 6))
+
+
+def direction(a, c):
+    return DIRS[round(math.atan2(c[1] - a[1], c[0] - a[0]) / (math.pi / 4)) % 8]
+
+
+RAISON = []
+
+
+def ajuste(pts, A, B, glisseA=None, glisseB=None):
+    """polyligne aux angles exacts de A à B, en suivant les directions de pts (chemin de grille).
+    glisseA/glisseB : direction de la piste sur laquelle le bout peut glisser (piquage en T)."""
+    Q = [pts[0]]; D = []
+    for i in range(len(pts) - 1):
+        d = direction(pts[i], pts[i + 1])
+        if D and D[-1] == d:
+            Q[-1] = pts[i + 1]
+        else:
+            D.append(d); Q.append(pts[i + 1])
+    n = len(D)
+    if n == 1:
+        if exact(A, B):
+            return [A, B]
+        if glisseA:
+            A2 = inter(B, D[0], A, glisseA)
+            if A2 and math.hypot(A2[0] - A[0], A2[1] - A[1]) < .15:
+                return [A2, B]
+        if glisseB:
+            B2 = inter(A, D[0], B, glisseB)
+            if B2 and math.hypot(B2[0] - B[0], B2[1] - B[1]) < .15:
+                return [A, B2]
+        RAISON.append("droit non aligné %s -> %s" % (A, B)); return None
+    Vt = [A]
+    if glisseA and not exact(A, Q[1]) and len(D) >= 1:
+        pass
+    for i in range(n - 2):
+        v = inter(Vt[-1], D[i], Q[i + 1], D[i + 1])
+        if v is None:
+            return None
+        Vt.append(v)
+    v = inter(Vt[-1], D[n - 2], B, D[n - 1])
+    if v is None:
+        return None
+    Vt += [v, B]
+    for i in range(n):
+        dx, dy = Vt[i + 1][0] - Vt[i][0], Vt[i + 1][1] - Vt[i][1]
+        if dx * D[i][0] + dy * D[i][1] < -1e-9 or not exact(Vt[i], Vt[i + 1]):
+            RAISON.append("sens inversé %s" % (Vt,)); return None
+    for v, o in zip(Vt[1:-1], Q[1:-1]):
+        if math.hypot(v[0] - o[0], v[1] - o[1]) > .3:
+            RAISON.append("coude déplacé de %.2f" % math.hypot(v[0] - o[0], v[1] - o[1])); return None
+    out = [Vt[0]]
+    for v in Vt[1:]:
+        if math.hypot(v[0] - out[-1][0], v[1] - out[-1][1]) > 1e-6:
+            out.append(v)
+    return out
+
+
+# ---------------------------------------------------------------- 4. sorties des broches au pas de 0,5 mm
+FIN = {}
+_cpt = {}
+for _f in FP.values():
+    for _p in _f.Pads():
+        _cpt[court(_p.GetNetname())] = _cpt.get(court(_p.GetNetname()), 0) + 1
+for r in ("U21", "U23", "U24"):
+    f = FP[r]; c = P2(f.GetPosition())
+    for p in f.Pads():
+        n = court(p.GetNetname())
+        if n not in ("GND", "RAIL_3V3_PRI"):       # signaux : départ libre du centre de la pastille (méthode du 2026-12-20)
+            continue
+        px, py = P2(p.GetPosition()); s = p.GetBoundingBox(); w, h = mm(s.GetWidth()) / 2, mm(s.GetHeight()) / 2
+        if w > h:
+            d = (1 if px > c[0] else -1, 0); L = w
+        else:
+            d = (0, 1 if py > c[1] else -1); L = h
+        k = math.ceil((L + .3) / G - 1e-9) * G
+        e = (round(px + d[0] * k, 4), round(py + d[1] * k, 4))
+        piste(p.GetNet(), (px, py), e, .25)
+        FIN[r + "." + p.GetNumber()] = e
+
+
+# ---------------------------------------------------------------- 5. recherche de chemin
+SENS = {}       # cellule de pastille hors grille -> directions permises pour en partir ou y arriver
+STRICT = [True] # abord imposé par l'axe aligné sur la grille (premier essai)
+def masques(net, hw):
+    O = obstacles(); L = [np.ones((nx, ny), bool) for _ in (0, 1)]; Wv = np.ones((nx, ny), bool); cu = []
+    for o in O:
+        D = dist(o)
+        if o[1] != net:
+            for l in o[2]:
+                L[l] &= D >= iso(net, o[1]) + hw + MARGE - EPS
+            Wv &= D >= iso(net, o[1]) + .3 - EPS
+        else:
+            cu.append(o)
+            if o[0] == "pad":
+                Wv &= D >= .35
+    for o in cu:
+        if o[0] == "via":
+            Wv &= np.hypot(XX - o[3], YY - o[4]) >= .9
+    if net in SANS_VIA_FORCE:                       # premier essai d'un signal : B.Cu seul
+        L[1][:] = False; Wv[:] = False
+    return L, Wv, cu
+
+
+SANS_VIA_FORCE = set()
+NOVIR = set()   # cellules sous une pastille de départ ou d'arrivée : on y va tout droit
+
+
+def cible(rn, L, hw):
+    """cellules d'arrivée sur une broche : la sortie, le centre s'il est sur la grille, sinon l'intérieur"""
+    if rn not in FIN:
+        p0 = pad_de(rn)
+        for l in (0,):
+            for i, j in np.argwhere(np.ones((nx, ny), bool) & (abs(XX - mm(p0.GetPosition().x)) <= mm(p0.GetBoundingBox().GetWidth()) / 2 + 1e-6)
+                                    & (abs(YY - mm(p0.GetPosition().y)) <= mm(p0.GetBoundingBox().GetHeight()) / 2 + 1e-6)):
+                if p0.HitTest(V(*xy(int(i), int(j)))):
+                    NOVIR.add((l, int(i), int(j)))
+    if rn in FIN:      # le bout de la sortie est déjà une piste posée : toujours un départ valable
+        i, j = cel(*FIN[rn])
+        return {(0, i, j)}
+    p = pad_de(rn); px, py = P2(p.GetPosition()); i, j = cel(px, py)
+    if abs(XX[i, j] - px) < 1e-6 and abs(YY[i, j] - py) < 1e-6:
+        return {(0, i, j)} if L[0][i, j] else set()
+    s = p.GetBoundingBox(); w, h = mm(s.GetWidth()) / 2, mm(s.GetHeight()) / 2
+    m = (abs(XX - px) <= max(w - hw, .05) + EPS) & (abs(YY - py) <= max(h - hw, .05) + EPS)
+    xok, yok = abs((px - X0) / G - round((px - X0) / G)) < 1e-6, abs((py - Y0) / G - round((py - Y0) / G)) < 1e-6
+    dirs = None
+    if STRICT[0] and xok:      # centre décalé en y seulement : abord vertical, sur la colonne du centre
+        m &= abs(XX - px) < 1e-6; dirs = {2, 6}
+    elif STRICT[0] and yok:    # décalé en x seulement : abord horizontal, sur la ligne du centre
+        m &= abs(YY - py) < 1e-6; dirs = {0, 4}
+    cs = {(0, int(i), int(j)) for i, j in np.argwhere(m & L[0]) if p.HitTest(V(*xy(int(i), int(j))))}
+    if dirs:
+        for c in cs:
+            SENS[c] = dirs
+    return cs
+
+
+def sources(cu, L, broches):
+    """points de départ : cuivre déjà posé du net, sur l'AXE des pistes, au centre des vias et des pastilles"""
+    s = {}
+    for o in cu:
+        if o[0] == "pad":
+            if o[7] not in broches:
+                continue
+            for c in cible(o[7], L, .125):
+                s[c] = 0.
+        elif o[0] == "via":
+            i, j = cel(o[3], o[4])
+            if abs(XX[i, j] - o[3]) < 1e-6 and abs(YY[i, j] - o[4]) < 1e-6:
+                for l in (0, 1):
+                    if L[l][i, j]:
+                        s[(l, i, j)] = 0.
+        else:
+            if not lie_a(o, broches):
+                continue
+            D = dist(o, h=0)
+            for l in o[2]:
+                for i, j in np.argwhere((D <= 1e-6) & L[l]):
+                    s[(l, int(i), int(j))] = 0.
+    return s
+
+
+EXCLU = set()
+
+
+def lie_a(o, broches):
+    """la piste o peut servir de départ : pas le tronçon de sortie de la broche qu'on cherche à relier"""
+    return not any(math.hypot(x - e[0], y - e[1]) < 1e-6 for x, y in ((o[3], o[4]), (o[5], o[6])) for e in EXCLU)
+
+
+def ancre(pt, net, l):
+    """point exact de raccordement d'un bout de chemin posé en pt (couche l)"""
+    for v in b.GetTracks():
+        if v.Type() == pcbnew.PCB_VIA_T and v.GetNetCode() == net and v.HitTest(V(*pt)):
+            return P2(v.GetPosition()), None
+    for f in FP.values():
+        for p in f.Pads():
+            if p.GetNetCode() == net and p.IsOnLayer(LAY[l]) and p.HitTest(V(*pt)):
+                rn = f.GetReference() + "." + p.GetNumber()
+                if rn in FIN and math.hypot(FIN[rn][0] - pt[0], FIN[rn][1] - pt[1]) < 1e-6:
+                    return pt, None
+                return P2(p.GetPosition()), None
+    for t in b.GetTracks():
+        if t.Type() == pcbnew.PCB_TRACE_T and t.GetNetCode() == net and t.GetLayer() == LAY[l]:
+            a, c = P2(t.GetStart()), P2(t.GetEnd())
+            for e in (a, c):
+                if math.hypot(e[0] - pt[0], e[1] - pt[1]) < 1e-6:
+                    return e, None
+            dx, dy = c[0] - a[0], c[1] - a[1]; LL = dx * dx + dy * dy
+            if LL:
+                u = ((pt[0] - a[0]) * dx + (pt[1] - a[1]) * dy) / LL
+                if 0 < u < 1 and math.hypot(a[0] + u * dx - pt[0], a[1] + u * dy - pt[1]) < 1e-6:
+                    return pt, direction(a, c)
+    return pt, None
+
+
+def astar(srcs, but, L, Wv, cvia=4.):
+    if not srcs or not but:
+        return None
+    if isinstance(but, set):
+        bx = [c[1] for c in but]; by = [c[2] for c in but]; x1, x2, y1, y2 = min(bx), max(bx), min(by), max(by)
+        h = lambda i, j: (lambda a, c: max(a, c) + .414 * min(a, c))(max(x1 - i, i - x2, 0), max(y1 - j, j - y2, 0))
+        fin = lambda c: c in but
+    else:
+        h = lambda i, j: 0; fin = but
+    g = dict(srcs); par = {}; dd = {}; Q = [(v + h(c[1], c[2]), c) for c, v in srcs.items()]; heapq.heapify(Q); vu = set()
+    while Q:
+        f, c = heapq.heappop(Q)
+        if c in vu:
+            continue
+        vu.add(c)
+        if fin(c) and (c not in SENS or dd.get(c) is None or dd[c] in SENS[c] or c in srcs):
+            ch = [c]
+            while c in par:
+                c = par[c]; ch.append(c)
+            return ch[::-1]
+        l, i, j = c; d0 = dd.get(c); gc = g[c]
+        for k, (dx, dy) in enumerate(DIRS):
+            a, e = i + dx, j + dy
+            if not (0 <= a < nx and 0 <= e < ny) or not L[l][a, e]:
+                continue
+            vir = 0 if d0 is None else min((k - d0) % 8, (d0 - k) % 8)
+            if vir > 2:
+                continue
+            if c in srcs and c not in par and c in SENS and k not in SENS[c]:
+                continue
+            if d0 is not None and k != d0 and (c in NOVIR or (l, a, e) in NOVIR):
+                continue
+            n = (l, a, e); ng = gc + (1.414 if dx and dy else 1) * (1 if l == 0 else 5.) + (0, .8, 4)[vir] + (COUT[a, e] if l == 0 else 0.)
+            if ng < g.get(n, 1e9):
+                g[n] = ng; par[n] = c; dd[n] = k; heapq.heappush(Q, (ng + h(a, e), n))
+        if Wv[i, j]:
+            n = (1 - l, i, j); ng = gc + cvia / G
+            if ng < g.get(n, 1e9):
+                g[n] = ng; par[n] = c; dd.pop(n, None); heapq.heappush(Q, (ng + h(i, j), n))
+    return None
+
+
+def pose(ch, net, w, via_fin=False):
+    """pose le chemin de grille ch en géométrie exacte ; renvoie le nombre de vias, ou None si impossible"""
+    runs = [[ch[0]]]
+    for c in ch[1:]:
+        if c[0] != runs[-1][-1][0]:
+            runs.append([c])
+        else:
+            runs[-1].append(c)
+    plans = []
+    for k, run in enumerate(runs):
+        l = run[0][0]; pts = [xy(c[1], c[2]) for c in run]
+        if len(pts) == 1:
+            continue
+        if k == 0:
+            A, gA = ancre(pts[0], net.GetNetCode(), l)
+        else:
+            A, gA = pts[0], None                       # via posé par ce chemin, sur la grille
+        if k == len(runs) - 1 and not via_fin:
+            B, gB = ancre(pts[-1], net.GetNetCode(), l)
+        else:
+            B, gB = pts[-1], None
+        poly = ajuste(pts, A, B, gA, gB)
+        if poly is None and via_fin and k == len(runs) - 1:
+            # bout libre : le via de sortie se place dans l'axe
+            d = direction(pts[0], pts[-1]) if len(pts) > 1 else (1, 0)
+            for cand in (pts[-1], pts[-2] if len(pts) > 2 else pts[-1]):
+                t = ((cand[0] - A[0]) * d[0] + (cand[1] - A[1]) * d[1]) / (d[0] ** 2 + d[1] ** 2)
+                B2 = (round(A[0] + t * d[0], 6), round(A[1] + t * d[1], 6))
+                if math.hypot(B2[0] - B[0], B2[1] - B[1]) < .15 and exact(A, B2):
+                    poly = [A, B2]; break
+        if poly is None:
+            return None
+        plans.append((l, poly))
+    for i in range(len(plans) - 1):
+        if plans[i][1][-1] != plans[i + 1][1][0]:
+            return None
+    nv = 0
+    for i, (l, poly) in enumerate(plans):
+        for a, c in zip(poly, poly[1:]):
+            piste(net, a, c, w, l)
+        if i < len(plans) - 1:
+            via(net, poly[-1]); nv += 1
+    if via_fin:
+        via(net, plans[-1][1][-1]); nv += 1
+    return nv
+
+
+journal = []
+
+
+def relie(a, cibles, larg):
+    for mode in (True, False):
+        STRICT[0] = mode
+        if relie1(a, cibles, larg, dernier=not mode):
+            STRICT[0] = True; return True
+    STRICT[0] = True; return False
+
+
+def relie1(a, cibles, larg, dernier):
+    net = pad_de(a).GetNet(); nom = court(net.GetNetname())
+    for w in larg:
+        SENS.clear(); EXCLU.clear(); NOVIR.clear()
+        for f in FP.values():                      # sorties des broches pas encore reliées : exclues
+            for p in f.Pads():
+                rn = f.GetReference() + "." + p.GetNumber()
+                if p.GetNetCode() == net.GetNetCode() and rn not in cibles:
+                    EXCLU.add(P2(p.GetPosition()))
+                    if rn in FIN:
+                        EXCLU.add(FIN[rn])
+        L, Wv, cu = masques(nom, w / 2)
+        s = sources(cu, L, set(cibles))
+        but0 = cible(a, L, w / 2)
+        s = {k: v for k, v in s.items() if k not in but0}
+        but = cible(a, L, w / 2)
+        interdits = set()
+        RAISON.clear()
+        for essai in range(15):
+            ch = astar({k: v for k, v in s.items() if k not in interdits}, but - interdits, L, Wv)
+            if not ch:
+                RAISON.append("aucun chemin (départs %d, arrivées %d)" % (len(s), len(but))); break
+            nv = pose(ch, net, w)
+            if nv is not None:
+                journal.append("%s -> %s : %.2f mm, %d via" % (a, "/".join(cibles), w, nv)); return True
+            interdits.add(ch[0]); interdits.add(ch[-1])
+    if dernier:
+        journal.append("ÉCHEC %s -> %s  {%s}  [%s]" % (a, "/".join(cibles), nom, " | ".join(RAISON[-4:])))
+    return False
+
+
+def via_sortie(a, w=.4):
+    p = pad_de(a); net = p.GetNet(); nom = court(net.GetNetname()); px, py = P2(p.GetPosition())
+    for w in ((.25,) if a in FIN else (w, .25)):
+        SENS.clear(); NOVIR.clear()
+        L, Wv, cu = masques(nom, w / 2)
+        but = cible(a, L, w / 2)
+        if not but:
+            continue
+        s = {c: 0. for c in but}
+        autres = [FIN[r] for r in FIN if pad_de(r).GetNetCode() != net.GetNetCode()]
+        loin = lambda q: all(math.hypot(q[0] - f[0], q[1] - f[1]) >= .9 - 1e-6 for f in autres)   # laisse sortir les broches voisines
+        conds = []
+        if a in FIN:      # d'abord : via au bout de la sortie, ou crochet droit d'au moins 0,3 mm (jamais de petit segment)
+            fx, fy = FIN[a]; dx0, dy0 = fx - px, fy - py
+            def ok1(c, fx=fx, fy=fy, dx0=dx0, dy0=dy0):
+                if c[0] != 0 or not Wv[c[1], c[2]]:
+                    return False
+                q = xy(c[1], c[2]); d = math.hypot(q[0] - fx, q[1] - fy)
+                if not loin(q):
+                    return False
+                if d < 1e-6:
+                    return True
+                return .3 - 1e-3 <= d <= 1.5 and exact((fx, fy), q) and (q[0] - fx) * dx0 + (q[1] - fy) * dy0 >= -1e-9
+            conds.append(ok1)
+        conds.append(lambda c: c[0] == 0 and Wv[c[1], c[2]] and math.hypot(XX[c[1], c[2]] - px, YY[c[1], c[2]] - py) <= 2.0
+                     and (a in FIN or exact((px, py), xy(c[1], c[2]))) and loin(xy(c[1], c[2])))
+        for ok in conds:
+            ch = astar(s, ok, [L[0], np.zeros_like(L[1])], np.zeros_like(Wv))
+            if ch and pose(ch, net, w, via_fin=True) is not None:
+                journal.append("%s : via à %.2f mm" % (a, len(ch) * G)); return True
+    journal.append("ÉCHEC via %s" % a); return False
+
+
+def a_un_via(a):
+    p = pad_de(a)
+    for t in b.GetTracks():
+        if t.Type() == pcbnew.PCB_TRACE_T and t.GetNetCode() == p.GetNetCode() and (p.HitTest(t.GetStart()) or p.HitTest(t.GetEnd())):
+            e = t.GetEnd() if p.HitTest(t.GetStart()) else t.GetStart()
+            if any(v.Type() == pcbnew.PCB_VIA_T and v.GetPosition() == e for v in b.GetTracks()):
+                return True
+    return False
+
+
+rnd = random.Random(graine)
+for ic, cap in (("U24.8", "C27.1"), ("U24.7", "U24.8"), ("U23.8", "C26.1"), ("U23.7", "U23.8"), ("U21.8", "C25.1"), ("U25.5", "C29.1")):
+    relie(ic, [cap], (.4, .25))
+for a in ("U24.4", "U23.4", "U21.2", "U21.4", "U25.3", "C25.2", "C26.2", "C27.2", "C29.2", "C30.2", "R38.2", "C25.1", "C29.1", "C26.1", "C27.1"):
+    if not a_un_via(a):
+        via_sortie(a)
+exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "methode.py"), encoding="utf-8").read(), "methode.py", "exec"))
+SIG = {}
+for r, f in FP.items():
+    for p in f.Pads():
+        n = court(p.GetNetname())
+        if n not in ("GND", "RAIL_3V3_PRI") and not n.startswith("unconnected"):
+            SIG.setdefault(n, []).append(r + "." + p.GetNumber())
+SIG = {n: l for n, l in SIG.items() if len(l) > 1}
+ordre = ordre_signaux(SIG)
+if graine:                       # variantes : quelques échanges de voisins dans l'ordre (comparer plusieurs versions)
+    for _ in range(2):
+        k = rnd.randrange(len(ordre) - 1); ordre[k], ordre[k + 1] = ordre[k + 1], ordre[k]
+PRIO = [x for x in os.environ.get("PRIORITE", "").split(",") if x in SIG]
+ordre = PRIO + [n for n in ordre if n not in PRIO]
+print("ordre des signaux :", ordre)
+MARGE = 0.       # au pas de 0,5 mm la réserve bloque le centre des pastilles ; l'isolement réel (0,2 mm) reste exigé
+RESTANTS = []
+for k_, n in enumerate(ordre):
+    RESTANTS[:] = ordre[k_ + 1:]
+    route_net(n)
+RESTANTS[:] = []; COUT[:] = 0.
+
+# ---------------------------------------------------------------- 6. finition
+def finition():
+    segs = [i.Cast() for i in grp.GetItems() if i.Cast().GetClass() == "PCB_TRACK"]
+    T2 = lambda v: (v.x, v.y)
+    fixes = {T2(v.GetPosition()) for v in (i.Cast() for i in grp.GetItems()) if v.GetClass() == "PCB_VIA"}
+    fixes |= {T2(p.GetPosition()) for f in FP.values() for p in f.Pads()}
+    uid = lambda o: o.m_Uuid.AsString()
+    def voisin(s, e):
+        vs = [o for o in segs if uid(o) != uid(s) and o.GetNetCode() == s.GetNetCode() and o.GetLayer() == s.GetLayer()
+              and e in (o.GetStart(), o.GetEnd())]
+        def axe(o):
+            A_, C_ = P2(o.GetStart()), P2(o.GetEnd()); E_ = P2(e); dx, dy = C_[0] - A_[0], C_[1] - A_[1]; LL = dx * dx + dy * dy
+            u = max(0, min(1, ((E_[0] - A_[0]) * dx + (E_[1] - A_[1]) * dy) / LL)) if LL else 0
+            return math.hypot(A_[0] + u * dx - E_[0], A_[1] + u * dy - E_[1]) < 1e-4
+        others = [o for o in segs if uid(o) != uid(s) and o.GetNetCode() == s.GetNetCode() and o.GetLayer() == s.GetLayer()
+                  and e not in (o.GetStart(), o.GetEnd()) and axe(o)]
+        return vs[0] if len(vs) == 1 and T2(e) not in fixes and not others else None
+    autre = lambda o, e: o.GetEnd() if o.GetStart() == e else o.GetStart()
+    for s in segs:                                   # 1. alignés, même largeur : un seul segment
+        for e in (s.GetStart(), s.GetEnd()):
+            o = voisin(s, e)
+            if o is None or o.GetWidth() != s.GetWidth():
+                continue
+            A, C = autre(s, e), autre(o, e)
+            if (e.x - A.x) * (C.y - e.y) - (e.y - A.y) * (C.x - e.x) == 0 and (e.x - A.x) * (C.x - e.x) + (e.y - A.y) * (C.y - e.y) > 0:
+                s.SetStart(A); s.SetEnd(C); grp.RemoveItem(o); b.Delete(o); return True
+    for s in segs:                                   # 2. court entre deux coudes : on prolonge les voisins
+        if mm(s.GetLength()) >= .3:
+            continue
+        a, c = s.GetStart(), s.GetEnd(); n1, n2 = voisin(s, a), voisin(s, c)
+        if n1 is None or n2 is None:
+            continue
+        A, C = autre(n1, a), autre(n2, c)
+        X = inter(P2(A), direction(P2(A), P2(a)), P2(C), direction(P2(C), P2(c)))
+        if X is None or math.hypot(X[0] - mm(a.x), X[1] - mm(a.y)) > .4:
+            continue
+        XV = V(*X)
+        if not (exact(P2(A), X) and exact(P2(C), X)):
+            continue
+        (n1.SetEnd if n1.GetEnd() == a else n1.SetStart)(XV); (n2.SetEnd if n2.GetEnd() == c else n2.SetStart)(XV)
+        grp.RemoveItem(s); b.Delete(s); return True
+    return False
+
+
+while finition():
+    pass
+
+
+# ---------------------------------------------------------------- 6 bis. plus de petit segment
+def d_obs(o, x, y):
+    """distance bord à bord entre le point (x, y) et l'obstacle o"""
+    if o[0] == "pad":
+        return math.hypot(max(abs(x - o[3]) - o[5], 0), max(abs(y - o[4]) - o[6], 0))
+    if o[0] == "via":
+        return max(math.hypot(x - o[3], y - o[4]) - o[5], 0)
+    x1, y1, x2, y2, hh = o[3:8]; L = (x2 - x1) ** 2 + (y2 - y1) ** 2
+    u = max(0, min(1, ((x - x1) * (x2 - x1) + (y - y1) * (y2 - y1)) / L)) if L else 0
+    return max(math.hypot(x - x1 - u * (x2 - x1), y - y1 - u * (y2 - y1)) - hh, 0)
+
+
+def libre_via(net, p):
+    """un via (rayon 0,3) en p respecte l'isolement sur toutes les couches"""
+    return all(d_obs(o, *p) - .3 >= iso(net, o[1]) - 1e-6 for o in OBS if o[1] != net)
+
+
+def libre_piste(net, a, c, w):
+    """une piste B.Cu de a à c, largeur w, respecte l'isolement (échantillonnée tous les 0,02 mm)"""
+    n = max(1, int(math.hypot(c[0] - a[0], c[1] - a[1]) / .02))
+    for k in range(n + 1):
+        x, y = a[0] + (c[0] - a[0]) * k / n, a[1] + (c[1] - a[1]) * k / n
+        for o in OBS:
+            if o[1] != net and 0 in o[2] and d_obs(o, x, y) - w / 2 < iso(net, o[1]) - 1e-6:
+                return False
+    return True
+
+
+def petits():
+    global OBS
+    OBS = obstacles()
+    segs = [i.Cast() for i in grp.GetItems() if i.Cast().GetClass() == "PCB_TRACK"]
+    vias = [i.Cast() for i in grp.GetItems() if i.Cast().GetClass() == "PCB_VIA"]
+    uid = lambda o: o.m_Uuid.AsString()
+    T2 = lambda v: (v.x, v.y)
+    sur = lambda e, s: [o for o in segs if uid(o) != uid(s) and o.GetNetCode() == s.GetNetCode() and o.GetLayer() == s.GetLayer()
+                        and T2(e) in (T2(o.GetStart()), T2(o.GetEnd()))]
+    autre = lambda o, e: o.GetEnd() if T2(o.GetStart()) == T2(e) else o.GetStart()
+    padsP = {T2(p.GetPosition()) for f in FP.values() for p in f.Pads()}
+    for s in segs:
+        if mm(s.GetLength()) >= .3 - 1e-3 or s.GetLayer() != pcbnew.B_Cu:
+            continue
+        net = court(s.GetNetname()); w = mm(s.GetWidth())
+        # a) via au bout d'un petit segment : on rapproche ou on éloigne le via
+        for ev, e in ((s.GetEnd(), s.GetStart()), (s.GetStart(), s.GetEnd())):
+            vv = [v for v in vias if T2(v.GetPosition()) == T2(ev)]
+            if not vv or sur(ev, s) or len(sur(e, s)) != 1 or T2(e) in padsP:
+                continue
+            v = vv[0]; n = sur(e, s)[0]; E = P2(e); A = P2(autre(n, e)); EV = P2(ev)
+            dn = direction(A, E); ds = direction(E, EV)
+            pas = lambda d: (G * ((d[0] > 1e-9) - (d[0] < -1e-9)), G * ((d[1] > 1e-9) - (d[1] < -1e-9)))
+            pn, ps = pas(dn), pas(ds)
+            cands = [("via au bout de la piste", E, None)]
+            cands += [("piste prolongée de %.2f mm" % math.hypot(pn[0] * k, pn[1] * k), (round(E[0] + pn[0] * k, 4), round(E[1] + pn[1] * k, 4)), "n")
+                      for k in range(1, 11)]
+            cands += [("crochet de %.2f mm" % math.hypot(ps[0] * k, ps[1] * k), (round(E[0] + ps[0] * k, 4), round(E[1] + ps[1] * k, 4)), "s")
+                      for k in range(1, 7) if math.hypot(ps[0] * k, ps[1] * k) >= .3 - 1e-3]
+            for nom, p, mode in cands:
+                if not exact(E, p) or not libre_via(net, p):
+                    continue
+                if mode == "n" and not libre_piste(net, E, p, mm(n.GetWidth())):
+                    continue
+                if mode == "s" and not libre_piste(net, E, p, w):
+                    continue
+                v.SetPosition(V(*p))
+                if mode == "s":
+                    (s.SetEnd if T2(s.GetEnd()) == T2(ev) else s.SetStart)(V(*p))
+                else:
+                    (n.SetEnd if T2(n.GetEnd()) == T2(e) else n.SetStart)(V(*p)); grp.RemoveItem(s); b.Delete(s)
+                journal.append("petit segment %s en %s : %s" % (net, E, nom)); return True
+            journal.append("petit segment %s en %s : gardé (isolement)" % (net, E))
+        # b) chanfrein vers une jonction : on prolonge la piste jusqu'à l'axe d'une branche (T)
+        for a, c in ((s.GetStart(), s.GetEnd()), (s.GetEnd(), s.GetStart())):
+            n1 = sur(a, s)
+            if len(n1) != 1 or T2(a) in padsP or any(T2(v.GetPosition()) == T2(a) for v in vias):
+                continue
+            n1 = n1[0]; A = P2(autre(n1, a)); Am = P2(a); d1 = direction(A, Am)
+            for o in sur(c, s):
+                O1, O2 = P2(o.GetStart()), P2(o.GetEnd())
+                X = inter(Am, d1, O1, direction(O1, O2))
+                if X is None:
+                    continue
+                X = (round(X[0], 4), round(X[1], 4))
+                u = ((X[0] - O1[0]) * (O2[0] - O1[0]) + (X[1] - O1[1]) * (O2[1] - O1[1])) / ((O2[0] - O1[0]) ** 2 + (O2[1] - O1[1]) ** 2)
+                av = (X[0] - Am[0]) * d1[0] + (X[1] - Am[1]) * d1[1]
+                if not (-1e-6 <= u <= 1 + 1e-6) or av <= 0 or math.hypot(X[0] - Am[0], X[1] - Am[1]) > .5 or not exact(A, X):
+                    continue
+                if not libre_piste(net, Am, X, mm(n1.GetWidth())):
+                    continue
+                (n1.SetEnd if T2(n1.GetEnd()) == T2(a) else n1.SetStart)(V(*X)); grp.RemoveItem(s); b.Delete(s)
+                journal.append("petit segment %s en %s : piste prolongée jusqu'à la branche (T)" % (net, Am)); return True
+    return False
+
+
+finir(list(SIG))
+
+# ---------------------------------------------------------------- 7. contrôle
+segs = [i.Cast() for i in grp.GetItems() if i.Cast().GetClass() == "PCB_TRACK"]
+vs = [i.Cast() for i in grp.GetItems() if i.Cast().GetClass() == "PCB_VIA"]
+pads = [p for f in FP.values() for p in f.Pads()]
+for t in segs:
+    a, c = P2(t.GetStart()), P2(t.GetEnd())
+    if math.hypot(c[0] - a[0], c[1] - a[1]) < .3 - 1e-3:
+        defauts.append("segment court %s %.3f mm en %s" % (court(t.GetNetname()), math.hypot(c[0] - a[0], c[1] - a[1]), a))
+    if not exact(a, c):
+        defauts.append("segment désaxé %s en %s" % (court(t.GetNetname()), a))
+    for p in pads:
+        if p.GetNetCode() == t.GetNetCode() and p.HitTest(t.GetStart()) and p.HitTest(t.GetEnd()) and p.GetParentFootprint().GetReference() + "." + p.GetNumber() not in FIN:
+            defauts.append("segment caché sous %s.%s (%.2f mm)" % (p.GetParentFootprint().GetReference(), p.GetNumber(), mm(t.GetLength())))
+    for e in (t.GetStart(), t.GetEnd()):
+        for p in pads:
+            if p.GetNetCode() == t.GetNetCode() and p.HitTest(e) and p.GetPosition() != e and \
+                    not any(o is not t and e in (o.GetStart(), o.GetEnd()) for o in segs):
+                defauts.append("bout hors centre %s sur %s.%s" % (court(t.GetNetname()), p.GetParentFootprint().GetReference(), p.GetNumber()))
+        for v in vs:
+            if v.GetNetCode() == t.GetNetCode() and v.HitTest(e) and v.GetPosition() != e and \
+                    not any(o is not t and e in (o.GetStart(), o.GetEnd()) for o in segs):
+                defauts.append("bout hors centre de via %s" % court(t.GetNetname()))
+def _sur_axe(e, o):
+    a_, c_ = P2(o.GetStart()), P2(o.GetEnd()); dx, dy = c_[0] - a_[0], c_[1] - a_[1]; LL = dx * dx + dy * dy
+    u = max(0, min(1, ((e[0] - a_[0]) * dx + (e[1] - a_[1]) * dy) / LL)) if LL else 0
+    return math.hypot(a_[0] + u * dx - e[0], a_[1] + u * dy - e[1]) < 1e-4
+_centres = {P2(v.GetPosition()) for v in vs} | {P2(p.GetPosition()) for p in pads}
+for t_ in segs:                 # bout qui touche une autre piste du même net sans être raccordé (ni bout, ni axe, ni centre)
+    for e in (P2(t_.GetStart()), P2(t_.GetEnd())):
+        if e in _centres or any(o is not t_ and o.GetNetCode() == t_.GetNetCode() and o.GetLayer() == t_.GetLayer() and _sur_axe(e, o) for o in segs):
+            continue
+        for o in segs:
+            if o is t_ or o.GetNetCode() != t_.GetNetCode() or o.GetLayer() != t_.GetLayer():
+                continue
+            a_, c_ = P2(o.GetStart()), P2(o.GetEnd())
+            if e in (a_, c_):
+                continue
+            dx, dy = c_[0] - a_[0], c_[1] - a_[1]; LL = dx * dx + dy * dy
+            u = max(0, min(1, ((e[0] - a_[0]) * dx + (e[1] - a_[1]) * dy) / LL)) if LL else 0
+            dd_ = math.hypot(a_[0] + u * dx - e[0], a_[1] + u * dy - e[1])
+            if 1e-4 < dd_ < mm(o.GetWidth()) / 2 + mm(t_.GetWidth()) / 2:
+                defauts.append("bout hors axe %s en %s (%.3f mm de l'axe)" % (court(t_.GetNetname()), e, dd_))
+print("\n".join(journal))
+print("échecs", sum(j.startswith("ÉCHEC") for j in journal), "vias", len(vs), "segments", len(segs), "défauts", len(defauts))
+_ls = sum(mm(s.GetLength()) for s in segs if court(s.GetNetname()) not in ("GND", "RAIL_3V3_PRI"))
+_vs = sum(1 for v in vs if court(v.GetNetname()) not in ("GND", "RAIL_3V3_PRI"))
+print("BILAN échecs %d vias_signaux %d défauts %d longueur_signaux %.2f" % (sum(j.startswith("ÉCHEC") for j in journal), _vs, len(defauts), _ls))
+for d in defauts:
+    print("  DÉFAUT", d)
+pcbnew.SaveBoard(dst, b, True)

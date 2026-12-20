@@ -1,0 +1,409 @@
+"""Méthode de routage des nets de signal, apprise de l'utilisateur le 2026-12-20 (groupe « Défaut franc » de KICAD-HT).
+Exécuté dans l'espace de noms de df2.py (exec) : utilise ses globales (b, grp, FP, masques, cible, astar, pose, relie...).
+
+- ordre des nets : courts et simples d'abord, plutôt au centre, rapides avant lents ; les plus longs en dernier ;
+- net à 3 broches ou plus : jonction des trois broches les plus groupées (somme des 3 chemins minimale), puis chaque
+  broche restante, la plus proche d'abord, accrochée à l'arbre ;
+- départ du centre de la pastille, sans sortie imposée (sous le boîtier si c'est plus court) ;
+- d'abord sans via ; avec via seulement si aucun chemin sur B.Cu ;
+- finition : glissement des segments contre l'obstacle voisin à l'isolement exact (les bouts en T suivent),
+  puis « tendre » (suite de segments -> 1 ou 2 segments H/V/45°)."""
+import heapq, itertools, os, re
+w = .25
+SANS_VIA_FORCE = set()
+
+
+def champ(depart, L, Wv):
+    g = {c: 0. for c in depart}; Q = [(0., c) for c in depart]; heapq.heapify(Q)
+    while Q:
+        d0, c = heapq.heappop(Q)
+        if d0 > g.get(c, 1e18):
+            continue
+        l, i, j = c
+        for dx, dy in DIRS:
+            a, e = i + dx, j + dy
+            if 0 <= a < nx and 0 <= e < ny and L[l][a, e]:
+                n = (l, a, e); nd = d0 + (1.414 if dx and dy else 1) * (1 if l == 0 else 5.) + (COUT[a, e] if l == 0 else 0.)
+                if nd < g.get(n, 1e18):
+                    g[n] = nd; heapq.heappush(Q, (nd, n))
+        if Wv[i, j]:
+            n = (1 - l, i, j); nd = d0 + 4 / G
+            if nd < g.get(n, 1e18):
+                g[n] = nd; heapq.heappush(Q, (nd, n))
+    return g
+
+
+PEN = np.zeros_like(COUT)      # pénalité durable : couloir du premier tracé d'un net dont on essaie la variante
+VARIANTES = [x for x in os.environ.get("VARIANTE", "").split(",") if x]
+
+
+def couloir(nom):
+    """cases à moins de 0,2 mm de l'axe des pistes B.Cu de ce net"""
+    m_ = np.zeros_like(COUT, dtype=bool)
+    for i in grp.GetItems():
+        o = i.Cast()
+        if o.GetClass() == "PCB_TRACK" and court(o.GetNetname()) == nom and o.GetLayer() == pcbnew.B_Cu:
+            a_, c_ = P2(o.GetStart()), P2(o.GetEnd())
+            m_ |= dist(("seg", nom, [0], a_[0], a_[1], c_[0], c_[1], 0.), h=0) <= .2
+    return m_
+
+
+def cout_abords(nom):
+    """surcoût sur les cases proches des broches des nets pas encore routés : à longueur égale, on leur laisse la place"""
+    COUT[:] = PEN
+    for f in FP.values():
+        for p in f.Pads():
+            n = court(p.GetNetname())
+            if n == nom or n not in RESTANTS_():
+                continue
+            q = P2(p.GetPosition()); s_ = p.GetBoundingBox()
+            D_ = np.hypot(np.maximum(abs(XX - q[0]) - mm(s_.GetWidth()) / 2, 0), np.maximum(abs(YY - q[1]) - mm(s_.GetHeight()) / 2, 0))
+            COUT[:] += np.where(D_ < .7, 1.5, 0.)
+
+
+RESTANTS_ = lambda: globals().get("RESTANTS", [])
+
+
+def route_net1(nom):
+    """méthode de l'utilisateur : jonction des trois broches les plus groupées (somme des 3 chemins minimale),
+    puis chaque broche restante, la plus proche d'abord, accrochée à l'arbre déjà posé"""
+    broches = [f.GetReference() + "." + p.GetNumber() for f in FP.values() for p in f.Pads() if court(p.GetNetname()) == nom]
+    net = pad_de(broches[0]).GetNet()
+    for r in broches:          # pas de sortie imposée : départ du centre, du côté le plus court (sous le boîtier si besoin)
+        FIN.pop(r, None)
+    pos = {r: P2(pad_de(r).GetPosition()) for r in broches}
+    dd = lambda a, c: math.hypot(pos[a][0] - pos[c][0], pos[a][1] - pos[c][1])
+    if len(broches) == 2:
+        return relie(broches[1], [broches[0]], (w,))
+    import itertools
+    trio = min(itertools.combinations(broches, 3), key=lambda t3: dd(t3[0], t3[1]) + dd(t3[1], t3[2]) + dd(t3[0], t3[2]))
+    SENS.clear(); NOVIR.clear(); EXCLU.clear()
+    L, Wv, cu = masques(nom, w / 2)
+    D = {}
+    for r in trio:
+        SENS.clear(); NOVIR.clear()
+        D[r] = champ(cible(r, L, w / 2), L, Wv)
+    SENS.clear(); NOVIR.clear()
+    communs = set.intersection(*[set(k for k in D[r] if k[0] == 0) for r in trio])
+    pads_tous = [p for f in FP.values() for p in f.Pads()]
+    libres = [c for c in communs if not any(p.HitTest(V(*xy(c[1], c[2]))) for p in pads_tous)]
+    if not libres:
+        journal.append("ÉCHEC %s : aucune jonction (cases atteintes depuis chaque broche : %s)"
+                       % (nom, {r: len([k for k in D[r] if k[0] == 0]) for r in trio}))
+        for r in trio:
+            zone = [k for k in D[r] if k[0] == 0]
+            if len(zone) < 100:
+                xs_ = [xy(k[1], k[2]) for k in zone]; print("  cases atteintes depuis", r, sorted(xs_)[:3], "...", sorted(xs_)[-3:])
+                px_, py_ = P2(pad_de(r).GetPosition())
+                for dx_ in (-.9, -.8, -.7, .7, .8, .9):
+                    q = (round(px_ + dx_, 4), py_); i_, j_ = cel(*q)
+                    bl = [(o[0], o[1], o[-1] if o[0] == "pad" else tuple(round(v, 2) for v in o[3:7]), round(float(dist(o)[i_, j_]), 3))
+                          for o in obstacles() if o[1] != nom and 0 in o[2] and dist(o)[i_, j_] < iso(nom, o[1]) + w / 2 + MARGE - EPS]
+                    print("   case", q, "libre" if L[0][i_, j_] else "bloquée", bl[:3])
+        return False
+    J = min(libres, key=lambda c: (sum(D[r][c] for r in trio), c))
+    long_ = {r: D[r][J] * G for r in trio}
+    print("%s : jonction %s, branches %s" % (nom, xy(J[1], J[2]), {r: round(v, 2) for r, v in long_.items()}), flush=True)
+    for r in sorted(trio, key=lambda r: long_[r]):
+        ok = False
+        for essai in range(10):
+            SENS.clear(); NOVIR.clear(); EXCLU.clear()
+            L2, Wv2, cu2 = masques(nom, w / 2)
+            s = {c: 0. for c in cible(r, L2, w / 2)}
+            ch = astar(s, {J}, L2, Wv2)
+            if ch is None:
+                break
+            if pose(ch, net, w) is not None:
+                ok = True; journal.append("%s %s -> J : %d cellules" % (nom, r, len(ch))); break
+        if not ok:
+            journal.append("ÉCHEC branche %s %s -> J [%s]" % (nom, r, " | ".join(RAISON[-3:]))); return False
+    fait = list(trio); reste = [r for r in broches if r not in trio]
+    while reste:
+        reste.sort(key=lambda a: min(dd(a, c) for c in fait)); a = reste.pop(0)
+        if not relie(a, list(fait), (w,)):
+            return False
+        fait.append(a)
+    return True
+
+
+RAPIDES = re.compile(os.environ.get("NETS_RAPIDES", r"PWM|CLK|SW"))
+
+
+def ordre_signaux(SIG):
+    """courts et simples d'abord, plutôt au centre, rapides avant lents ; les plus longs en dernier"""
+    tous = [P2(pad_de(r).GetPosition()) for l in SIG.values() for r in l]
+    cx = sum(p[0] for p in tous) / len(tous); cy = sum(p[1] for p in tous) / len(tous)
+    def cle(n):
+        pts = [P2(pad_de(r).GetPosition()) for r in SIG[n]]
+        hpwl = (max(p[0] for p in pts) - min(p[0] for p in pts)) + (max(p[1] for p in pts) - min(p[1] for p in pts))
+        centre = math.hypot(sum(p[0] for p in pts) / len(pts) - cx, sum(p[1] for p in pts) / len(pts) - cy)
+        rapide = 0.6 if RAPIDES.search(n) else 1.0
+        return rapide * hpwl * (1 + .15 * (len(pts) - 2)) + .3 * centre
+    return sorted(SIG, key=cle)
+
+
+def route_net(nom):
+    """variante demandée : on route une première fois, on retient le couloir, on l'enlève et on reroute en l'évitant"""
+    if nom in VARIANTES:
+        if route_net0(nom):
+            c_ = couloir(nom)
+            for i in [i.Cast() for i in grp.GetItems()]:
+                if i.GetClass() in ("PCB_TRACK", "PCB_VIA") and court(i.GetNetname()) == nom:
+                    grp.RemoveItem(i); b.Delete(i)
+            PEN[c_] += 4.
+            journal.append("%s : variante, premier couloir évité (%d cases)" % (nom, int(c_.sum())))
+            ok = route_net0(nom); PEN[:] = 0.; return ok
+    return route_net0(nom)
+
+
+def route_net0(nom):
+    """d'abord sans via ; si ça échoue, on retire ce qui a été posé et on recommence avec vias"""
+    cout_abords(nom)
+    avant = {i.Cast().m_Uuid.AsString() for i in grp.GetItems()}
+    for sans_via in (True, False):
+        if sans_via:
+            SANS_VIA_FORCE.add(nom)
+        else:
+            SANS_VIA_FORCE.discard(nom)
+        ok = route_net1(nom)
+        SANS_VIA_FORCE.discard(nom)
+        if ok:
+            journal.append("%s routé %s" % (nom, "sans via" if sans_via else "avec via"))
+            return True
+        for i in [i.Cast() for i in grp.GetItems()]:
+            if i.m_Uuid.AsString() not in avant and i.GetClass() in ("PCB_TRACK", "PCB_VIA") and court(i.GetNetname()) == nom:
+                grp.RemoveItem(i); b.Delete(i)
+    journal.append("ÉCHEC %s" % nom); return False
+
+
+def finir(nets):
+    """glissement, tendre, petits segments, finition, jusqu'à ce que plus rien ne bouge"""
+    for _tour in range(60):
+        if not (any(glisse(n) for n in nets) or tendre(set(nets)) or petits() or finition()):
+            return
+        print("  finition :", journal[-1], flush=True)
+    journal.append("ÉCHEC finition : boucle sans fin")
+
+
+def tendre(nets):
+    """remplace une suite de segments par 1 ou 2 segments (H/V/45°) entre les mêmes points, si l'isolement le permet"""
+    global OBS
+    OBS = obstacles()
+    uid = lambda o: o.m_Uuid.AsString()
+    segs = [i.Cast() for i in grp.GetItems() if i.Cast().GetClass() == "PCB_TRACK" and court(i.Cast().GetNetname()) in nets
+            and i.Cast().GetLayer() == pcbnew.B_Cu]
+    fixes = {P2(v.GetPosition()) for v in (i.Cast() for i in grp.GetItems()) if v.GetClass() == "PCB_VIA"}
+    fixes |= {P2(p.GetPosition()) for f in FP.values() for p in f.Pads()}
+    def porte_T(s):            # un autre bout s'appuie au milieu de s : on ne touche pas à s
+        a, c = P2(s.GetStart()), P2(s.GetEnd())
+        for o in segs:
+            if uid(o) == uid(s) or o.GetNetCode() != s.GetNetCode():
+                continue
+            for e in (P2(o.GetStart()), P2(o.GetEnd())):
+                if e in (a, c):
+                    continue
+                dx, dy = c[0] - a[0], c[1] - a[1]; LL = dx * dx + dy * dy
+                if LL == 0:
+                    continue
+                u = ((e[0] - a[0]) * dx + (e[1] - a[1]) * dy) / LL
+                if 0 < u < 1 and math.hypot(a[0] + u * dx - e[0], a[1] + u * dy - e[1]) < 1e-4:
+                    return True
+        return False
+    deg = {}
+    for s in segs:
+        for e in (P2(s.GetStart()), P2(s.GetEnd())):
+            deg[e] = deg.get(e, 0) + 1
+    libres = {uid(s): s for s in segs if not porte_T(s)}
+    vus = set()
+    for s0 in list(libres.values()):
+        if uid(s0) in vus:
+            continue
+        # chaîne de segments libres de même largeur, à travers les points de degré 2 qui ne sont ni pastille ni via
+        ch = [s0]; vus.add(uid(s0))
+        for sens in (0, 1):
+            while True:
+                bout = ch[-1] if sens == 0 else ch[0]
+                autre_bout = None
+                ends = [P2(bout.GetStart()), P2(bout.GetEnd())]
+                if len(ch) > 1:
+                    voisin = ch[-2] if sens == 0 else ch[1]
+                    vv = [P2(voisin.GetStart()), P2(voisin.GetEnd())]
+                    e = [x for x in ends if x not in vv][0]
+                else:
+                    e = ends[1] if sens == 0 else ends[0]
+                if deg.get(e, 0) != 2 or e in fixes:
+                    break
+                n = [o for o in libres.values() if uid(o) not in vus and e in (P2(o.GetStart()), P2(o.GetEnd()))
+                     and o.GetNetCode() == s0.GetNetCode() and o.GetWidth() == s0.GetWidth()]
+                if not n:
+                    break
+                vus.add(uid(n[0]))
+                if sens == 0:
+                    ch.append(n[0])
+                else:
+                    ch.insert(0, n[0])
+        if len(ch) < 2:
+            continue
+        # points de la chaîne dans l'ordre
+        if len(ch) == 1:
+            pts = [P2(ch[0].GetStart()), P2(ch[0].GetEnd())]
+        else:
+            a0 = [P2(ch[0].GetStart()), P2(ch[0].GetEnd())]; a1 = [P2(ch[1].GetStart()), P2(ch[1].GetEnd())]
+            pts = [[x for x in a0 if x not in a1][0]]
+            for s in ch:
+                ee = [P2(s.GetStart()), P2(s.GetEnd())]
+                pts.append(ee[1] if ee[0] == pts[-1] else ee[0])
+        net = court(ch[0].GetNetname()); w = mm(ch[0].GetWidth())
+        for span in range(len(pts) - 1, 1, -1):
+            for i in range(0, len(pts) - span):
+                A, B = pts[i], pts[i + span]
+                dx, dy = B[0] - A[0], B[1] - A[1]; ax, ay = abs(dx), abs(dy); m = min(ax, ay)
+                sx, sy = (dx > 0) - (dx < 0), (dy > 0) - (dy < 0)
+                options = []
+                if ax < 1e-6 or ay < 1e-6 or abs(ax - ay) < 1e-6:
+                    options.append([A, B])
+                else:
+                    X1 = (round(A[0] + sx * m, 4), round(A[1] + sy * m, 4))                         # 45° d'abord
+                    X2 = (round(B[0] - sx * m, 4), round(B[1] - sy * m, 4))                         # droit d'abord
+                    options += [[A, X1, B], [A, X2, B]]
+                for poly in options:
+                    if len(poly) - 1 >= span:
+                        continue
+                    if any(math.hypot(c[0] - a[0], c[1] - a[1]) < .3 - 1e-3 for a, c in zip(poly, poly[1:])):
+                        continue
+                    if not all(libre_piste(net, a, c, w) for a, c in zip(poly, poly[1:])):
+                        continue
+                    vieux = ch[i:i + span]; netobj = ch[0].GetNet()
+                    for s in vieux:
+                        grp.RemoveItem(s); b.Delete(s)
+                    for a, c in zip(poly, poly[1:]):
+                        piste(netobj, a, c, w, 0)
+                    journal.append("tendu %s : %d segments -> %d en %s" % (net, span, len(poly) - 1, A))
+                    return True
+    return False
+
+
+def raccords(A, B):
+    """façons de relier A à B en 1 ou 2 segments H/V/45°"""
+    dx, dy = B[0] - A[0], B[1] - A[1]; ax, ay = abs(dx), abs(dy); m = min(ax, ay)
+    sx, sy = (dx > 0) - (dx < 0), (dy > 0) - (dy < 0)
+    if ax < 1e-6 or ay < 1e-6 or abs(ax - ay) < 1e-6:
+        return [[A, B]]
+    return [[A, (round(A[0] + sx * m, 4), round(A[1] + sy * m, 4)), B], [A, (round(B[0] - sx * m, 4), round(B[1] - sy * m, 4)), B]]
+
+
+DIR4 = [(1, 0), (0, 1), (1, 1), (1, -1)]
+
+
+def lignes_obstacles(netname, w, zone):
+    """droites H/V/45° qui frôlent chaque obstacle d'un autre net, à l'isolement exact (+0,1 µm)"""
+    out = []
+    x0, y0, x1, y1 = zone
+    for o in OBS:
+        if o[1] == netname:
+            continue
+        r = iso(netname, o[1]) + w / 2 + 1e-4
+        if o[0] == "pad":
+            cx, cy, hw, hh = o[3], o[4], o[5], o[6]
+            if not (x0 - 3 < cx < x1 + 3 and y0 - 3 < cy < y1 + 3):
+                continue
+            out += [((cx - hw - r, cy), (0, 1)), ((cx + hw + r, cy), (0, 1)), ((cx, cy - hh - r), (1, 0)), ((cx, cy + hh + r), (1, 0))]
+            k = r * math.sqrt(2)
+            out += [((cx + hw, cy + hh + k), (1, -1)), ((cx - hw, cy - hh - k), (1, -1)),
+                    ((cx + hw, cy - hh - k), (1, 1)), ((cx - hw, cy + hh + k), (1, 1))]
+        elif o[0] == "via":
+            cx, cy, R = o[3], o[4], o[5] + r
+            if not (x0 - 3 < cx < x1 + 3 and y0 - 3 < cy < y1 + 3):
+                continue
+            out += [((cx - R, cy), (0, 1)), ((cx + R, cy), (0, 1)), ((cx, cy - R), (1, 0)), ((cx, cy + R), (1, 0)),
+                    ((cx, cy + R * math.sqrt(2)), (1, -1)), ((cx, cy - R * math.sqrt(2)), (1, -1)),
+                    ((cx, cy + R * math.sqrt(2)), (1, 1)), ((cx, cy - R * math.sqrt(2)), (1, 1))]
+        else:
+            ax, ay, cx, cy, hh = o[3], o[4], o[5], o[6], o[7]
+            if not (x0 - 3 < min(ax, cx) and max(ax, cx) < x1 + 3 and y0 - 3 < min(ay, cy) and max(ay, cy) < y1 + 3):
+                continue
+            d = direction((ax, ay), (cx, cy))
+            if d is None:
+                continue
+            n = math.hypot(*d); nx_, ny_ = -d[1] / n, d[0] / n; R = hh + r
+            for s in (1, -1):
+                out.append(((ax + s * R * nx_, ay + s * R * ny_), d))
+    return out
+
+
+def correct(poly):
+    if any(math.hypot(c[0] - a[0], c[1] - a[1]) < .3 - 1e-3 for a, c in zip(poly, poly[1:])):
+        return False
+    if any(not exact(a, c) for a, c in zip(poly, poly[1:])):
+        return False
+    for a, m, c in zip(poly, poly[1:], poly[2:]):          # pas de virage de plus de 90°
+        if (m[0] - a[0]) * (c[0] - m[0]) + (m[1] - a[1]) * (c[1] - m[1]) < -1e-9:
+            return False
+    return True
+
+
+def glisse(netname):
+    """fait glisser un segment parallèlement à lui-même jusqu'à frôler l'obstacle voisin à l'isolement exact,
+    si le net devient plus court ; ses voisins suivent (leurs bouts se recalculent par intersection)"""
+    global OBS
+    OBS = obstacles()
+    uid = lambda o: o.m_Uuid.AsString()
+    segs = [i.Cast() for i in grp.GetItems() if i.Cast().GetClass() == "PCB_TRACK" and court(i.Cast().GetNetname()) == netname
+            and i.Cast().GetLayer() == pcbnew.B_Cu]
+    fixes = {P2(v.GetPosition()) for v in (i.Cast() for i in grp.GetItems()) if v.GetClass() == "PCB_VIA"}
+    fixes |= {P2(p.GetPosition()) for f in FP.values() for p in f.Pads()}
+    voisins = lambda e, s: [o for o in segs if uid(o) != uid(s) and e in (P2(o.GetStart()), P2(o.GetEnd()))]
+    autre = lambda o, e: P2(o.GetEnd()) if P2(o.GetStart()) == e else P2(o.GetStart())
+    for s in segs:
+        a, c = P2(s.GetStart()), P2(s.GetEnd()); d = direction(a, c); w = mm(s.GetWidth())
+        if d is None or a in fixes or c in fixes:
+            continue
+        na, nc = voisins(a, s), voisins(c, s)
+        if len(na) != 1 or len(nc) != 1:
+            continue                      # bout sur une jonction ou une T : on n'y touche pas
+        n1, n2 = na[0], nc[0]; A, C = autre(n1, a), autre(n2, c)
+        lig = [(q, e) for (q, e) in lignes_obstacles(netname, w, (min(a[0], c[0]), min(a[1], c[1]), max(a[0], c[0]), max(a[1], c[1])))
+               if e == d or e == (-d[0], -d[1])]
+        L0 = math.hypot(a[0] - A[0], a[1] - A[1]) + math.hypot(c[0] - a[0], c[1] - a[1]) + math.hypot(C[0] - c[0], C[1] - c[1])
+        best = None
+        for q, e in lig:
+            dist_ = abs((q[0] - a[0]) * d[1] - (q[1] - a[1]) * d[0]) / math.hypot(*d)
+            if dist_ < 1e-4 or dist_ > .15:
+                continue
+            a2 = inter(A, direction(A, a), q, d); c2 = inter(C, direction(C, c), q, d)
+            if a2 is None or c2 is None:
+                continue
+            a2 = (round(a2[0], 4), round(a2[1], 4)); c2 = (round(c2[0], 4), round(c2[1], 4))
+            poly = [A, a2, c2, C]
+            if not correct(poly):
+                continue
+            L1 = sum(math.hypot(y[0] - x[0], y[1] - x[1]) for x, y in zip(poly, poly[1:]))
+            if L1 >= L0 - 1e-4:
+                continue
+            if not all(libre_piste(netname, x, y, w) for x, y in zip(poly, poly[1:])):
+                continue
+            if best is None or L1 < best[0]:
+                best = (L1, a2, c2)
+        if best is None:
+            continue
+        _, a2, c2 = best
+        # bouts d'autres segments posés en T sur l'axe de s : ils suivent, le long de leur propre direction
+        for o in segs:
+            if uid(o) in (uid(s), uid(n1), uid(n2)):
+                continue
+            for e, autre_e, setter in ((P2(o.GetStart()), P2(o.GetEnd()), o.SetStart), (P2(o.GetEnd()), P2(o.GetStart()), o.SetEnd)):
+                dx, dy = c[0] - a[0], c[1] - a[1]; LL = dx * dx + dy * dy
+                u = ((e[0] - a[0]) * dx + (e[1] - a[1]) * dy) / LL
+                if 0 < u < 1 and math.hypot(a[0] + u * dx - e[0], a[1] + u * dy - e[1]) < 1e-4:
+                    X = inter(autre_e, direction(autre_e, e), a2, d)
+                    if X is None or not libre_piste(netname, autre_e, X, mm(o.GetWidth())):
+                        return False
+                    setter(V(round(X[0], 4), round(X[1], 4)))
+        s.SetStart(V(*a2)); s.SetEnd(V(*c2))
+        (n1.SetEnd if P2(n1.GetEnd()) == a else n1.SetStart)(V(*a2))
+        (n2.SetEnd if P2(n2.GetEnd()) == c else n2.SetStart)(V(*c2))
+        journal.append("glissé %s : %s-%s -> %s-%s, %.3f -> %.3f mm" % (netname, a, c, a2, c2, L0, best[0]))
+        return True
+    return False
+
+
