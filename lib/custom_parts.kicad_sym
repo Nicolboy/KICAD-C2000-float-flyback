@@ -764,7 +764,7 @@
 		(exclude_from_sim no) (in_bom yes) (on_board yes)
 		(property "Reference" "U" (at 0 11.43 0) (effects (font (size 1.27 1.27))))
 		(property "Value" "SN74LVC1G74" (at 0 -11.43 0) (effects (font (size 1.27 1.27))))
-		(property "Footprint" "Package_SO:VSSOP-8_3x3mm_P0.65mm" (at 0 0 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "Package_SO:VSSOP-8_2.3x2mm_P0.5mm" (at 0 0 0) (hide yes) (effects (font (size 1.27 1.27))))
 		(property "Datasheet" "${KIPRJMOD}/../composants-datasheets/datasheets/logic/sn74lvc1g74.pdf" (at 0 0 0) (hide yes) (effects (font (size 1.27 1.27))))
 		(property "Description" "Single D-type flip-flop, preset/clear actifs bas, VSSOP-8 (DCU) -- pinout Fig 5-1 p.4 : CLK1/D2/Q3/GND4/nQ5/nCLR6/nPRE7/VCC8" (at 0 0 0) (hide yes) (effects (font (size 1.27 1.27))))
 		(property "ki_keywords" "D flip-flop latch preset clear SN74LVC1G74" (at 0 0 0) (hide yes) (effects (font (size 1.27 1.27))))

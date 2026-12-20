@@ -101,7 +101,7 @@ BOM = [
     ("C53", DEV, C, "100n", FP_C, {"1": "RAIL_3V3_PRI", "2": "GND"}),
 
     # -- verrou --
-    ("U18", "custom_parts", "SN74LVC1G74", "SN74LVC1G74", "Package_SO:VSSOP-8_3x3mm_P0.65mm",
+    ("U18", "custom_parts", "SN74LVC1G74", "SN74LVC1G74", "Package_SO:VSSOP-8_2.3x2mm_P0.5mm",
      {"1": "GND", "2": "GND", "6": "PWM_PRI_OUT", "7": "nPRE",
       "3": "Q_TRIP", "5": "nQ_TRIP", "8": "RAIL_3V3_PRI", "4": "GND"}),
     ("C54", DEV, C, "100n", FP_C, {"1": "RAIL_3V3_PRI", "2": "GND"}),

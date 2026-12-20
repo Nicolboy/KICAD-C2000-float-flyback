@@ -366,9 +366,16 @@
 				)
 			)
 		)
+		(property ki_fp_filters "R_*")
 		(path "/b1e6f2a4-3c9d-4e5a-8f21-6a7d9c4e2b10/138a6346-d6df-4aa0-b911-c498c0df6f27")
 		(sheetname "/Limitation_Courant/")
 		(sheetfile "limitation-courant.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -430,6 +437,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.243902)
 			(net "PWM_PRI_OUT")
+			(pintype "passive")
 			(uuid "3f7fbb1d-6800-4bea-8c90-e66a237958f0")
 		)
 		(pad "2" smd roundrect
@@ -438,6 +446,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.243902)
 			(net "/Limitation_Courant/ARM_D")
+			(pintype "passive")
 			(uuid "6531dab9-bcf3-4f3c-b254-da7e610adbe8")
 		)
 		(embedded_fonts no)
@@ -946,6 +955,12 @@
 		(path "/b1e6f2a4-3c9d-4e5a-8f21-6a7d9c4e2b10/cf0dbb73-feb7-4ce1-94f7-0ba8f35e1fe0")
 		(sheetname "/Limitation_Courant/")
 		(sheetfile "limitation-courant.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2" "3" "4" "8" "7" "6" "5")
+			)
+		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -1169,6 +1184,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "3V3_ISO")
+			(pinfunction "VCC1_1")
+			(pintype "power_in")
 			(uuid "fa060b2f-7efd-4e09-b27f-f28b6b23cf17")
 		)
 		(pad "2" smd roundrect
@@ -1177,6 +1194,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "PWM_consigne")
+			(pinfunction "IN_2")
+			(pintype "input")
 			(uuid "38a7d4f1-34ff-40d1-9f0e-a4c11cff0326")
 		)
 		(pad "3" smd roundrect
@@ -1185,6 +1204,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "3V3_ISO")
+			(pinfunction "VCC1_3")
+			(pintype "power_in")
 			(uuid "0bc2c48a-8797-47d9-bbe9-87d62e9d197d")
 		)
 		(pad "4" smd roundrect
@@ -1193,6 +1214,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "GND_CTRL")
+			(pinfunction "GND1_4")
+			(pintype "power_in")
 			(uuid "3f628ac9-fc02-402d-b8a1-27c84774c949")
 		)
 		(pad "5" smd roundrect
@@ -1201,6 +1224,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "GND")
+			(pinfunction "GND2_5")
+			(pintype "power_in")
 			(uuid "add0681c-ba6d-4b1a-b68c-ee723ce9560c")
 		)
 		(pad "6" smd roundrect
@@ -1209,6 +1234,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/Limitation_Courant/PWM_CONS_PRI")
+			(pinfunction "OUT_6")
+			(pintype "output")
 			(uuid "4486340f-de33-45c4-9d8d-8708944da96e")
 		)
 		(pad "7" smd roundrect
@@ -1217,6 +1244,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "unconnected-(U4-NC-Pad7)")
+			(pinfunction "NC_7")
+			(pintype "no_connect")
 			(uuid "e52a4d97-c9d4-40c0-8ad5-7ab398bec65a")
 		)
 		(pad "8" smd roundrect
@@ -1225,6 +1254,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "RAIL_3V3_PRI")
+			(pinfunction "VCC2_8")
+			(pintype "power_in")
 			(uuid "328f895f-8a33-4ed4-b512-83a3b087b461")
 		)
 		(embedded_fonts no)
@@ -1302,9 +1333,16 @@
 				)
 			)
 		)
+		(property ki_fp_filters "R_*")
 		(path "/b1e6f2a4-3c9d-4e5a-8f21-6a7d9c4e2b10/ff872774-bca7-4590-9a7a-604cf1bb1ef3")
 		(sheetname "/Limitation_Courant/")
 		(sheetfile "limitation-courant.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -1366,6 +1404,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.243902)
 			(net "/Limitation_Courant/V_RAMPE")
+			(pintype "passive")
 			(uuid "3cfb78dd-09a3-474a-9acf-7baaaff6fbd9")
 		)
 		(pad "2" smd roundrect
@@ -1374,6 +1413,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.243902)
 			(net "SOMME_REG")
+			(pintype "passive")
 			(uuid "c0ced822-f9e5-4e7f-9ede-4948ecdefb4d")
 		)
 		(embedded_fonts no)
@@ -2390,9 +2430,16 @@
 				)
 			)
 		)
+		(property ki_fp_filters "R_*")
 		(path "/b1e6f2a4-3c9d-4e5a-8f21-6a7d9c4e2b10/027deb82-bfa3-4865-ae1f-e80993736723")
 		(sheetname "/Limitation_Courant/")
 		(sheetfile "limitation-courant.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -2454,6 +2501,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.243902)
 			(net "/Limitation_Courant/CONS_PONT")
+			(pintype "passive")
 			(uuid "bd818f1b-5a7c-4d39-b274-32d91e336efe")
 		)
 		(pad "2" smd roundrect
@@ -2462,6 +2510,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.243902)
 			(net "I_CONSIGNE")
+			(pintype "passive")
 			(uuid "7e2fb0f6-556e-4fe1-813c-7c83c220a6c1")
 		)
 		(embedded_fonts no)
@@ -2945,14 +2994,14 @@
 		)
 		(embedded_fonts no)
 	)
-	(footprint "Package_SO:VSSOP-8_3x3mm_P0.65mm"
+	(footprint "Package_SO:VSSOP-8_2.3x2mm_P0.5mm"
 		(layer "F.Cu")
 		(uuid "2b945e42-2859-4df4-b6d6-098b0a95650f")
 		(at 160 150)
 		(descr "VSSOP, 8 Pin (https://www.jedec.org/standards-documents/docs/mo-187-f)")
-		(tags "VSSOP SO JEDEC-MO-187-AA Texas_DGK0008A")
+		(tags "VSSOP SO JEDEC-MO-187-CA Texas_DCU0008A")
 		(property "Reference" "U23"
-			(at 0 -2.45 0)
+			(at 0 -1.95 0)
 			(layer "F.SilkS")
 			(uuid "749675b5-c259-42d5-89ed-efe01ad6faf9")
 			(effects
@@ -2963,7 +3012,7 @@
 			)
 		)
 		(property "Value" "SN74LVC1G74"
-			(at 0 2.45 0)
+			(at 0 1.95 0)
 			(layer "F.Fab")
 			(uuid "1cb14e03-4caf-4e9e-a94d-c11877efdef9")
 			(effects
@@ -3010,31 +3059,17 @@
 		(path "/b1e6f2a4-3c9d-4e5a-8f21-6a7d9c4e2b10/d5abfdd6-bca9-499b-8df1-7c810360e8b1")
 		(sheetname "/Limitation_Courant/")
 		(sheetfile "limitation-courant.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2" "6" "7" "8" "5" "3" "4")
+			)
+		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
-			(start -1.61 -1.61)
-			(end 1.61 -1.61)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "1cb7ee79-9268-4553-a796-fc2d9422f64d")
-		)
-		(fp_line
-			(start -1.61 -1.485)
-			(end -1.61 -1.61)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "5455bebe-2f5f-4543-871a-2f25384ea66f")
-		)
-		(fp_line
-			(start -1.61 1.61)
-			(end -1.61 1.485)
+			(start -1.105568 -1.185)
+			(end 1.26 -1.185)
 			(stroke
 				(width 0.12)
 				(type solid)
@@ -3043,38 +3078,18 @@
 			(uuid "42ceb62d-f894-4ef1-93be-2673a0fc4bd5")
 		)
 		(fp_line
-			(start 1.61 -1.61)
-			(end 1.61 -1.485)
+			(start 1.26 1.185)
+			(end -1.26 1.185)
 			(stroke
 				(width 0.12)
 				(type solid)
 			)
 			(layer "F.SilkS")
-			(uuid "1597f608-795b-41e1-a298-bb35f8c8aeef")
-		)
-		(fp_line
-			(start 1.61 1.485)
-			(end 1.61 1.61)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "3ee24783-6a90-441f-904f-1aaeef2b98c0")
-		)
-		(fp_line
-			(start 1.61 1.61)
-			(end -1.61 1.61)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "25c3364d-580f-4ea9-bc11-6e92d84778ae")
+			(uuid "5455bebe-2f5f-4543-871a-2f25384ea66f")
 		)
 		(fp_poly
 			(pts
-				(xy -2.16 -1.49) (xy -2.4 -1.82) (xy -1.92 -1.82)
+				(xy -1.4 -1.19) (xy -1.54 -1.38) (xy -1.26 -1.38)
 			)
 			(stroke
 				(width 0.12)
@@ -3085,98 +3100,8 @@
 			(uuid "a517c2e6-fa2e-4074-a955-fb427a3c5653")
 		)
 		(fp_line
-			(start -3.18 -1.48)
-			(end -1.75 -1.48)
-			(stroke
-				(width 0.05)
-				(type solid)
-			)
-			(layer "F.CrtYd")
-			(uuid "a5fdda8b-f77e-4494-9f1c-4730c98da644")
-		)
-		(fp_line
-			(start -3.18 1.48)
-			(end -3.18 -1.48)
-			(stroke
-				(width 0.05)
-				(type solid)
-			)
-			(layer "F.CrtYd")
-			(uuid "81378335-a283-4015-82a4-c9c93355977c")
-		)
-		(fp_line
-			(start -1.75 -1.75)
-			(end 1.75 -1.75)
-			(stroke
-				(width 0.05)
-				(type solid)
-			)
-			(layer "F.CrtYd")
-			(uuid "03edf8e9-b0d9-48b7-8df2-7e51d20a6620")
-		)
-		(fp_line
-			(start -1.75 -1.48)
-			(end -1.75 -1.75)
-			(stroke
-				(width 0.05)
-				(type solid)
-			)
-			(layer "F.CrtYd")
-			(uuid "7089977e-c837-4c59-bc1d-26975cd94357")
-		)
-		(fp_line
-			(start -1.75 1.48)
-			(end -3.18 1.48)
-			(stroke
-				(width 0.05)
-				(type solid)
-			)
-			(layer "F.CrtYd")
-			(uuid "63bf057e-5599-466e-9782-e5c6210cbaa9")
-		)
-		(fp_line
-			(start -1.75 1.75)
-			(end -1.75 1.48)
-			(stroke
-				(width 0.05)
-				(type solid)
-			)
-			(layer "F.CrtYd")
-			(uuid "d8a93ed5-7960-4b67-a7d0-33c9a21a2aa7")
-		)
-		(fp_line
-			(start 1.75 -1.75)
-			(end 1.75 -1.48)
-			(stroke
-				(width 0.05)
-				(type solid)
-			)
-			(layer "F.CrtYd")
-			(uuid "06ed0e0e-465d-4707-a373-009fe3562c65")
-		)
-		(fp_line
-			(start 1.75 -1.48)
-			(end 3.18 -1.48)
-			(stroke
-				(width 0.05)
-				(type solid)
-			)
-			(layer "F.CrtYd")
-			(uuid "845e1ecc-9105-48d3-8f76-1f615bbcb817")
-		)
-		(fp_line
-			(start 1.75 1.48)
-			(end 1.75 1.75)
-			(stroke
-				(width 0.05)
-				(type solid)
-			)
-			(layer "F.CrtYd")
-			(uuid "d359151f-3684-4675-9553-a72d645fbebf")
-		)
-		(fp_line
-			(start 1.75 1.75)
-			(end -1.75 1.75)
+			(start -2.28 -1.18)
+			(end -1.4 -1.18)
 			(stroke
 				(width 0.05)
 				(type solid)
@@ -3185,8 +3110,78 @@
 			(uuid "756f73fe-348d-4895-9b41-55a27e5028a9")
 		)
 		(fp_line
-			(start 3.18 -1.48)
-			(end 3.18 1.48)
+			(start -2.28 1.18)
+			(end -2.28 -1.18)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "d359151f-3684-4675-9553-a72d645fbebf")
+		)
+		(fp_line
+			(start -1.4 -1.25)
+			(end 1.4 -1.25)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "7089977e-c837-4c59-bc1d-26975cd94357")
+		)
+		(fp_line
+			(start -1.4 -1.18)
+			(end -1.4 -1.25)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "845e1ecc-9105-48d3-8f76-1f615bbcb817")
+		)
+		(fp_line
+			(start -1.4 1.18)
+			(end -2.28 1.18)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "a5fdda8b-f77e-4494-9f1c-4730c98da644")
+		)
+		(fp_line
+			(start -1.4 1.25)
+			(end -1.4 1.18)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "63bf057e-5599-466e-9782-e5c6210cbaa9")
+		)
+		(fp_line
+			(start 1.4 -1.25)
+			(end 1.4 -1.18)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "81378335-a283-4015-82a4-c9c93355977c")
+		)
+		(fp_line
+			(start 1.4 -1.18)
+			(end 2.28 -1.18)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "d8a93ed5-7960-4b67-a7d0-33c9a21a2aa7")
+		)
+		(fp_line
+			(start 1.4 1.18)
+			(end 1.4 1.25)
 			(stroke
 				(width 0.05)
 				(type solid)
@@ -3195,8 +3190,8 @@
 			(uuid "36d90dfa-c66d-4795-a3c1-9a1cd373af90")
 		)
 		(fp_line
-			(start 3.18 1.48)
-			(end 1.75 1.48)
+			(start 1.4 1.25)
+			(end -1.4 1.25)
 			(stroke
 				(width 0.05)
 				(type solid)
@@ -3204,9 +3199,29 @@
 			(layer "F.CrtYd")
 			(uuid "273a74c7-a958-4b09-b2bb-186f2e92c239")
 		)
+		(fp_line
+			(start 2.28 -1.18)
+			(end 2.28 1.18)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "03edf8e9-b0d9-48b7-8df2-7e51d20a6620")
+		)
+		(fp_line
+			(start 2.28 1.18)
+			(end 1.4 1.18)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "06ed0e0e-465d-4707-a373-009fe3562c65")
+		)
 		(fp_poly
 			(pts
-				(xy -0.75 -1.5) (xy 1.5 -1.5) (xy 1.5 1.5) (xy -1.5 1.5) (xy -1.5 -0.75)
+				(xy -0.65 -1) (xy 1.15 -1) (xy 1.15 1) (xy -1.15 1) (xy -1.15 -0.5)
 			)
 			(stroke
 				(width 0.1)
@@ -3222,77 +3237,93 @@
 			(uuid "c931906f-4826-42b5-bc7d-edb222c83135")
 			(effects
 				(font
-					(size 0.75 0.75)
-					(thickness 0.11)
+					(size 0.57 0.57)
+					(thickness 0.09)
 				)
 			)
 		)
 		(pad "1" smd roundrect
-			(at -2.1125 -0.975)
-			(size 1.625 0.5)
+			(at -1.4 -0.75)
+			(size 1.25 0.35)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "PWM_PRI_OUT")
+			(pinfunction "CLK_1")
+			(pintype "input")
 			(uuid "5bc4aed3-fb91-4d39-b4e0-1c5420584024")
 		)
 		(pad "2" smd roundrect
-			(at -2.1125 -0.325)
-			(size 1.625 0.5)
+			(at -1.4 -0.25)
+			(size 1.25 0.35)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/Limitation_Courant/OCP_CYCLE")
+			(pinfunction "D_2")
+			(pintype "input")
 			(uuid "e59bf7a0-9b07-4fad-bdb1-44208381c409")
 		)
 		(pad "3" smd roundrect
-			(at -2.1125 0.325)
-			(size 1.625 0.5)
+			(at -1.4 0.25)
+			(size 1.25 0.35)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "unconnected-(U23-nQ-Pad3)")
+			(pinfunction "nQ_3")
+			(pintype "output+no_connect")
 			(uuid "0d37a6db-ad4e-4316-85e6-f901f8732cc7")
 		)
 		(pad "4" smd roundrect
-			(at -2.1125 0.975)
-			(size 1.625 0.5)
+			(at -1.4 0.75)
+			(size 1.25 0.35)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "GND")
+			(pinfunction "GND_4")
+			(pintype "power_in")
 			(uuid "7e364721-6eca-4e7a-a680-b54c1149e253")
 		)
 		(pad "5" smd roundrect
-			(at 2.1125 0.975)
-			(size 1.625 0.5)
+			(at 1.4 0.75)
+			(size 1.25 0.35)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/Limitation_Courant/OCP_PREC")
+			(pinfunction "Q_5")
+			(pintype "output")
 			(uuid "7a7f6edd-e187-469b-a8e0-9f86ec7c2c0b")
 		)
 		(pad "6" smd roundrect
-			(at 2.1125 0.325)
-			(size 1.625 0.5)
+			(at 1.4 0.25)
+			(size 1.25 0.35)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/Limitation_Courant/ARM")
+			(pinfunction "nCLR_6")
+			(pintype "input")
 			(uuid "20f0e985-3937-40f9-9d69-56beefaa2f7f")
 		)
 		(pad "7" smd roundrect
-			(at 2.1125 -0.325)
-			(size 1.625 0.5)
+			(at 1.4 -0.25)
+			(size 1.25 0.35)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "RAIL_3V3_PRI")
+			(pinfunction "nPRE_7")
+			(pintype "input")
 			(uuid "188d573f-e95a-4960-a988-762131be51ec")
 		)
 		(pad "8" smd roundrect
-			(at 2.1125 -0.975)
-			(size 1.625 0.5)
+			(at 1.4 -0.75)
+			(size 1.25 0.35)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "RAIL_3V3_PRI")
+			(pinfunction "VCC_8")
+			(pintype "power_in")
 			(uuid "c7b02b6f-1c3c-44b9-a67f-32450fb94214")
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/Package_SO.3dshapes/VSSOP-8_3x3mm_P0.65mm.step"
+		(model "${KICAD10_3DMODEL_DIR}/Package_SO.3dshapes/VSSOP-8_2.3x2mm_P0.5mm.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -3524,9 +3555,16 @@
 				)
 			)
 		)
+		(property ki_fp_filters "Connector*:*_1x??_*")
 		(path "/2c364a36-1706-47ba-a3af-9fe08e477799/53ce86cf-a49a-4ffe-9ce5-d401ee1b0251")
 		(sheetname "/Isolation_Drivers/")
 		(sheetfile "isolation.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(attr through_hole)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -3688,6 +3726,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "VREF_ADC")
+			(pinfunction "Pin_1_1")
+			(pintype "passive")
 			(uuid "ab92a824-084a-49b7-b2d0-f2a029057d68")
 		)
 		(pad "2" thru_hole circle
@@ -3697,6 +3737,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "GND_CTRL")
+			(pinfunction "Pin_2_2")
+			(pintype "passive")
 			(uuid "d1c65108-39db-4e32-8c08-5c885ecaa5e3")
 		)
 		(embedded_fonts no)
@@ -4179,9 +4221,16 @@
 				)
 			)
 		)
+		(property ki_fp_filters "R_*")
 		(path "/b1e6f2a4-3c9d-4e5a-8f21-6a7d9c4e2b10/3ffd2105-6972-4ce0-9a62-05c7715e526b")
 		(sheetname "/Limitation_Courant/")
 		(sheetfile "limitation-courant.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -4243,6 +4292,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.243902)
 			(net "/Limitation_Courant/V_RAMPE")
+			(pintype "passive")
 			(uuid "a6c1a42f-76be-4231-af59-ed51a9259029")
 		)
 		(pad "2" smd roundrect
@@ -4251,6 +4301,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.243902)
 			(net "/Limitation_Courant/RAMPE_RAZ")
+			(pintype "passive")
 			(uuid "26f18ba3-defc-4f5e-b3a1-2eda61972eca")
 		)
 		(embedded_fonts no)
@@ -4328,9 +4379,16 @@
 				)
 			)
 		)
+		(property ki_fp_filters "C_*")
 		(path "/b1e6f2a4-3c9d-4e5a-8f21-6a7d9c4e2b10/d1e8754f-877c-4c0f-b8f3-3132791ab75e")
 		(sheetname "/Limitation_Courant/")
 		(sheetfile "limitation-courant.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -4392,6 +4450,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "RAIL_3V3_PRI")
+			(pintype "passive")
 			(uuid "a94f5529-7bd5-450c-b484-fcdd9dc98429")
 		)
 		(pad "2" smd roundrect
@@ -4400,6 +4459,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "GND")
+			(pintype "passive")
 			(uuid "d72477e5-9959-4993-a66d-133acf69d551")
 		)
 		(embedded_fonts no)
@@ -4477,9 +4537,16 @@
 				)
 			)
 		)
+		(property ki_fp_filters "R_*")
 		(path "/b1e6f2a4-3c9d-4e5a-8f21-6a7d9c4e2b10/e4662664-a4ef-473d-8783-730b9607f400")
 		(sheetname "/Limitation_Courant/")
 		(sheetfile "limitation-courant.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -4541,6 +4608,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.243902)
 			(net "/Limitation_Courant/CONS_PONT")
+			(pintype "passive")
 			(uuid "17091ff1-7fd7-4709-a243-b59fea96330f")
 		)
 		(pad "2" smd roundrect
@@ -4549,6 +4617,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.243902)
 			(net "GND")
+			(pintype "passive")
 			(uuid "d64d8e42-8da0-436d-8583-6f372c7a4464")
 		)
 		(embedded_fonts no)
@@ -5950,9 +6019,16 @@
 				)
 			)
 		)
+		(property ki_fp_filters "C_*")
 		(path "/b1e6f2a4-3c9d-4e5a-8f21-6a7d9c4e2b10/bdb2c946-320e-45c9-9864-6fd2db521493")
 		(sheetname "/Limitation_Courant/")
 		(sheetfile "limitation-courant.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -6014,6 +6090,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "RAIL_3V3_PRI")
+			(pintype "passive")
 			(uuid "065530f2-0aa5-4b96-8fc5-0b471a027146")
 		)
 		(pad "2" smd roundrect
@@ -6022,6 +6099,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "GND")
+			(pintype "passive")
 			(uuid "f8edff33-71b4-4d7e-84b9-0c0306158248")
 		)
 		(embedded_fonts no)
@@ -6212,6 +6290,12 @@
 		(path "/b1e6f2a4-3c9d-4e5a-8f21-6a7d9c4e2b10/deb4640f-b279-41c0-9820-1358c3dd6122")
 		(sheetname "/Limitation_Courant/")
 		(sheetfile "limitation-courant.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2" "5" "3" "4")
+			)
+		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -6485,6 +6569,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "PWM_LEB")
+			(pinfunction "A_1")
+			(pintype "input")
 			(uuid "ba5e554b-c02b-4bcb-b473-8af4dc0286f0")
 		)
 		(pad "2" smd roundrect
@@ -6493,6 +6579,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/Limitation_Courant/REG_TRIP")
+			(pinfunction "B_2")
+			(pintype "input")
 			(uuid "8f991769-bb8c-4c0d-827a-7acfb75d79d7")
 		)
 		(pad "3" smd roundrect
@@ -6501,6 +6589,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "GND")
+			(pinfunction "GND_3")
+			(pintype "power_in")
 			(uuid "2c11474b-f041-4fa7-88e7-9d0a6e572df9")
 		)
 		(pad "4" smd roundrect
@@ -6509,6 +6599,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/Limitation_Courant/~{PRE_REG}")
+			(pinfunction "Y_4")
+			(pintype "output")
 			(uuid "b10e9c47-dff9-4434-bc2f-d22d0022341c")
 		)
 		(pad "5" smd roundrect
@@ -6517,6 +6609,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "RAIL_3V3_PRI")
+			(pinfunction "VCC_5")
+			(pintype "power_in")
 			(uuid "e05923d1-ccd4-4b65-9bc9-083d2589c544")
 		)
 		(embedded_fonts no)
@@ -6594,9 +6688,16 @@
 				)
 			)
 		)
+		(property ki_fp_filters "SOT?23* Texas?R-PDSO-G5?DCK* Texas?R-PDSO-N5?DRL* Texas?X2SON*0.8x0.8mm*P0.48mm*")
 		(path "/b1e6f2a4-3c9d-4e5a-8f21-6a7d9c4e2b10/909ae8c3-0265-4433-bb41-61b5126c5a51")
 		(sheetname "/Limitation_Courant/")
 		(sheetfile "limitation-courant.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "2" "5" "3" "1" "4")
+			)
+		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -6870,6 +6971,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "unconnected-(U6-NC-Pad1)")
+			(pinfunction "NC_1")
+			(pintype "free")
 			(uuid "cc4aece0-99ae-4688-98bd-ce8fd75b08a6")
 		)
 		(pad "2" smd roundrect
@@ -6878,6 +6981,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "PWM_PRI_OUT")
+			(pintype "input")
 			(uuid "f9a08d12-3a6f-4595-9e3e-e76696332df2")
 		)
 		(pad "3" smd roundrect
@@ -6886,6 +6990,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "GND")
+			(pinfunction "GND_3")
+			(pintype "power_in")
 			(uuid "9e231409-ad3f-439c-9fd1-58a043212189")
 		)
 		(pad "4" smd roundrect
@@ -6894,6 +7000,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/Limitation_Courant/RAMPE_RAZ")
+			(pintype "open_collector")
 			(uuid "cb4f89af-7684-4688-b2f6-b25d641702d1")
 		)
 		(pad "5" smd roundrect
@@ -6902,6 +7009,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "RAIL_3V3_PRI")
+			(pinfunction "VCC_5")
+			(pintype "power_in")
 			(uuid "f7764e2c-c5cf-419d-841b-d64a787e4bfb")
 		)
 		(embedded_fonts no)
@@ -6979,9 +7088,16 @@
 				)
 			)
 		)
+		(property ki_fp_filters "R_*")
 		(path "/b1e6f2a4-3c9d-4e5a-8f21-6a7d9c4e2b10/f61c1719-248b-4a6e-ad24-8363d6c22966")
 		(sheetname "/Limitation_Courant/")
 		(sheetfile "limitation-courant.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -7043,6 +7159,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.243902)
 			(net "/Limitation_Courant/CONS_TAMPON")
+			(pintype "passive")
 			(uuid "930bedf9-fb4d-4bea-93bd-85dfeec6dbce")
 		)
 		(pad "2" smd roundrect
@@ -7051,6 +7168,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.243902)
 			(net "/Limitation_Courant/CONS_PONT")
+			(pintype "passive")
 			(uuid "4243d525-27b4-4720-ab1a-2eec1d111e94")
 		)
 		(embedded_fonts no)
@@ -7128,9 +7246,16 @@
 				)
 			)
 		)
+		(property ki_fp_filters "C_*")
 		(path "/b1e6f2a4-3c9d-4e5a-8f21-6a7d9c4e2b10/de31d16d-f443-426a-b7a5-181206fcfe2c")
 		(sheetname "/Limitation_Courant/")
 		(sheetfile "limitation-courant.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -7192,6 +7317,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/Limitation_Courant/CONS_PONT")
+			(pintype "passive")
 			(uuid "f8d1197c-2dfb-4668-ae0e-c9e5338a25f3")
 		)
 		(pad "2" smd roundrect
@@ -7200,6 +7326,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "GND")
+			(pintype "passive")
 			(uuid "9ac1b8f6-35b8-4865-9aac-cd13e6780d7c")
 		)
 		(embedded_fonts no)
@@ -7277,9 +7404,16 @@
 				)
 			)
 		)
+		(property ki_fp_filters "C_*")
 		(path "/b1e6f2a4-3c9d-4e5a-8f21-6a7d9c4e2b10/67378551-d13d-4380-9a61-df5f87442dcf")
 		(sheetname "/Limitation_Courant/")
 		(sheetfile "limitation-courant.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -7341,6 +7475,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/Limitation_Courant/V_RAMPE")
+			(pintype "passive")
 			(uuid "c49382d4-b2bd-4369-8001-ab65475ffb15")
 		)
 		(pad "2" smd roundrect
@@ -7349,6 +7484,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "GND")
+			(pintype "passive")
 			(uuid "1cc2e5ad-6400-4ba4-8bcd-9fdbde68e581")
 		)
 		(embedded_fonts no)
@@ -7426,9 +7562,16 @@
 				)
 			)
 		)
+		(property ki_fp_filters "C_*")
 		(path "/b1e6f2a4-3c9d-4e5a-8f21-6a7d9c4e2b10/1db408ca-9794-49e6-a061-84b30af7816d")
 		(sheetname "/Limitation_Courant/")
 		(sheetfile "limitation-courant.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -7490,6 +7633,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/Limitation_Courant/ARM_RC")
+			(pintype "passive")
 			(uuid "c0910401-84cc-4133-93a4-6b7dc58d4e6b")
 		)
 		(pad "2" smd roundrect
@@ -7498,6 +7642,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "GND")
+			(pintype "passive")
 			(uuid "560e3eb2-8e56-4cbd-85a2-7b19dcdff6c1")
 		)
 		(embedded_fonts no)
@@ -7575,9 +7720,16 @@
 				)
 			)
 		)
+		(property ki_fp_filters "R_*")
 		(path "/2c364a36-1706-47ba-a3af-9fe08e477799/e716b4dd-1cc6-4878-9a6b-d0bd89764ce8")
 		(sheetname "/Isolation_Drivers/")
 		(sheetfile "isolation.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -7639,6 +7791,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.243902)
 			(net "VREF_ADC")
+			(pintype "passive")
 			(uuid "6e0b59d7-e142-4bb7-ba05-8072da0c550a")
 		)
 		(pad "2" smd roundrect
@@ -7647,6 +7800,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.243902)
 			(net "REF_U7")
+			(pintype "passive")
 			(uuid "fb8046a9-6a00-40e3-801b-0bf3edba1d29")
 		)
 		(embedded_fonts no)
@@ -7724,9 +7878,16 @@
 				)
 			)
 		)
+		(property ki_fp_filters "C_*")
 		(path "/b1e6f2a4-3c9d-4e5a-8f21-6a7d9c4e2b10/bc982f5e-d260-4506-a85e-a9cd6e4711c5")
 		(sheetname "/Limitation_Courant/")
 		(sheetfile "limitation-courant.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -7788,6 +7949,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "RAIL_3V3_PRI")
+			(pintype "passive")
 			(uuid "94281231-80a2-4137-a7c6-6a86c94d2c60")
 		)
 		(pad "2" smd roundrect
@@ -7796,6 +7958,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "GND")
+			(pintype "passive")
 			(uuid "143e2569-f7d4-4d9a-a0e8-836d0eee6ba5")
 		)
 		(embedded_fonts no)
@@ -8031,9 +8194,16 @@
 				)
 			)
 		)
+		(property ki_fp_filters "SOT?23*")
 		(path "/b1e6f2a4-3c9d-4e5a-8f21-6a7d9c4e2b10/7bebcf09-05ab-4f4a-96cb-6d2b65a13dac")
 		(sheetname "/Limitation_Courant/")
 		(sheetfile "limitation-courant.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "3" "2" "1")
+			)
+		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -8307,6 +8477,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/Limitation_Courant/ARM_D")
+			(pinfunction "A_1")
+			(pintype "passive")
 			(uuid "dafed741-25a3-4790-9645-9c72dbd6bfc8")
 		)
 		(pad "2" smd roundrect
@@ -8315,6 +8487,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "unconnected-(D3-NC-Pad2)")
+			(pinfunction "NC_2")
+			(pintype "no_connect")
 			(uuid "50b718b0-a4c4-4b45-9ef0-43c4ace0da8e")
 		)
 		(pad "3" smd roundrect
@@ -8323,6 +8497,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/Limitation_Courant/ARM_RC")
+			(pinfunction "K_3")
+			(pintype "passive")
 			(uuid "2453fbd6-91c9-440b-a70f-b15017918bd6")
 		)
 		(embedded_fonts no)
@@ -8510,9 +8686,16 @@
 				)
 			)
 		)
+		(property ki_fp_filters "C_*")
 		(path "/b1e6f2a4-3c9d-4e5a-8f21-6a7d9c4e2b10/1bc40be4-4760-42e5-8c31-47a9b4f13036")
 		(sheetname "/Limitation_Courant/")
 		(sheetfile "limitation-courant.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -8574,6 +8757,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "RAIL_3V3_PRI")
+			(pintype "passive")
 			(uuid "0cdc597a-a9fd-47ce-9bd6-096c8ed7080d")
 		)
 		(pad "2" smd roundrect
@@ -8582,6 +8766,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "GND")
+			(pintype "passive")
 			(uuid "ea12f675-c4ee-4648-a9d5-2e4bc348b629")
 		)
 		(embedded_fonts no)
@@ -9161,9 +9346,16 @@
 				)
 			)
 		)
+		(property ki_fp_filters "R_*")
 		(path "/2c364a36-1706-47ba-a3af-9fe08e477799/01e62dab-cdaa-426b-bc1f-05fdb5c32f51")
 		(sheetname "/Isolation_Drivers/")
 		(sheetfile "isolation.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -9225,6 +9417,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.243902)
 			(net "VREF_ADC")
+			(pintype "passive")
 			(uuid "a07bac9f-0714-47e7-828d-cbddc6160b9a")
 		)
 		(pad "2" smd roundrect
@@ -9233,6 +9426,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.243902)
 			(net "REF_U22")
+			(pintype "passive")
 			(uuid "e3a37889-8aa9-458f-8b20-7a0f0a4dd6db")
 		)
 		(embedded_fonts no)
@@ -9468,9 +9662,16 @@
 				)
 			)
 		)
+		(property ki_fp_filters "R_*")
 		(path "/2c364a36-1706-47ba-a3af-9fe08e477799/97f0e973-c9c1-4b70-a852-4fae3fd40345")
 		(sheetname "/Isolation_Drivers/")
 		(sheetfile "isolation.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -9532,6 +9733,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.243902)
 			(net "VREF_ADC")
+			(pintype "passive")
 			(uuid "ab2c9193-f09c-4846-9839-35ba6208fb83")
 		)
 		(pad "2" smd roundrect
@@ -9540,6 +9742,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.243902)
 			(net "REF_U9")
+			(pintype "passive")
 			(uuid "c7b3db6e-7cd8-4cf4-98eb-81198c10fe69")
 		)
 		(embedded_fonts no)
@@ -10117,9 +10320,16 @@
 				)
 			)
 		)
+		(property ki_fp_filters "C_*")
 		(path "/b1e6f2a4-3c9d-4e5a-8f21-6a7d9c4e2b10/08748add-3cdc-4041-ac9a-419be5bc8f39")
 		(sheetname "/Limitation_Courant/")
 		(sheetfile "limitation-courant.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -10181,6 +10391,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "I_CONSIGNE")
+			(pintype "passive")
 			(uuid "cd9227c4-77b8-4b27-8180-8eeb83b1e74c")
 		)
 		(pad "2" smd roundrect
@@ -10189,6 +10400,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "GND")
+			(pintype "passive")
 			(uuid "b9fe3023-8d68-4436-8fad-7ffb517d0520")
 		)
 		(embedded_fonts no)
@@ -12050,9 +12262,16 @@
 				)
 			)
 		)
+		(property ki_fp_filters "C_*")
 		(path "/2c364a36-1706-47ba-a3af-9fe08e477799/5c42242d-c7b6-4b4d-964d-e7cfcd550bc3")
 		(sheetname "/Isolation_Drivers/")
 		(sheetfile "isolation.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -12114,6 +12333,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "REF_U9")
+			(pintype "passive")
 			(uuid "4e2e3ada-9b27-4e87-a6d7-feae91f324cd")
 		)
 		(pad "2" smd roundrect
@@ -12122,6 +12342,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "GND_CTRL")
+			(pintype "passive")
 			(uuid "33048fa7-e7c0-439b-b35c-8dd2a6a2490f")
 		)
 		(embedded_fonts no)
@@ -12484,9 +12705,16 @@
 				)
 			)
 		)
+		(property ki_fp_filters "R_*")
 		(path "/94a61bea-1545-4ab4-b296-7d1dc7a0de10/c5fe60a8-6ba3-4dc2-8e8f-9249f578ff3f")
 		(sheetname "/Polarisation/")
 		(sheetfile "polarisation.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -12548,6 +12776,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.243902)
 			(net "GND")
+			(pintype "passive")
 			(uuid "069d32a0-eba4-44c8-aef1-e6d1b18ca04b")
 		)
 		(pad "2" smd roundrect
@@ -12556,6 +12785,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.243902)
 			(net "Net-(Reg4-ADJ)")
+			(pintype "passive")
 			(uuid "4d4b430b-057c-4e64-a4e9-fffa5f23108b")
 		)
 		(embedded_fonts no)
@@ -12571,14 +12801,14 @@
 			)
 		)
 	)
-	(footprint "Package_SO:VSSOP-8_3x3mm_P0.65mm"
+	(footprint "Package_SO:VSSOP-8_2.3x2mm_P0.5mm"
 		(layer "F.Cu")
 		(uuid "862c79dc-fa59-4cfb-a01e-fd7f332dcc80")
 		(at 170 150)
 		(descr "VSSOP, 8 Pin (https://www.jedec.org/standards-documents/docs/mo-187-f)")
-		(tags "VSSOP SO JEDEC-MO-187-AA Texas_DGK0008A")
+		(tags "VSSOP SO JEDEC-MO-187-CA Texas_DCU0008A")
 		(property "Reference" "U24"
-			(at 0 -2.45 0)
+			(at 0 -1.95 0)
 			(layer "F.SilkS")
 			(uuid "dcbe6461-b95c-4013-abe3-28f2670c183e")
 			(effects
@@ -12589,7 +12819,7 @@
 			)
 		)
 		(property "Value" "SN74LVC1G74"
-			(at 0 2.45 0)
+			(at 0 1.95 0)
 			(layer "F.Fab")
 			(uuid "a31bdddb-ea7e-43a8-a808-175c665be826")
 			(effects
@@ -12636,31 +12866,17 @@
 		(path "/b1e6f2a4-3c9d-4e5a-8f21-6a7d9c4e2b10/a755a37f-0458-4420-9645-6d5e6379b284")
 		(sheetname "/Limitation_Courant/")
 		(sheetfile "limitation-courant.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2" "6" "7" "8" "5" "3" "4")
+			)
+		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
-			(start -1.61 -1.61)
-			(end 1.61 -1.61)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "df4c44ee-fd5c-49d2-9ce2-4e81536007c4")
-		)
-		(fp_line
-			(start -1.61 -1.485)
-			(end -1.61 -1.61)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "49a0dada-ae0f-4b5e-bf3f-a57d5f5ca7a1")
-		)
-		(fp_line
-			(start -1.61 1.61)
-			(end -1.61 1.485)
+			(start -1.105568 -1.185)
+			(end 1.26 -1.185)
 			(stroke
 				(width 0.12)
 				(type solid)
@@ -12669,8 +12885,8 @@
 			(uuid "2bd899eb-3131-48ca-bbd7-99f6c42a2eb0")
 		)
 		(fp_line
-			(start 1.61 -1.61)
-			(end 1.61 -1.485)
+			(start 1.26 1.185)
+			(end -1.26 1.185)
 			(stroke
 				(width 0.12)
 				(type solid)
@@ -12678,29 +12894,9 @@
 			(layer "F.SilkS")
 			(uuid "0c0146bb-5a9d-44a4-bfbb-c0dda7c6fbc0")
 		)
-		(fp_line
-			(start 1.61 1.485)
-			(end 1.61 1.61)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "16bdec8c-5efd-44e7-96ff-735647c314fd")
-		)
-		(fp_line
-			(start 1.61 1.61)
-			(end -1.61 1.61)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "cbb391cb-5dc8-4912-b7d8-3688bb560b23")
-		)
 		(fp_poly
 			(pts
-				(xy -2.16 -1.49) (xy -2.4 -1.82) (xy -1.92 -1.82)
+				(xy -1.4 -1.19) (xy -1.54 -1.38) (xy -1.26 -1.38)
 			)
 			(stroke
 				(width 0.12)
@@ -12711,8 +12907,8 @@
 			(uuid "121766df-e887-409e-ad56-b253acbf72f4")
 		)
 		(fp_line
-			(start -3.18 -1.48)
-			(end -1.75 -1.48)
+			(start -2.28 -1.18)
+			(end -1.4 -1.18)
 			(stroke
 				(width 0.05)
 				(type solid)
@@ -12721,18 +12917,8 @@
 			(uuid "d14f6a3a-8d27-48d4-bfab-7eb292fd189b")
 		)
 		(fp_line
-			(start -3.18 1.48)
-			(end -3.18 -1.48)
-			(stroke
-				(width 0.05)
-				(type solid)
-			)
-			(layer "F.CrtYd")
-			(uuid "aa5a0698-9f39-4457-99ad-f4e919cef568")
-		)
-		(fp_line
-			(start -1.75 -1.75)
-			(end 1.75 -1.75)
+			(start -2.28 1.18)
+			(end -2.28 -1.18)
 			(stroke
 				(width 0.05)
 				(type solid)
@@ -12741,8 +12927,8 @@
 			(uuid "e526c27d-459c-4553-92c8-8214b469f8c4")
 		)
 		(fp_line
-			(start -1.75 -1.48)
-			(end -1.75 -1.75)
+			(start -1.4 -1.25)
+			(end 1.4 -1.25)
 			(stroke
 				(width 0.05)
 				(type solid)
@@ -12751,58 +12937,8 @@
 			(uuid "938d6949-7d12-4721-9d23-a10838db9c80")
 		)
 		(fp_line
-			(start -1.75 1.48)
-			(end -3.18 1.48)
-			(stroke
-				(width 0.05)
-				(type solid)
-			)
-			(layer "F.CrtYd")
-			(uuid "e34fe14b-6ebd-4c68-81fb-361cbfdc0937")
-		)
-		(fp_line
-			(start -1.75 1.75)
-			(end -1.75 1.48)
-			(stroke
-				(width 0.05)
-				(type solid)
-			)
-			(layer "F.CrtYd")
-			(uuid "bf911849-fcdd-497a-ab77-521dc063029d")
-		)
-		(fp_line
-			(start 1.75 -1.75)
-			(end 1.75 -1.48)
-			(stroke
-				(width 0.05)
-				(type solid)
-			)
-			(layer "F.CrtYd")
-			(uuid "ece4763f-e324-4e20-8534-0d335c2e8d49")
-		)
-		(fp_line
-			(start 1.75 -1.48)
-			(end 3.18 -1.48)
-			(stroke
-				(width 0.05)
-				(type solid)
-			)
-			(layer "F.CrtYd")
-			(uuid "8daadfd7-7cb1-4db6-80e9-03ec0b66c0e6")
-		)
-		(fp_line
-			(start 1.75 1.48)
-			(end 1.75 1.75)
-			(stroke
-				(width 0.05)
-				(type solid)
-			)
-			(layer "F.CrtYd")
-			(uuid "7c0ea125-36a1-4fc9-9347-35cab3ec4e86")
-		)
-		(fp_line
-			(start 1.75 1.75)
-			(end -1.75 1.75)
+			(start -1.4 -1.18)
+			(end -1.4 -1.25)
 			(stroke
 				(width 0.05)
 				(type solid)
@@ -12811,8 +12947,28 @@
 			(uuid "3468f8c7-6b0d-443a-9d89-c6484213af54")
 		)
 		(fp_line
-			(start 3.18 -1.48)
-			(end 3.18 1.48)
+			(start -1.4 1.18)
+			(end -2.28 1.18)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "c123da00-d3af-4028-af35-aa0a674f3203")
+		)
+		(fp_line
+			(start -1.4 1.25)
+			(end -1.4 1.18)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "7c0ea125-36a1-4fc9-9347-35cab3ec4e86")
+		)
+		(fp_line
+			(start 1.4 -1.25)
+			(end 1.4 -1.18)
 			(stroke
 				(width 0.05)
 				(type solid)
@@ -12821,18 +12977,58 @@
 			(uuid "9993432b-c82a-454f-8c12-ca3fa9d5bef2")
 		)
 		(fp_line
-			(start 3.18 1.48)
-			(end 1.75 1.48)
+			(start 1.4 -1.18)
+			(end 2.28 -1.18)
 			(stroke
 				(width 0.05)
 				(type solid)
 			)
 			(layer "F.CrtYd")
-			(uuid "c123da00-d3af-4028-af35-aa0a674f3203")
+			(uuid "ece4763f-e324-4e20-8534-0d335c2e8d49")
+		)
+		(fp_line
+			(start 1.4 1.18)
+			(end 1.4 1.25)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "aa5a0698-9f39-4457-99ad-f4e919cef568")
+		)
+		(fp_line
+			(start 1.4 1.25)
+			(end -1.4 1.25)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "e34fe14b-6ebd-4c68-81fb-361cbfdc0937")
+		)
+		(fp_line
+			(start 2.28 -1.18)
+			(end 2.28 1.18)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "bf911849-fcdd-497a-ab77-521dc063029d")
+		)
+		(fp_line
+			(start 2.28 1.18)
+			(end 1.4 1.18)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "8daadfd7-7cb1-4db6-80e9-03ec0b66c0e6")
 		)
 		(fp_poly
 			(pts
-				(xy -0.75 -1.5) (xy 1.5 -1.5) (xy 1.5 1.5) (xy -1.5 1.5) (xy -1.5 -0.75)
+				(xy -0.65 -1) (xy 1.15 -1) (xy 1.15 1) (xy -1.15 1) (xy -1.15 -0.5)
 			)
 			(stroke
 				(width 0.1)
@@ -12848,77 +13044,93 @@
 			(uuid "0322854c-2344-4480-a447-f35bc1901310")
 			(effects
 				(font
-					(size 0.75 0.75)
-					(thickness 0.11)
+					(size 0.57 0.57)
+					(thickness 0.09)
 				)
 			)
 		)
 		(pad "1" smd roundrect
-			(at -2.1125 -0.975)
-			(size 1.625 0.5)
+			(at -1.4 -0.75)
+			(size 1.25 0.35)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/Limitation_Courant/OCP_CYCLE")
+			(pinfunction "CLK_1")
+			(pintype "input")
 			(uuid "4a71ff1e-c42e-4443-8183-e4bf49369a02")
 		)
 		(pad "2" smd roundrect
-			(at -2.1125 -0.325)
-			(size 1.625 0.5)
+			(at -1.4 -0.25)
+			(size 1.25 0.35)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/Limitation_Courant/OCP_PREC")
+			(pinfunction "D_2")
+			(pintype "input")
 			(uuid "4e762a31-ec3f-413f-8bd5-9563e74fd245")
 		)
 		(pad "3" smd roundrect
-			(at -2.1125 0.325)
-			(size 1.625 0.5)
+			(at -1.4 0.25)
+			(size 1.25 0.35)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "~{FAULT}")
+			(pinfunction "nQ_3")
+			(pintype "output")
 			(uuid "0b16c494-bfc2-4e0a-a3cb-f4e2994d3638")
 		)
 		(pad "4" smd roundrect
-			(at -2.1125 0.975)
-			(size 1.625 0.5)
+			(at -1.4 0.75)
+			(size 1.25 0.35)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "GND")
+			(pinfunction "GND_4")
+			(pintype "power_in")
 			(uuid "ef221974-7fd1-4704-8310-12ffc77e5a8c")
 		)
 		(pad "5" smd roundrect
-			(at 2.1125 0.975)
-			(size 1.625 0.5)
+			(at 1.4 0.75)
+			(size 1.25 0.35)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/Limitation_Courant/FAULT")
+			(pinfunction "Q_5")
+			(pintype "output")
 			(uuid "31eab659-19ca-4e29-97f0-6fb363b41334")
 		)
 		(pad "6" smd roundrect
-			(at 2.1125 0.325)
-			(size 1.625 0.5)
+			(at 1.4 0.25)
+			(size 1.25 0.35)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/Limitation_Courant/ARM")
+			(pinfunction "nCLR_6")
+			(pintype "input")
 			(uuid "6ac50874-1bc2-4db6-a18a-f127964ab331")
 		)
 		(pad "7" smd roundrect
-			(at 2.1125 -0.325)
-			(size 1.625 0.5)
+			(at 1.4 -0.25)
+			(size 1.25 0.35)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "RAIL_3V3_PRI")
+			(pinfunction "nPRE_7")
+			(pintype "input")
 			(uuid "6d4725ce-575d-40c7-841d-8858ee38e490")
 		)
 		(pad "8" smd roundrect
-			(at 2.1125 -0.975)
-			(size 1.625 0.5)
+			(at 1.4 -0.75)
+			(size 1.25 0.35)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "RAIL_3V3_PRI")
+			(pinfunction "VCC_8")
+			(pintype "power_in")
 			(uuid "9a954396-b52a-487c-b2f8-e9158b298009")
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/Package_SO.3dshapes/VSSOP-8_3x3mm_P0.65mm.step"
+		(model "${KICAD10_3DMODEL_DIR}/Package_SO.3dshapes/VSSOP-8_2.3x2mm_P0.5mm.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -12992,9 +13204,16 @@
 				)
 			)
 		)
+		(property ki_fp_filters "C_*")
 		(path "/b1e6f2a4-3c9d-4e5a-8f21-6a7d9c4e2b10/8eadf7f5-7377-4372-8ca7-deb2acdd218d")
 		(sheetname "/Limitation_Courant/")
 		(sheetfile "limitation-courant.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -13056,6 +13275,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "RAIL_3V3_PRI")
+			(pintype "passive")
 			(uuid "c1a95a57-f281-43e1-9c2e-d1c457d71b75")
 		)
 		(pad "2" smd roundrect
@@ -13064,6 +13284,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "GND")
+			(pintype "passive")
 			(uuid "27137069-aae5-466f-a2bf-aef7a39de081")
 		)
 		(embedded_fonts no)
@@ -13141,9 +13362,16 @@
 				)
 			)
 		)
+		(property ki_fp_filters "C_*")
 		(path "/b1e6f2a4-3c9d-4e5a-8f21-6a7d9c4e2b10/2294c586-5cce-4a1d-a1c7-b7bb5d3bf41f")
 		(sheetname "/Limitation_Courant/")
 		(sheetfile "limitation-courant.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -13205,6 +13433,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "RAIL_3V3_PRI")
+			(pintype "passive")
 			(uuid "879d91f7-0dbe-4e86-99fb-7b7ac5034636")
 		)
 		(pad "2" smd roundrect
@@ -13213,6 +13442,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "GND")
+			(pintype "passive")
 			(uuid "bc95829f-84e9-4703-a03c-2c5376b54506")
 		)
 		(embedded_fonts no)
@@ -14141,9 +14371,16 @@
 				)
 			)
 		)
+		(property ki_fp_filters "TO-???* *_Diode_* *SingleDiode* D_*")
 		(path "/94a61bea-1545-4ab4-b296-7d1dc7a0de10/14bef0fb-f576-4199-9557-c50608817b98")
 		(sheetname "/Polarisation/")
 		(sheetfile "polarisation.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -14333,6 +14570,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.1086956522)
 			(net "RAIL_3V3_BIAS")
+			(pinfunction "A1_1")
+			(pintype "passive")
 			(uuid "499a0857-e1d5-4ea8-8a6a-f98a600cebc6")
 		)
 		(pad "2" smd roundrect
@@ -14341,6 +14580,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.1086956522)
 			(net "GND")
+			(pinfunction "A2_2")
+			(pintype "passive")
 			(uuid "eab78c55-2ae4-4f9d-b868-2de053d88648")
 		)
 		(embedded_fonts no)
@@ -14788,9 +15029,16 @@
 				)
 			)
 		)
+		(property ki_fp_filters "SOT?223*TabPin2*")
 		(path "/94a61bea-1545-4ab4-b296-7d1dc7a0de10/6dab8a5e-a00e-4076-8316-e959a9d59813")
 		(sheetname "/Polarisation/")
 		(sheetfile "polarisation.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "3" "1" "2")
+			)
+		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -14952,6 +15200,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "Net-(Reg4-ADJ)")
+			(pinfunction "ADJ_1")
+			(pintype "input")
 			(uuid "aded839d-5d17-4a4b-a7a8-fdd10ab2a888")
 		)
 		(pad "2" smd roundrect
@@ -14960,6 +15210,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "RAIL_3V3_BIAS")
+			(pinfunction "VO_2")
+			(pintype "power_out")
 			(uuid "fb6d83b5-5cd2-49e3-97de-d2cdea5d4cfa")
 		)
 		(pad "2" smd roundrect
@@ -14968,6 +15220,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "RAIL_3V3_BIAS")
+			(pinfunction "VO_2")
+			(pintype "power_out")
 			(uuid "09a2112b-bf8a-4388-99b2-91e10fc9f377")
 		)
 		(pad "3" smd roundrect
@@ -14976,6 +15230,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "VIN")
+			(pinfunction "VI_3")
+			(pintype "power_in")
 			(uuid "c33620ed-fe8d-499a-aae2-347c39c00932")
 		)
 		(embedded_fonts no)
@@ -15245,10 +15501,17 @@
 				)
 			)
 		)
+		(property ki_fp_filters "Screw?Generic*")
 		(path "/4222d5eb-1966-4c25-91d0-a2dfc8338ee2/892521bc-c9ab-4929-8df7-cfd995f70645")
 		(sheetname "/Alimentation/")
 		(sheetfile "alim.kicad_sch")
-		(attr exclude_from_pos_files exclude_from_bom)
+		(units
+			(unit
+				(name "A")
+				(pins)
+			)
+		)
+		(attr exclude_from_bom)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_circle
 			(center 0 0)
@@ -16410,9 +16673,16 @@
 				)
 			)
 		)
+		(property ki_fp_filters "C_*")
 		(path "/2c364a36-1706-47ba-a3af-9fe08e477799/e9fb1eeb-6749-4dbe-9d01-0f1cbf66655b")
 		(sheetname "/Isolation_Drivers/")
 		(sheetfile "isolation.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -16474,6 +16744,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "REF_U22")
+			(pintype "passive")
 			(uuid "1a0e2154-7f47-41fa-ae0e-4168d3a345c6")
 		)
 		(pad "2" smd roundrect
@@ -16482,6 +16753,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "GND_CTRL")
+			(pintype "passive")
 			(uuid "d2d3befe-4013-462c-8f42-d2b787416a03")
 		)
 		(embedded_fonts no)
@@ -16669,9 +16941,16 @@
 				)
 			)
 		)
+		(property ki_fp_filters "R_*")
 		(path "/b1e6f2a4-3c9d-4e5a-8f21-6a7d9c4e2b10/c6f3686d-cecf-43b7-9e4a-f596524b20c7")
 		(sheetname "/Limitation_Courant/")
 		(sheetfile "limitation-courant.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -16733,6 +17012,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.243902)
 			(net "/Limitation_Courant/ARM_RC")
+			(pintype "passive")
 			(uuid "eac5ff1e-1904-4058-9ad0-7b1fa6654d56")
 		)
 		(pad "2" smd roundrect
@@ -16741,6 +17021,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.243902)
 			(net "GND")
+			(pintype "passive")
 			(uuid "1d2e5937-72dc-47a3-b806-dd8358518e00")
 		)
 		(embedded_fonts no)
@@ -17518,9 +17799,16 @@
 				)
 			)
 		)
+		(property ki_fp_filters "SOT?23* SOT?553* Texas?R-PDSO-G5?DCK* Texas?R-PDSO-N5?DRL* Texas?X2SON*0.8x0.8mm*P0.48mm*")
 		(path "/b1e6f2a4-3c9d-4e5a-8f21-6a7d9c4e2b10/d465b785-42dd-4e4f-b13a-ad830f1cb696")
 		(sheetname "/Limitation_Courant/")
 		(sheetfile "limitation-courant.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "2" "1" "5" "3" "4")
+			)
+		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -17794,6 +18082,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "unconnected-(U5-NC-Pad1)")
+			(pinfunction "NC_1")
+			(pintype "no_connect")
 			(uuid "16d7e56b-f674-4761-af13-79d540764bcc")
 		)
 		(pad "2" smd roundrect
@@ -17802,6 +18092,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/Limitation_Courant/PWM_CONS_PRI")
+			(pintype "input")
 			(uuid "1eb546b1-5618-4860-a3a3-fdbe817c5c00")
 		)
 		(pad "3" smd roundrect
@@ -17810,6 +18101,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "GND")
+			(pinfunction "GND_3")
+			(pintype "power_in")
 			(uuid "b6170f52-dd2e-49c6-9774-bcb1b6134b45")
 		)
 		(pad "4" smd roundrect
@@ -17818,6 +18111,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/Limitation_Courant/CONS_TAMPON")
+			(pintype "output")
 			(uuid "d4991752-cd29-4469-b574-eb189487b0f1")
 		)
 		(pad "5" smd roundrect
@@ -17826,6 +18120,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "V_REF25")
+			(pinfunction "VCC_5")
+			(pintype "power_in")
 			(uuid "2255e970-de45-4258-b2ab-8a25f275ae49")
 		)
 		(embedded_fonts no)
@@ -17903,9 +18199,16 @@
 				)
 			)
 		)
+		(property ki_fp_filters "C_*")
 		(path "/94a61bea-1545-4ab4-b296-7d1dc7a0de10/e53efbe0-67ec-415a-96e1-9056cbefd3a7")
 		(sheetname "/Polarisation/")
 		(sheetfile "polarisation.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -17967,6 +18270,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "REF_U11")
+			(pintype "passive")
 			(uuid "b377361e-9fc6-4231-93ee-dc2f7079b219")
 		)
 		(pad "2" smd roundrect
@@ -17975,6 +18279,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "GND_CTRL")
+			(pintype "passive")
 			(uuid "b9377dc8-3295-4db1-92b2-bebd97a53461")
 		)
 		(embedded_fonts no)
@@ -18320,9 +18625,16 @@
 				)
 			)
 		)
+		(property ki_fp_filters "R_*")
 		(path "/b1e6f2a4-3c9d-4e5a-8f21-6a7d9c4e2b10/ab91bbb4-ca2e-4a80-8baa-67180a9b2ceb")
 		(sheetname "/Limitation_Courant/")
 		(sheetfile "limitation-courant.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -18384,6 +18696,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.243902)
 			(net "ISNS_AMP")
+			(pintype "passive")
 			(uuid "bc3990e6-3cec-45ea-9d6b-ab3d51708a30")
 		)
 		(pad "2" smd roundrect
@@ -18392,6 +18705,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.243902)
 			(net "SOMME_REG")
+			(pintype "passive")
 			(uuid "a3a2d106-7a58-4b0b-b6bd-823231d54a17")
 		)
 		(embedded_fonts no)
@@ -18944,9 +19258,16 @@
 				)
 			)
 		)
+		(property ki_fp_filters "C_*")
 		(path "/b1e6f2a4-3c9d-4e5a-8f21-6a7d9c4e2b10/19781471-0128-4835-a532-479d3d9bd9c1")
 		(sheetname "/Limitation_Courant/")
 		(sheetfile "limitation-courant.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -19008,6 +19329,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "V_REF25")
+			(pintype "passive")
 			(uuid "2737b302-5980-455f-a487-1c0397c37a89")
 		)
 		(pad "2" smd roundrect
@@ -19016,6 +19338,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "GND")
+			(pintype "passive")
 			(uuid "a1b8e30c-321e-46d0-b944-743a61a798b3")
 		)
 		(embedded_fonts no)
@@ -19093,9 +19416,16 @@
 				)
 			)
 		)
+		(property ki_fp_filters "C_*")
 		(path "/b1e6f2a4-3c9d-4e5a-8f21-6a7d9c4e2b10/0c6bf460-8ae9-4be1-bb03-81c8717eb6b6")
 		(sheetname "/Limitation_Courant/")
 		(sheetfile "limitation-courant.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -19157,6 +19487,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "RAIL_3V3_PRI")
+			(pintype "passive")
 			(uuid "a8798ea5-81eb-402f-b859-6cc805150922")
 		)
 		(pad "2" smd roundrect
@@ -19165,6 +19496,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "GND")
+			(pintype "passive")
 			(uuid "ec38cb9e-0b58-49c3-a9b5-97613684d6d2")
 		)
 		(embedded_fonts no)
@@ -19646,9 +19978,16 @@
 				)
 			)
 		)
+		(property ki_fp_filters "C_*")
 		(path "/2c364a36-1706-47ba-a3af-9fe08e477799/27f7ab0e-726a-4a73-997a-d4defeebc4ad")
 		(sheetname "/Isolation_Drivers/")
 		(sheetfile "isolation.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -19710,6 +20049,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "REF_U7")
+			(pintype "passive")
 			(uuid "253c6be4-334f-4900-9920-9d613a06f11b")
 		)
 		(pad "2" smd roundrect
@@ -19718,6 +20058,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "GND_CTRL")
+			(pintype "passive")
 			(uuid "9bd879e4-13e9-4bec-aa5f-0d17115f8973")
 		)
 		(embedded_fonts no)
@@ -19795,9 +20136,16 @@
 				)
 			)
 		)
+		(property ki_fp_filters "C_*")
 		(path "/b1e6f2a4-3c9d-4e5a-8f21-6a7d9c4e2b10/650d08f1-4f1b-4962-8453-f99c39dc8f95")
 		(sheetname "/Limitation_Courant/")
 		(sheetfile "limitation-courant.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -19859,6 +20207,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "RAIL_3V3_PRI")
+			(pintype "passive")
 			(uuid "aae5da98-11de-4ea7-9bae-b5821e5668c6")
 		)
 		(pad "2" smd roundrect
@@ -19867,6 +20216,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "GND")
+			(pintype "passive")
 			(uuid "6cb7b482-f018-42d0-a60e-b3ec33e57c0a")
 		)
 		(embedded_fonts no)
@@ -19944,9 +20294,16 @@
 				)
 			)
 		)
+		(property ki_fp_filters "C_*")
 		(path "/b1e6f2a4-3c9d-4e5a-8f21-6a7d9c4e2b10/2603b1a8-55d7-4872-bbca-5634cb7c0fc6")
 		(sheetname "/Limitation_Courant/")
 		(sheetfile "limitation-courant.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -20008,6 +20365,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "3V3_ISO")
+			(pintype "passive")
 			(uuid "83efda81-cac1-4e39-9f2f-b451451827f5")
 		)
 		(pad "2" smd roundrect
@@ -20016,6 +20374,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "GND_CTRL")
+			(pintype "passive")
 			(uuid "e7cc804d-d909-4965-b152-9c6973236809")
 		)
 		(embedded_fonts no)
@@ -20494,9 +20853,16 @@
 				)
 			)
 		)
+		(property ki_fp_filters "C_*")
 		(path "/b1e6f2a4-3c9d-4e5a-8f21-6a7d9c4e2b10/a89db3df-5162-46ce-95af-50560ad322a9")
 		(sheetname "/Limitation_Courant/")
 		(sheetfile "limitation-courant.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -20558,6 +20924,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "RAIL_3V3_PRI")
+			(pintype "passive")
 			(uuid "81024ace-7f98-4391-b966-ef15afc6d605")
 		)
 		(pad "2" smd roundrect
@@ -20566,6 +20933,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "GND")
+			(pintype "passive")
 			(uuid "f83ec46b-9e03-469a-a136-8a78f5dd1468")
 		)
 		(embedded_fonts no)
@@ -20643,9 +21011,16 @@
 				)
 			)
 		)
+		(property ki_fp_filters "SOT* SG-*")
 		(path "/b1e6f2a4-3c9d-4e5a-8f21-6a7d9c4e2b10/774ac3ef-10af-4a3c-b251-343ad1677340")
 		(sheetname "/Limitation_Courant/")
 		(sheetfile "limitation-courant.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "6" "1" "3" "5" "2" "4")
+			)
+		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -20869,6 +21244,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "~{PRE_OCP}")
+			(pintype "input")
 			(uuid "6fd81d5b-587b-4934-ba27-7be1fb9b6817")
 		)
 		(pad "2" smd roundrect
@@ -20877,6 +21253,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "GND")
+			(pinfunction "GND_2")
+			(pintype "power_in")
 			(uuid "163fac42-562e-4839-93dd-a66c4c5c235c")
 		)
 		(pad "3" smd roundrect
@@ -20885,6 +21263,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/Limitation_Courant/~{PRE_REG}")
+			(pintype "input")
 			(uuid "4d5f7fdc-4dc0-46e9-8c21-971d4ed1a596")
 		)
 		(pad "4" smd roundrect
@@ -20893,6 +21272,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "~{PRE}")
+			(pintype "output")
 			(uuid "067acb1d-cec4-4775-9222-b0ba4bf3d27e")
 		)
 		(pad "5" smd roundrect
@@ -20901,6 +21281,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "RAIL_3V3_PRI")
+			(pinfunction "VCC_5")
+			(pintype "power_in")
 			(uuid "bf3cab4d-0f3d-4aff-ae94-a0884fbe644c")
 		)
 		(pad "6" smd roundrect
@@ -20909,6 +21291,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "~{FAULT}")
+			(pintype "input")
 			(uuid "5042c934-8a51-447b-ad0f-57f4ff8d7fac")
 		)
 		(embedded_fonts no)
@@ -20989,6 +21372,12 @@
 		(path "/b1e6f2a4-3c9d-4e5a-8f21-6a7d9c4e2b10/56223aed-9af7-4fce-811e-a0f7051b2d42")
 		(sheetname "/Limitation_Courant/")
 		(sheetfile "limitation-courant.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "3" "4" "5" "2" "1")
+			)
+		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -21262,6 +21651,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/Limitation_Courant/REG_TRIP")
+			(pinfunction "OUT_1")
+			(pintype "output")
 			(uuid "94ba27cd-cd3e-4f71-9e30-3aeee0d3ceea")
 		)
 		(pad "2" smd roundrect
@@ -21270,6 +21661,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "GND")
+			(pinfunction "V-_2")
+			(pintype "power_in")
 			(uuid "6b128239-af79-4907-acd2-fe6133bf4b65")
 		)
 		(pad "3" smd roundrect
@@ -21278,6 +21671,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "SOMME_REG")
+			(pinfunction "+IN_3")
+			(pintype "input")
 			(uuid "d01697f4-90e8-4553-8d2e-1a8a01bff66b")
 		)
 		(pad "4" smd roundrect
@@ -21286,6 +21681,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "I_CONSIGNE")
+			(pinfunction "-IN_4")
+			(pintype "input")
 			(uuid "54bdfddd-df7a-4176-bcc1-cf76a9eeba8d")
 		)
 		(pad "5" smd roundrect
@@ -21294,6 +21691,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "RAIL_3V3_PRI")
+			(pinfunction "V+_5")
+			(pintype "power_in")
 			(uuid "fbecc289-b59e-4ed9-a6aa-318bc2e4e12a")
 		)
 		(embedded_fonts no)
@@ -21639,9 +22038,16 @@
 				)
 			)
 		)
+		(property ki_fp_filters "R_*")
 		(path "/94a61bea-1545-4ab4-b296-7d1dc7a0de10/32d89754-c33b-4613-bcd6-f6420654f22c")
 		(sheetname "/Polarisation/")
 		(sheetfile "polarisation.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -21703,6 +22109,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.243902)
 			(net "VREF_ADC")
+			(pintype "passive")
 			(uuid "0f574bf9-f5ee-47c8-a4f0-064a842fece6")
 		)
 		(pad "2" smd roundrect
@@ -21711,6 +22118,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.243902)
 			(net "REF_U11")
+			(pintype "passive")
 			(uuid "4a1e2bcc-e226-4c0a-aec3-619b7fdf95f6")
 		)
 		(embedded_fonts no)
@@ -22266,14 +22674,14 @@
 			)
 		)
 	)
-	(footprint "Package_SO:VSSOP-8_3x3mm_P0.65mm"
+	(footprint "Package_SO:VSSOP-8_2.3x2mm_P0.5mm"
 		(layer "F.Cu")
 		(uuid "e99e9a11-a2fb-4a7e-9689-c0c6cb3c7589")
 		(at 150 150)
 		(descr "VSSOP, 8 Pin (https://www.jedec.org/standards-documents/docs/mo-187-f)")
-		(tags "VSSOP SO JEDEC-MO-187-AA Texas_DGK0008A")
+		(tags "VSSOP SO JEDEC-MO-187-CA Texas_DCU0008A")
 		(property "Reference" "U21"
-			(at 0 -2.45 0)
+			(at 0 -1.95 0)
 			(layer "F.SilkS")
 			(uuid "5e4260ff-ec51-4884-84c1-9ee877a26e9e")
 			(effects
@@ -22284,7 +22692,7 @@
 			)
 		)
 		(property "Value" "SN74LVC1G74"
-			(at 0 2.45 0)
+			(at 0 1.95 0)
 			(layer "F.Fab")
 			(uuid "cbc6a545-2533-4dda-838d-f79ab8a98a0d")
 			(effects
@@ -22331,41 +22739,17 @@
 		(path "/b1e6f2a4-3c9d-4e5a-8f21-6a7d9c4e2b10/9dd70c39-272d-461d-b7c2-7e60ce8f09b1")
 		(sheetname "/Limitation_Courant/")
 		(sheetfile "limitation-courant.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2" "6" "7" "8" "5" "3" "4")
+			)
+		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
-			(start -1.61 -1.61)
-			(end 1.61 -1.61)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "98fc1b8a-4378-4094-bb32-00dfa3c4e060")
-		)
-		(fp_line
-			(start -1.61 -1.485)
-			(end -1.61 -1.61)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "14692283-0820-4e47-b0aa-fa35a6374791")
-		)
-		(fp_line
-			(start -1.61 1.61)
-			(end -1.61 1.485)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "c05315d4-d0e8-40fd-b782-58e291360a5f")
-		)
-		(fp_line
-			(start 1.61 -1.61)
-			(end 1.61 -1.485)
+			(start -1.105568 -1.185)
+			(end 1.26 -1.185)
 			(stroke
 				(width 0.12)
 				(type solid)
@@ -22374,8 +22758,8 @@
 			(uuid "0ee8e061-94e1-4135-b725-4104a1f099c0")
 		)
 		(fp_line
-			(start 1.61 1.485)
-			(end 1.61 1.61)
+			(start 1.26 1.185)
+			(end -1.26 1.185)
 			(stroke
 				(width 0.12)
 				(type solid)
@@ -22383,19 +22767,9 @@
 			(layer "F.SilkS")
 			(uuid "880c69a1-6579-4ddf-b353-abe86386058a")
 		)
-		(fp_line
-			(start 1.61 1.61)
-			(end -1.61 1.61)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "3b739d8e-4d7e-4fe4-a64e-a35d4e67d91f")
-		)
 		(fp_poly
 			(pts
-				(xy -2.16 -1.49) (xy -2.4 -1.82) (xy -1.92 -1.82)
+				(xy -1.4 -1.19) (xy -1.54 -1.38) (xy -1.26 -1.38)
 			)
 			(stroke
 				(width 0.12)
@@ -22406,38 +22780,8 @@
 			(uuid "75b2ece2-fa48-4368-a77a-9120db9cda7d")
 		)
 		(fp_line
-			(start -3.18 -1.48)
-			(end -1.75 -1.48)
-			(stroke
-				(width 0.05)
-				(type solid)
-			)
-			(layer "F.CrtYd")
-			(uuid "695ec038-ad06-49f5-816d-2b75fdbc891c")
-		)
-		(fp_line
-			(start -3.18 1.48)
-			(end -3.18 -1.48)
-			(stroke
-				(width 0.05)
-				(type solid)
-			)
-			(layer "F.CrtYd")
-			(uuid "9ac9085e-f72e-48b6-a002-ec9bab64b601")
-		)
-		(fp_line
-			(start -1.75 -1.75)
-			(end 1.75 -1.75)
-			(stroke
-				(width 0.05)
-				(type solid)
-			)
-			(layer "F.CrtYd")
-			(uuid "3cb7a9ea-4821-491d-81e3-524f598066e9")
-		)
-		(fp_line
-			(start -1.75 -1.48)
-			(end -1.75 -1.75)
+			(start -2.28 -1.18)
+			(end -1.4 -1.18)
 			(stroke
 				(width 0.05)
 				(type solid)
@@ -22446,38 +22790,8 @@
 			(uuid "6b826532-5921-4039-80e5-65dfb6174775")
 		)
 		(fp_line
-			(start -1.75 1.48)
-			(end -3.18 1.48)
-			(stroke
-				(width 0.05)
-				(type solid)
-			)
-			(layer "F.CrtYd")
-			(uuid "f971141c-cecb-49b3-8108-283225489314")
-		)
-		(fp_line
-			(start -1.75 1.75)
-			(end -1.75 1.48)
-			(stroke
-				(width 0.05)
-				(type solid)
-			)
-			(layer "F.CrtYd")
-			(uuid "77fdfc0c-a261-4007-8ab5-88c92e063377")
-		)
-		(fp_line
-			(start 1.75 -1.75)
-			(end 1.75 -1.48)
-			(stroke
-				(width 0.05)
-				(type solid)
-			)
-			(layer "F.CrtYd")
-			(uuid "204a5a43-2723-40b7-a9ac-1c33c19fa426")
-		)
-		(fp_line
-			(start 1.75 -1.48)
-			(end 3.18 -1.48)
+			(start -2.28 1.18)
+			(end -2.28 -1.18)
 			(stroke
 				(width 0.05)
 				(type solid)
@@ -22486,8 +22800,18 @@
 			(uuid "56738f60-8db4-4576-9624-f9e7fca3fc0f")
 		)
 		(fp_line
-			(start 1.75 1.48)
-			(end 1.75 1.75)
+			(start -1.4 -1.25)
+			(end 1.4 -1.25)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "77fdfc0c-a261-4007-8ab5-88c92e063377")
+		)
+		(fp_line
+			(start -1.4 -1.18)
+			(end -1.4 -1.25)
 			(stroke
 				(width 0.05)
 				(type solid)
@@ -22496,8 +22820,28 @@
 			(uuid "7905311a-6651-4d1e-aa15-1f9b1f22f4a4")
 		)
 		(fp_line
-			(start 1.75 1.75)
-			(end -1.75 1.75)
+			(start -1.4 1.18)
+			(end -2.28 1.18)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "3cb7a9ea-4821-491d-81e3-524f598066e9")
+		)
+		(fp_line
+			(start -1.4 1.25)
+			(end -1.4 1.18)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "204a5a43-2723-40b7-a9ac-1c33c19fa426")
+		)
+		(fp_line
+			(start 1.4 -1.25)
+			(end 1.4 -1.18)
 			(stroke
 				(width 0.05)
 				(type solid)
@@ -22506,8 +22850,8 @@
 			(uuid "7df60150-c9c5-4f1f-a8ce-fd4eafdad1ee")
 		)
 		(fp_line
-			(start 3.18 -1.48)
-			(end 3.18 1.48)
+			(start 1.4 -1.18)
+			(end 2.28 -1.18)
 			(stroke
 				(width 0.05)
 				(type solid)
@@ -22516,8 +22860,28 @@
 			(uuid "fd9d0d26-6fb6-4279-a0cb-145d09b3effd")
 		)
 		(fp_line
-			(start 3.18 1.48)
-			(end 1.75 1.48)
+			(start 1.4 1.18)
+			(end 1.4 1.25)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "9ac9085e-f72e-48b6-a002-ec9bab64b601")
+		)
+		(fp_line
+			(start 1.4 1.25)
+			(end -1.4 1.25)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "695ec038-ad06-49f5-816d-2b75fdbc891c")
+		)
+		(fp_line
+			(start 2.28 -1.18)
+			(end 2.28 1.18)
 			(stroke
 				(width 0.05)
 				(type solid)
@@ -22525,9 +22889,19 @@
 			(layer "F.CrtYd")
 			(uuid "77b6bfec-c82d-40d4-a675-d505ebea643b")
 		)
+		(fp_line
+			(start 2.28 1.18)
+			(end 1.4 1.18)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "f971141c-cecb-49b3-8108-283225489314")
+		)
 		(fp_poly
 			(pts
-				(xy -0.75 -1.5) (xy 1.5 -1.5) (xy 1.5 1.5) (xy -1.5 1.5) (xy -1.5 -0.75)
+				(xy -0.65 -1) (xy 1.15 -1) (xy 1.15 1) (xy -1.15 1) (xy -1.15 -0.5)
 			)
 			(stroke
 				(width 0.1)
@@ -22543,77 +22917,93 @@
 			(uuid "cfc528b9-684b-4f03-a0ad-3eed8468fd25")
 			(effects
 				(font
-					(size 0.75 0.75)
-					(thickness 0.11)
+					(size 0.57 0.57)
+					(thickness 0.09)
 				)
 			)
 		)
 		(pad "1" smd roundrect
-			(at -2.1125 -0.975)
-			(size 1.625 0.5)
+			(at -1.4 -0.75)
+			(size 1.25 0.35)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "PWM_PRI_OUT")
+			(pinfunction "CLK_1")
+			(pintype "input")
 			(uuid "635305f8-713e-4379-8a87-29428bf437f0")
 		)
 		(pad "2" smd roundrect
-			(at -2.1125 -0.325)
-			(size 1.625 0.5)
+			(at -1.4 -0.25)
+			(size 1.25 0.35)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "GND")
+			(pinfunction "D_2")
+			(pintype "input")
 			(uuid "5a4fe589-f5a9-4f6f-86a8-bb14eb24e171")
 		)
 		(pad "3" smd roundrect
-			(at -2.1125 0.325)
-			(size 1.625 0.5)
+			(at -1.4 0.25)
+			(size 1.25 0.35)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "unconnected-(U21-nQ-Pad3)")
+			(pinfunction "nQ_3")
+			(pintype "output+no_connect")
 			(uuid "d453ea62-e482-4ce4-8c4d-fb9e2c8ea1e3")
 		)
 		(pad "4" smd roundrect
-			(at -2.1125 0.975)
-			(size 1.625 0.5)
+			(at -1.4 0.75)
+			(size 1.25 0.35)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "GND")
+			(pinfunction "GND_4")
+			(pintype "power_in")
 			(uuid "0b1c56d4-7c6a-4b3d-8263-debbdb53209c")
 		)
 		(pad "5" smd roundrect
-			(at 2.1125 0.975)
-			(size 1.625 0.5)
+			(at 1.4 0.75)
+			(size 1.25 0.35)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/Limitation_Courant/OCP_CYCLE")
+			(pinfunction "Q_5")
+			(pintype "output")
 			(uuid "fc3231a4-9679-427f-a6ca-328e0a13245b")
 		)
 		(pad "6" smd roundrect
-			(at 2.1125 0.325)
-			(size 1.625 0.5)
+			(at 1.4 0.25)
+			(size 1.25 0.35)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/Limitation_Courant/ARM")
+			(pinfunction "nCLR_6")
+			(pintype "input")
 			(uuid "f2a010e2-1799-4d18-abb8-38ae7fe75198")
 		)
 		(pad "7" smd roundrect
-			(at 2.1125 -0.325)
-			(size 1.625 0.5)
+			(at 1.4 -0.25)
+			(size 1.25 0.35)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "~{PRE_OCP}")
+			(pinfunction "nPRE_7")
+			(pintype "input")
 			(uuid "b78eebf1-5416-4f5b-a82a-d55e2653fe82")
 		)
 		(pad "8" smd roundrect
-			(at 2.1125 -0.975)
-			(size 1.625 0.5)
+			(at 1.4 -0.75)
+			(size 1.25 0.35)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "RAIL_3V3_PRI")
+			(pinfunction "VCC_8")
+			(pintype "power_in")
 			(uuid "4d7f604d-e2f6-4fe6-8640-086b83f6aafa")
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/Package_SO.3dshapes/VSSOP-8_3x3mm_P0.65mm.step"
+		(model "${KICAD10_3DMODEL_DIR}/Package_SO.3dshapes/VSSOP-8_2.3x2mm_P0.5mm.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -22687,9 +23077,16 @@
 				)
 			)
 		)
+		(property ki_fp_filters "R_*")
 		(path "/94a61bea-1545-4ab4-b296-7d1dc7a0de10/11094901-ca81-4e56-ab62-339c5ae85aaa")
 		(sheetname "/Polarisation/")
 		(sheetfile "polarisation.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -22751,6 +23148,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.243902)
 			(net "Net-(Reg4-ADJ)")
+			(pintype "passive")
 			(uuid "05a27664-d776-4b5c-8faa-3de57e76fb8a")
 		)
 		(pad "2" smd roundrect
@@ -22759,6 +23157,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.243902)
 			(net "RAIL_3V3_BIAS")
+			(pintype "passive")
 			(uuid "b505f0d2-aac4-48c6-9ee4-6f09d3e2fc52")
 		)
 		(embedded_fonts no)
@@ -23892,9 +24291,16 @@
 				)
 			)
 		)
+		(property ki_fp_filters "R_*")
 		(path "/b1e6f2a4-3c9d-4e5a-8f21-6a7d9c4e2b10/8366bb6f-8056-4930-9755-cfc563459fd7")
 		(sheetname "/Limitation_Courant/")
 		(sheetfile "limitation-courant.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -23956,6 +24362,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.243902)
 			(net "PWM_PRI_OUT")
+			(pintype "passive")
 			(uuid "2cf260e4-5399-48cd-9fdd-9b9127a9cd1a")
 		)
 		(pad "2" smd roundrect
@@ -23964,6 +24371,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.243902)
 			(net "/Limitation_Courant/V_RAMPE")
+			(pintype "passive")
 			(uuid "491fca26-7476-4c89-af3c-f95cb52885b1")
 		)
 		(embedded_fonts no)
@@ -24041,9 +24449,16 @@
 				)
 			)
 		)
+		(property ki_fp_filters "SOT?23* SOT?553* Texas?R-PDSO-G5?DCK* Texas?R-PDSO-N5?DRL* Texas?X2SON*0.8x0.8mm*P0.48mm*")
 		(path "/b1e6f2a4-3c9d-4e5a-8f21-6a7d9c4e2b10/4c6718f4-5be1-438e-b43f-cfe068515b5e")
 		(sheetname "/Limitation_Courant/")
 		(sheetfile "limitation-courant.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "2" "1" "5" "3" "4")
+			)
+		)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -24317,6 +24732,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "unconnected-(U25-NC-Pad1)")
+			(pinfunction "NC_1")
+			(pintype "no_connect")
 			(uuid "9fe1ba63-892c-4c9c-82c7-d977f1db7e83")
 		)
 		(pad "2" smd roundrect
@@ -24325,6 +24742,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/Limitation_Courant/ARM_RC")
+			(pintype "input")
 			(uuid "6bcdface-93eb-4abf-b326-0c21bde6571d")
 		)
 		(pad "3" smd roundrect
@@ -24333,6 +24751,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "GND")
+			(pinfunction "GND_3")
+			(pintype "power_in")
 			(uuid "bf8eb4df-0726-4112-98fa-def9196d55d5")
 		)
 		(pad "4" smd roundrect
@@ -24341,6 +24761,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "/Limitation_Courant/ARM")
+			(pintype "output")
 			(uuid "95cce085-5d0f-4589-b01a-18a4380ae30f")
 		)
 		(pad "5" smd roundrect
@@ -24349,6 +24770,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "RAIL_3V3_PRI")
+			(pinfunction "VCC_5")
+			(pintype "power_in")
 			(uuid "e6632b0a-d0f0-4f90-8e27-8c9e716e24d8")
 		)
 		(embedded_fonts no)
@@ -42663,14 +43086,14 @@
 			)
 		)
 	)
-	(footprint "Package_SO:VSSOP-8_3x3mm_P0.65mm"
+	(footprint "Package_SO:VSSOP-8_2.3x2mm_P0.5mm"
 		(layer "B.Cu")
 		(uuid "ffd7ffd6-2555-4aa5-97eb-8c5e8b6dadc1")
 		(at 131.775 109.7125 -90)
 		(descr "VSSOP, 8 Pin (https://www.jedec.org/standards-documents/docs/mo-187-f)")
-		(tags "VSSOP SO JEDEC-MO-187-AA Texas_DGK0008A")
+		(tags "VSSOP SO JEDEC-MO-187-CA Texas_DCU0008A")
 		(property "Reference" "U18"
-			(at 0 0.0525 180)
+			(at 0 1.95 90)
 			(layer "B.SilkS")
 			(uuid "f2df744b-7877-49ee-93ac-a9404b7fb6f3")
 			(effects
@@ -42682,7 +43105,7 @@
 			)
 		)
 		(property "Value" "SN74LVC1G74"
-			(at 0 -2.45 90)
+			(at 0 -1.95 90)
 			(layer "B.Fab")
 			(uuid "96082538-55e8-4dcd-b84b-63118025ab4d")
 			(effects
@@ -42742,58 +43165,8 @@
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
-			(start -1.61 1.61)
-			(end 1.61 1.61)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "B.SilkS")
-			(uuid "921139b5-f2a3-4b23-9b84-ee81f4f16653")
-		)
-		(fp_line
-			(start 1.61 1.61)
-			(end 1.61 1.485)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "B.SilkS")
-			(uuid "13b85b57-18a8-4eb6-8cd3-2b1571311f5c")
-		)
-		(fp_line
-			(start -1.61 1.485)
-			(end -1.61 1.61)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "B.SilkS")
-			(uuid "0b2462fe-c176-425d-a912-82ad30bb5548")
-		)
-		(fp_line
-			(start 1.61 -1.485)
-			(end 1.61 -1.61)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "B.SilkS")
-			(uuid "cbbe3ab5-ad47-478d-9b12-ba2ac04bce6f")
-		)
-		(fp_line
-			(start -1.61 -1.61)
-			(end -1.61 -1.485)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "B.SilkS")
-			(uuid "0583b107-21d7-4901-bbf9-ac92b8c952a2")
-		)
-		(fp_line
-			(start 1.61 -1.61)
-			(end -1.61 -1.61)
+			(start -1.105568 1.185)
+			(end 1.26 1.185)
 			(stroke
 				(width 0.12)
 				(type solid)
@@ -42801,9 +43174,19 @@
 			(layer "B.SilkS")
 			(uuid "f544ad26-659d-4f26-809c-0bd332b7f813")
 		)
+		(fp_line
+			(start 1.26 -1.185)
+			(end -1.26 -1.185)
+			(stroke
+				(width 0.12)
+				(type solid)
+			)
+			(layer "B.SilkS")
+			(uuid "cbbe3ab5-ad47-478d-9b12-ba2ac04bce6f")
+		)
 		(fp_poly
 			(pts
-				(xy -2.16 1.49) (xy -2.4 1.82) (xy -1.92 1.82)
+				(xy -1.4 1.19) (xy -1.54 1.38) (xy -1.26 1.38)
 			)
 			(stroke
 				(width 0.12)
@@ -42814,28 +43197,8 @@
 			(uuid "c6c3961e-3fc1-4d91-b910-b9ca8e555b76")
 		)
 		(fp_line
-			(start -1.75 1.75)
-			(end 1.75 1.75)
-			(stroke
-				(width 0.05)
-				(type solid)
-			)
-			(layer "B.CrtYd")
-			(uuid "646f341e-b468-4e74-8897-e162a91db26c")
-		)
-		(fp_line
-			(start 1.75 1.75)
-			(end 1.75 1.48)
-			(stroke
-				(width 0.05)
-				(type solid)
-			)
-			(layer "B.CrtYd")
-			(uuid "514e59ec-a0a7-45a8-9807-84a13c5a0213")
-		)
-		(fp_line
-			(start -3.18 1.48)
-			(end -1.75 1.48)
+			(start -1.4 1.25)
+			(end 1.4 1.25)
 			(stroke
 				(width 0.05)
 				(type solid)
@@ -42844,8 +43207,8 @@
 			(uuid "5cbeab03-246c-4928-9820-cbf406e43a21")
 		)
 		(fp_line
-			(start -1.75 1.48)
-			(end -1.75 1.75)
+			(start 1.4 1.25)
+			(end 1.4 1.18)
 			(stroke
 				(width 0.05)
 				(type solid)
@@ -42854,8 +43217,8 @@
 			(uuid "50a10b55-f5d6-4c34-baef-4d82ec538665")
 		)
 		(fp_line
-			(start 1.75 1.48)
-			(end 3.18 1.48)
+			(start -2.28 1.18)
+			(end -1.4 1.18)
 			(stroke
 				(width 0.05)
 				(type solid)
@@ -42864,18 +43227,28 @@
 			(uuid "5539f9bb-945b-427b-bda2-537dc1ab7b91")
 		)
 		(fp_line
-			(start 3.18 1.48)
-			(end 3.18 -1.48)
+			(start -1.4 1.18)
+			(end -1.4 1.25)
 			(stroke
 				(width 0.05)
 				(type solid)
 			)
 			(layer "B.CrtYd")
-			(uuid "5dba85b3-11c6-47de-8192-bc8ea96648ce")
+			(uuid "202fadf1-6150-4e37-8b51-3fb1ea60ae9c")
 		)
 		(fp_line
-			(start -3.18 -1.48)
-			(end -3.18 1.48)
+			(start 1.4 1.18)
+			(end 2.28 1.18)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "B.CrtYd")
+			(uuid "514e59ec-a0a7-45a8-9807-84a13c5a0213")
+		)
+		(fp_line
+			(start 2.28 1.18)
+			(end 2.28 -1.18)
 			(stroke
 				(width 0.05)
 				(type solid)
@@ -42884,18 +43257,8 @@
 			(uuid "a9821538-faf7-464a-b92f-11e6c3d44681")
 		)
 		(fp_line
-			(start -1.75 -1.48)
-			(end -3.18 -1.48)
-			(stroke
-				(width 0.05)
-				(type solid)
-			)
-			(layer "B.CrtYd")
-			(uuid "5bb327cf-a30a-493b-aacf-b3df52ebd317")
-		)
-		(fp_line
-			(start 1.75 -1.48)
-			(end 1.75 -1.75)
+			(start -2.28 -1.18)
+			(end -2.28 1.18)
 			(stroke
 				(width 0.05)
 				(type solid)
@@ -42904,8 +43267,28 @@
 			(uuid "a239afef-0722-480a-88f2-f5c8b0f65c22")
 		)
 		(fp_line
-			(start 3.18 -1.48)
-			(end 1.75 -1.48)
+			(start -1.4 -1.18)
+			(end -2.28 -1.18)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "B.CrtYd")
+			(uuid "5bb327cf-a30a-493b-aacf-b3df52ebd317")
+		)
+		(fp_line
+			(start 1.4 -1.18)
+			(end 1.4 -1.25)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "B.CrtYd")
+			(uuid "5dba85b3-11c6-47de-8192-bc8ea96648ce")
+		)
+		(fp_line
+			(start 2.28 -1.18)
+			(end 1.4 -1.18)
 			(stroke
 				(width 0.05)
 				(type solid)
@@ -42914,8 +43297,18 @@
 			(uuid "a4e198e7-184b-4bc4-9f46-0714d0fee626")
 		)
 		(fp_line
-			(start -1.75 -1.75)
-			(end -1.75 -1.48)
+			(start -1.4 -1.25)
+			(end -1.4 -1.18)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "B.CrtYd")
+			(uuid "646f341e-b468-4e74-8897-e162a91db26c")
+		)
+		(fp_line
+			(start 1.4 -1.25)
+			(end -1.4 -1.25)
 			(stroke
 				(width 0.05)
 				(type solid)
@@ -42923,19 +43316,9 @@
 			(layer "B.CrtYd")
 			(uuid "99a44840-b9c2-4f1d-a019-e4da26e7700c")
 		)
-		(fp_line
-			(start 1.75 -1.75)
-			(end -1.75 -1.75)
-			(stroke
-				(width 0.05)
-				(type solid)
-			)
-			(layer "B.CrtYd")
-			(uuid "202fadf1-6150-4e37-8b51-3fb1ea60ae9c")
-		)
 		(fp_poly
 			(pts
-				(xy -0.75 1.5) (xy 1.5 1.5) (xy 1.5 -1.5) (xy -1.5 -1.5) (xy -1.5 0.75)
+				(xy -0.65 1) (xy 1.15 1) (xy 1.15 -1) (xy -1.15 -1) (xy -1.15 0.5)
 			)
 			(stroke
 				(width 0.1)
@@ -42951,15 +43334,15 @@
 			(uuid "5b4fb996-e671-4c0a-983c-c8dea05319b3")
 			(effects
 				(font
-					(size 0.75 0.75)
-					(thickness 0.11)
+					(size 0.57 0.57)
+					(thickness 0.09)
 				)
 				(justify mirror)
 			)
 		)
 		(pad "1" smd roundrect
-			(at -2.1125 0.975 270)
-			(size 1.625 0.5)
+			(at -1.4 0.75 270)
+			(size 1.25 0.35)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.25)
 			(net "GND")
@@ -42968,8 +43351,8 @@
 			(uuid "7c9bfd11-485a-45ae-8611-88f3e85ebc2c")
 		)
 		(pad "2" smd roundrect
-			(at -2.1125 0.325 270)
-			(size 1.625 0.5)
+			(at -1.4 0.25 270)
+			(size 1.25 0.35)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.25)
 			(net "GND")
@@ -42978,18 +43361,18 @@
 			(uuid "f370a469-49a9-4b4f-b4c8-38d036e999eb")
 		)
 		(pad "3" smd roundrect
-			(at -2.1125 -0.325 270)
-			(size 1.625 0.5)
+			(at -1.4 -0.25 270)
+			(size 1.25 0.35)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.25)
 			(net "unconnected-(U18-nQ-Pad3)")
 			(pinfunction "nQ_3")
-			(pintype "output")
+			(pintype "output+no_connect")
 			(uuid "b40fcf77-ac0d-4d19-8bd5-63ce772844c9")
 		)
 		(pad "4" smd roundrect
-			(at -2.1125 -0.975 270)
-			(size 1.625 0.5)
+			(at -1.4 -0.75 270)
+			(size 1.25 0.35)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.25)
 			(net "GND")
@@ -42998,8 +43381,8 @@
 			(uuid "36c4fcfe-bc35-4088-bd01-432b668c58da")
 		)
 		(pad "5" smd roundrect
-			(at 2.1125 -0.975 270)
-			(size 1.625 0.5)
+			(at 1.4 -0.75 270)
+			(size 1.25 0.35)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.25)
 			(net "Q_TRIP")
@@ -43008,8 +43391,8 @@
 			(uuid "32481c06-7bff-46b7-8e33-0215cdc5d06f")
 		)
 		(pad "6" smd roundrect
-			(at 2.1125 -0.325 270)
-			(size 1.625 0.5)
+			(at 1.4 -0.25 270)
+			(size 1.25 0.35)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.25)
 			(net "PWM_PRI_OUT")
@@ -43018,8 +43401,8 @@
 			(uuid "63b3e0e9-b7cc-4c71-93b0-8293b9a13043")
 		)
 		(pad "7" smd roundrect
-			(at 2.1125 0.325 270)
-			(size 1.625 0.5)
+			(at 1.4 0.25 270)
+			(size 1.25 0.35)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.25)
 			(net "~{PRE}")
@@ -43028,8 +43411,8 @@
 			(uuid "fb956520-18aa-4b17-a4c4-a988783c3670")
 		)
 		(pad "8" smd roundrect
-			(at 2.1125 0.975 270)
-			(size 1.625 0.5)
+			(at 1.4 0.75 270)
+			(size 1.25 0.35)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.25)
 			(net "RAIL_3V3_PRI")
@@ -43038,7 +43421,7 @@
 			(uuid "2cfe5547-859c-4ed1-8857-15b0d6c5511f")
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/Package_SO.3dshapes/VSSOP-8_3x3mm_P0.65mm.step"
+		(model "${KICAD10_3DMODEL_DIR}/Package_SO.3dshapes/VSSOP-8_2.3x2mm_P0.5mm.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -43124,28 +43507,12 @@
 		(uuid "023338b9-ae60-41ee-bc07-4342035f213c")
 	)
 	(segment
-		(start 174.5 106.575)
-		(end 174.5 104.34)
-		(width 0.5)
-		(layer "B.Cu")
-		(net "")
-		(uuid "03b9c688-538e-4681-9e87-d3992c0dcd68")
-	)
-	(segment
 		(start 127.35 97.15)
 		(end 126.335 97.15)
 		(width 0.5)
 		(layer "B.Cu")
 		(net "")
 		(uuid "0d454b38-0bc4-45c8-b09f-092463c43318")
-	)
-	(segment
-		(start 174.525 106.6)
-		(end 174.5 106.575)
-		(width 0.5)
-		(layer "B.Cu")
-		(net "")
-		(uuid "1f0cf1b6-b0d8-4fe6-9def-f68ebf725cc7")
 	)
 	(segment
 		(start 139.252499 103.09)
@@ -43162,14 +43529,6 @@
 		(layer "B.Cu")
 		(net "")
 		(uuid "27ab6a04-5726-4cd6-b309-9bdf62677dd6")
-	)
-	(segment
-		(start 162.6 102.59)
-		(end 160.51 102.59)
-		(width 0.5)
-		(layer "B.Cu")
-		(net "")
-		(uuid "34a0f6ae-c740-4017-af0a-d42b690e5ed9")
 	)
 	(segment
 		(start 136.08 103.09)
@@ -43202,14 +43561,6 @@
 		(layer "B.Cu")
 		(net "")
 		(uuid "732b5208-2524-4742-bd03-e9e9f0453a0d")
-	)
-	(segment
-		(start 170.36 100.2)
-		(end 170.325 100.2)
-		(width 0.5)
-		(layer "B.Cu")
-		(net "")
-		(uuid "739ba328-68cf-44be-8e73-8e3bf8d08954")
 	)
 	(segment
 		(start 126.335 97.15)
@@ -43250,22 +43601,6 @@
 		(layer "B.Cu")
 		(net "")
 		(uuid "c1a1501e-5f3b-454e-b238-e5df179e0354")
-	)
-	(segment
-		(start 160.51 102.59)
-		(end 160.08 102.16)
-		(width 0.5)
-		(layer "B.Cu")
-		(net "")
-		(uuid "c9c0811b-3a8e-467b-9fb4-61dd11acfcf2")
-	)
-	(segment
-		(start 174.5 104.34)
-		(end 170.36 100.2)
-		(width 0.5)
-		(layer "B.Cu")
-		(net "")
-		(uuid "dba28a1f-11ec-4a97-a81a-a6472c8cf723")
 	)
 	(segment
 		(start 113.09 103.55)
