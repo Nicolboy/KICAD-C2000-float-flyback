@@ -42,9 +42,16 @@ Méthode des signaux (`methode.py`) :
 - départ du **centre de la pastille**, sans sortie imposée (passer sous le boîtier si c'est plus court) ;
 - **d'abord sans via**, avec via seulement si aucun chemin sur B.Cu ;
 - léger surcoût près des broches des nets **pas encore routés**, pour leur laisser la place ;
+- chaque net, sitôt routé, est **redressé** (coudes inutiles) puis **plaqué** contre la piste voisine à longueur
+  égale, s'il reste des nets à router : les pistes se rangent et laissent la place aux suivantes ;
+- pont entre deux broches voisines d'un même CI (rail 3,3 V, broches 7-8) en **0,25 mm**, pas 0,4 mm ;
 - **finition** : glissement des segments contre l'obstacle voisin à l'isolement exact, segments tendus
   (H/V/45°), aucun segment de moins de 0,3 mm.
 
-Bilan imprimé en fin de passe : `BILAN échecs … vias_signaux … défauts … longueur_signaux …`.
-Sur le groupe, le routeur seul fait 116 mm de pistes contre 107 mm pour le tracé validé
-(`defaut-franc-routeur-complet.png`) : ARM y passe par le haut (33,9 mm contre 25,6 mm).
+`variantes.sh` est nécessaire : seul, le routeur fait passer OCP_CYCLE au-dessus de U24 (plus court pour lui) et
+ARM fait le tour (33,8 mm). La variante d'OCP_CYCLE, qui évite son premier couloir, passe sous U24 et laisse ARM
+passer par-dessus : c'est elle qui l'emporte. Sur le groupe : ARM 25,7 mm (25,6 dans le tracé validé), 78,4 mm de
+signaux contre 76,7, sans via ni défaut, DRC identique (`defaut-franc-routeur-complet.png`).
+
+Essayés puis écartés : réserver le couloir idéal des nets suivants, négociation de type PathFinder
+(`NEGOCIE=1`, ne converge pas sur la grille de 0,1 mm), finition complète après chaque net (`FINIR_PAR_NET=1`).

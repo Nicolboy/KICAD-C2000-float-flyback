@@ -38,14 +38,20 @@ VARIANTES = [x for x in os.environ.get("VARIANTE", "").split(",") if x]
 
 
 def couloir(nom):
-    """cases à moins de 0,2 mm de l'axe des pistes B.Cu de ce net"""
+    """cases à moins de 0,2 mm de l'axe des pistes B.Cu de ce net, hors abords de ses broches
+    (la variante change de chemin en pleine carte, pas la sortie de la pastille)"""
     m_ = np.zeros_like(COUT, dtype=bool)
+    pres = np.zeros_like(m_)
+    for f in FP.values():
+        for p in f.Pads():
+            if court(p.GetNetname()) == nom:
+                q = P2(p.GetPosition()); pres |= np.hypot(XX - q[0], YY - q[1]) < float(os.environ.get("PEN_HORS_BROCHE", "0"))
     for i in grp.GetItems():
         o = i.Cast()
         if o.GetClass() == "PCB_TRACK" and court(o.GetNetname()) == nom and o.GetLayer() == pcbnew.B_Cu:
             a_, c_ = P2(o.GetStart()), P2(o.GetEnd())
             m_ |= dist(("seg", nom, [0], a_[0], a_[1], c_[0], c_[1], 0.), h=0) <= .2
-    return m_
+    return m_ & ~pres
 
 
 def cout_abords(nom):
@@ -58,10 +64,129 @@ def cout_abords(nom):
                 continue
             q = P2(p.GetPosition()); s_ = p.GetBoundingBox()
             D_ = np.hypot(np.maximum(abs(XX - q[0]) - mm(s_.GetWidth()) / 2, 0), np.maximum(abs(YY - q[1]) - mm(s_.GetHeight()) / 2, 0))
-            COUT[:] += np.where(D_ < .7, 1.5, 0.)
+            COUT[:] += np.where(D_ < .7, POIDS_ABORDS, 0.)
 
 
 RESTANTS_ = lambda: globals().get("RESTANTS", [])
+CORRIDORS = {}                  # net -> cases de son couloir négocié, élargi de l'isolement
+RESERVE = None                  # couloirs des nets pas encore routés : interdits à la finition du net en cours
+POIDS_RESERVE = float(os.environ.get("POIDS_RESERVE", "3"))
+
+
+def remonte(Dr, c):
+    """du point c, descend le champ de distance Dr jusqu'à la broche : liste de cases"""
+    ch = [c]
+    while Dr.get(c, 1e18) > 0 and len(ch) < 5000:
+        l, i, j = c; best = None
+        for dx, dy in DIRS:
+            n = (0, i + dx, j + dy)
+            if n in Dr and (best is None or Dr[n] < Dr[best]):
+                best = n
+        if best is None or Dr[best] >= Dr[c]:
+            break
+        c = best; ch.append(c)
+    return ch
+
+
+def elargi(m_):
+    """cases à moins de (largeur + isolement) d'une case du masque : là, une autre piste serait trop près"""
+    r2 = ((w + .2) / G) ** 2; r = int(math.ceil((w + .2) / G)); out = np.zeros_like(m_)
+    for di in range(-r, r + 1):
+        for dj in range(-r, r + 1):
+            if di * di + dj * dj < r2:
+                out |= np.roll(np.roll(m_, di, 0), dj, 1)
+    return out
+
+
+_CACHE_ARBRE = {}
+
+
+def arbre(n):
+    """plus court arbre du net n sur B.Cu, avec le coût courant (COUT) : jonction des 3 broches les plus groupées,
+    puis chaque autre broche accrochée au point le plus proche de l'arbre (méthode de l'utilisateur)"""
+    broches = [f.GetReference() + "." + p.GetNumber() for f in FP.values() for p in f.Pads() if court(p.GetNetname()) == n]
+    if len(broches) < 2:
+        return set()
+    if n not in _CACHE_ARBRE:
+        sauve = {r: FIN.pop(r) for r in broches if r in FIN}
+        SENS.clear(); NOVIR.clear(); EXCLU.clear()
+        L, Wv, cu = masques(n, w / 2)
+        dep = {}
+        for r in broches:
+            SENS.clear(); NOVIR.clear(); dep[r] = cible(r, L, w / 2)
+        SENS.clear(); NOVIR.clear(); FIN.update(sauve)
+        pads_tous = [p for f in FP.values() for p in f.Pads()]
+        _CACHE_ARBRE[n] = (L, dep, pads_tous)
+    L, dep, pads_tous = _CACHE_ARBRE[n]
+    sans_via = np.zeros((nx, ny), bool)
+    D = {r: champ(dep[r], L, sans_via) for r in broches}
+    pos = {r: P2(pad_de(r).GetPosition()) for r in broches}
+    dd = lambda a, c: math.hypot(pos[a][0] - pos[c][0], pos[a][1] - pos[c][1])
+    if len(broches) == 2:
+        a, c = broches
+        arr = [k for k in dep[c] if k in D[a]]
+        return set(remonte(D[a], min(arr, key=lambda k: D[a][k]))) if arr else set()
+    trio = min(itertools.combinations(broches, 3), key=lambda t3: dd(t3[0], t3[1]) + dd(t3[1], t3[2]) + dd(t3[0], t3[2]))
+    communs = set.intersection(*[set(k for k in D[r] if k[0] == 0) for r in trio])
+    communs = [c for c in communs if not any(p.HitTest(V(*xy(c[1], c[2]))) for p in pads_tous)]
+    if not communs:
+        return set()
+    J = min(communs, key=lambda c: (sum(D[r][c] for r in trio), c))
+    tree = set()
+    for r in trio:
+        tree |= set(remonte(D[r], J))
+    for r in sorted([r for r in broches if r not in trio], key=lambda r: min(D[r].get(t, 1e18) for t in tree)):
+        t = min(tree, key=lambda t: D[r].get(t, 1e18))
+        if t in D[r]:
+            tree |= set(remonte(D[r], t))
+    return tree
+
+
+def negocie(ordre, tours=int(os.environ.get("NEGO_TOURS", "15"))):
+    """négociation (méthode PathFinder) : chaque net prend son plus court chemin en même temps que les autres,
+    chevauchements permis mais de plus en plus chers ; à chaque tour, une case disputée garde un surcoût (historique).
+    Le net qui a la variante la moins chère finit par céder la place : qui passe dessus, qui contourne"""
+    hist = np.zeros((nx, ny)); chem = {}
+    for it in range(tours):
+        pf = .5 * 1.6 ** it
+        for n in ordre:
+            occ = np.zeros((nx, ny))
+            for k, cs in chem.items():
+                if k != n and cs:
+                    mk = np.zeros((nx, ny), bool)
+                    for (_, i, j) in cs:
+                        mk[i, j] = True
+                    occ += elargi(mk)
+            COUT[:] = PEN + hist + pf * occ
+            chem[n] = arbre(n)
+        masq = {}
+        for k, cs in chem.items():
+            mk = np.zeros((nx, ny), bool)
+            for (_, i, j) in cs:
+                mk[i, j] = True
+            masq[k] = mk
+        conflit = np.zeros((nx, ny), bool)
+        for k in masq:
+            autres = np.zeros((nx, ny), bool)
+            for k2 in masq:
+                if k2 != k:
+                    autres |= elargi(masq[k2])
+            conflit |= masq[k] & autres
+        lg = {k: round(len(cs) * G, 1) for k, cs in chem.items()}
+        print("négociation tour %d : %d cases disputées, %s" % (it, int(conflit.sum()), lg), flush=True)
+        if not conflit.any():
+            break
+        hist[conflit] += .5
+    if os.environ.get("NEGO_DUMP"):
+        import json as _j
+        _j.dump({"chem": {k: [xy(i, j) for (_, i, j) in cs] for k, cs in chem.items()},
+                 "conflit": [xy(int(i), int(j)) for i, j in np.argwhere(conflit)],
+                 "pads": [(P2(p.GetPosition())[0], P2(p.GetPosition())[1], mm(p.GetBoundingBox().GetWidth()), mm(p.GetBoundingBox().GetHeight()), court(p.GetNetname()))
+                          for f in FP.values() for p in f.Pads()]}, open(os.environ["NEGO_DUMP"], "w"))
+    COUT[:] = PEN
+    journal.append("négociation : %d tours, %d cases disputées" % (it + 1, int(conflit.sum())))
+    return {k: elargi(mk) for k, mk in masq.items()}
+POIDS_ABORDS = float(os.environ.get("POIDS_ABORDS", "1.5"))
 
 
 def route_net1(nom):
@@ -159,6 +284,12 @@ def route_net(nom):
 def route_net0(nom):
     """d'abord sans via ; si ça échoue, on retire ce qui a été posé et on recommence avec vias"""
     cout_abords(nom)
+    global RESERVE
+    RESERVE = None
+    autres = [CORRIDORS[n] for n in RESTANTS_() if n != nom and n in CORRIDORS]
+    if autres:
+        RESERVE = np.logical_or.reduce(autres)
+        COUT[:] += np.where(RESERVE, POIDS_RESERVE, 0.)
     avant = {i.Cast().m_Uuid.AsString() for i in grp.GetItems()}
     for sans_via in (True, False):
         if sans_via:
@@ -169,6 +300,17 @@ def route_net0(nom):
         SANS_VIA_FORCE.discard(nom)
         if ok:
             journal.append("%s routé %s" % (nom, "sans via" if sans_via else "avec via"))
+            for _ in range(10):           # coudes inutiles redressés tout de suite : le net suivant ne vient pas s'y coller
+                if not tendre({nom}):
+                    break
+                print("  " + journal[-1], flush=True)
+            if os.environ.get("FINIR_PAR_NET") == "1":
+                finir([nom])              # net propre avant de passer au suivant (essai : rallonge ARM, OCP_PREC se tend devant lui)
+            if [n for n in RESTANTS_() if n != nom]:
+                for _ in range(20):       # puis rangé contre ses voisins, pour laisser la place aux nets qui restent
+                    if not glisse(nom, plaquer=True):
+                        break
+                    print("  " + journal[-1], flush=True)
             return True
         for i in [i.Cast() for i in grp.GetItems()]:
             if i.m_Uuid.AsString() not in avant and i.GetClass() in ("PCB_TRACK", "PCB_VIA") and court(i.GetNetname()) == nom:
@@ -295,12 +437,12 @@ def raccords(A, B):
 DIR4 = [(1, 0), (0, 1), (1, 1), (1, -1)]
 
 
-def lignes_obstacles(netname, w, zone):
+def lignes_obstacles(netname, w, zone, genres=None):
     """droites H/V/45° qui frôlent chaque obstacle d'un autre net, à l'isolement exact (+0,1 µm)"""
     out = []
     x0, y0, x1, y1 = zone
     for o in OBS:
-        if o[1] == netname:
+        if o[1] == netname or (genres and o[0] not in genres):
             continue
         r = iso(netname, o[1]) + w / 2 + 1e-4
         if o[0] == "pad":
@@ -342,9 +484,12 @@ def correct(poly):
     return True
 
 
-def glisse(netname):
+def glisse(netname, plaquer=False):
     """fait glisser un segment parallèlement à lui-même jusqu'à frôler l'obstacle voisin à l'isolement exact,
-    si le net devient plus court ; ses voisins suivent (leurs bouts se recalculent par intersection)"""
+    si le net devient plus court ; ses voisins suivent (leurs bouts se recalculent par intersection).
+    plaquer=True : juste après le routage du net, on le plaque contre une PISTE voisine déjà posée, à longueur égale :
+    les pistes se rangent les unes contre les autres et laissent la place libre aux nets suivants
+    (OCP_CYCLE contre PWM_PRI_OUT avant U21, ce qui laisse passer ARM jusqu'à U21.6)"""
     global OBS
     OBS = obstacles()
     uid = lambda o: o.m_Uuid.AsString()
@@ -362,13 +507,17 @@ def glisse(netname):
         if len(na) != 1 or len(nc) != 1:
             continue                      # bout sur une jonction ou une T : on n'y touche pas
         n1, n2 = na[0], nc[0]; A, C = autre(n1, a), autre(n2, c)
-        lig = [(q, e) for (q, e) in lignes_obstacles(netname, w, (min(a[0], c[0]), min(a[1], c[1]), max(a[0], c[0]), max(a[1], c[1])))
+        lig = [(q, e) for (q, e) in lignes_obstacles(netname, w, (min(a[0], c[0]), min(a[1], c[1]), max(a[0], c[0]), max(a[1], c[1])),
+                                                      genres=("seg",) if plaquer else None)
                if e == d or e == (-d[0], -d[1])]
+        ecart = lambda q: abs((q[0] - a[0]) * d[1] - (q[1] - a[1]) * d[0]) / math.hypot(*d)
+        if plaquer and any(ecart(q) < 1e-4 for q, _ in lig):
+            continue                      # déjà plaqué contre une piste
         L0 = math.hypot(a[0] - A[0], a[1] - A[1]) + math.hypot(c[0] - a[0], c[1] - a[1]) + math.hypot(C[0] - c[0], C[1] - c[1])
         best = None
         for q, e in lig:
             dist_ = abs((q[0] - a[0]) * d[1] - (q[1] - a[1]) * d[0]) / math.hypot(*d)
-            if dist_ < 1e-4 or dist_ > .15:
+            if dist_ < 1e-4 or dist_ > (.6 if plaquer else .15):
                 continue
             a2 = inter(A, direction(A, a), q, d); c2 = inter(C, direction(C, c), q, d)
             if a2 is None or c2 is None:
@@ -378,15 +527,16 @@ def glisse(netname):
             if not correct(poly):
                 continue
             L1 = sum(math.hypot(y[0] - x[0], y[1] - x[1]) for x, y in zip(poly, poly[1:]))
-            if L1 >= L0 - 1e-4:
+            if L1 >= L0 - 1e-4 and not (plaquer and L1 <= L0 + 1e-4):
                 continue
             if not all(libre_piste(netname, x, y, w) for x, y in zip(poly, poly[1:])):
                 continue
-            if best is None or L1 < best[0]:
-                best = (L1, a2, c2)
+            cle = (round(L1, 4), dist_) if plaquer else (L1,)
+            if best is None or cle < best[3]:
+                best = (L1, a2, c2, cle)
         if best is None:
             continue
-        _, a2, c2 = best
+        _, a2, c2, _ = best
         # bouts d'autres segments posés en T sur l'axe de s : ils suivent, le long de leur propre direction
         for o in segs:
             if uid(o) in (uid(s), uid(n1), uid(n2)):
@@ -402,7 +552,7 @@ def glisse(netname):
         s.SetStart(V(*a2)); s.SetEnd(V(*c2))
         (n1.SetEnd if P2(n1.GetEnd()) == a else n1.SetStart)(V(*a2))
         (n2.SetEnd if P2(n2.GetEnd()) == c else n2.SetStart)(V(*c2))
-        journal.append("glissé %s : %s-%s -> %s-%s, %.3f -> %.3f mm" % (netname, a, c, a2, c2, L0, best[0]))
+        journal.append(("plaqué" if plaquer else "glissé") + " %s : %s-%s -> %s-%s, %.3f -> %.3f mm" % (netname, a, c, a2, c2, L0, best[0]))
         return True
     return False
 

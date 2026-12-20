@@ -516,7 +516,10 @@ def a_un_via(a):
 
 rnd = random.Random(graine)
 for ic, cap in (("U24.8", "C27.1"), ("U24.7", "U24.8"), ("U23.8", "C26.1"), ("U23.7", "U23.8"), ("U21.8", "C25.1"), ("U25.5", "C29.1")):
-    relie(ic, [cap], (.4, .25))
+    meme_ci = ic.split(".")[0] == cap.split(".")[0]
+    # pont entre deux broches voisines d'un même CI : largeur signal (0,25 mm, la pastille fait 0,35 mm),
+    # comme le concepteur ; en 0,4 mm il déborde de la pastille et ferme le passage sous la broche voisine (ARM sous U23.7)
+    relie(ic, [cap], (.25,) if meme_ci else (.4, .25))
 for a in ("U24.4", "U23.4", "U21.2", "U21.4", "U25.3", "C25.2", "C26.2", "C27.2", "C29.2", "C30.2", "R38.2", "C25.1", "C29.1", "C26.1", "C27.1"):
     if not a_un_via(a):
         via_sortie(a)
@@ -536,11 +539,35 @@ PRIO = [x for x in os.environ.get("PRIORITE", "").split(",") if x in SIG]
 ordre = PRIO + [n for n in ordre if n not in PRIO]
 print("ordre des signaux :", ordre)
 MARGE = 0.       # au pas de 0,5 mm la réserve bloque le centre des pastilles ; l'isolement réel (0,2 mm) reste exigé
-RESTANTS = []
-for k_, n in enumerate(ordre):
-    RESTANTS[:] = ordre[k_ + 1:]
-    route_net(n)
-RESTANTS[:] = []; COUT[:] = 0.
+def d_obs(o, x, y):
+    """distance bord à bord entre le point (x, y) et l'obstacle o"""
+    if o[0] == "pad":
+        return math.hypot(max(abs(x - o[3]) - o[5], 0), max(abs(y - o[4]) - o[6], 0))
+    if o[0] == "via":
+        return max(math.hypot(x - o[3], y - o[4]) - o[5], 0)
+    x1, y1, x2, y2, hh = o[3:8]; L = (x2 - x1) ** 2 + (y2 - y1) ** 2
+    u = max(0, min(1, ((x - x1) * (x2 - x1) + (y - y1) * (y2 - y1)) / L)) if L else 0
+    return max(math.hypot(x - x1 - u * (x2 - x1), y - y1 - u * (y2 - y1)) - hh, 0)
+
+
+def libre_via(net, p):
+    """un via (rayon 0,3) en p respecte l'isolement sur toutes les couches"""
+    return all(d_obs(o, *p) - .3 >= iso(net, o[1]) - 1e-6 for o in OBS if o[1] != net)
+
+
+def libre_piste(net, a, c, w):
+    """une piste B.Cu de a à c, largeur w, respecte l'isolement (échantillonnée tous les 0,02 mm)"""
+    n = max(1, int(math.hypot(c[0] - a[0], c[1] - a[1]) / .02))
+    for k in range(n + 1):
+        x, y = a[0] + (c[0] - a[0]) * k / n, a[1] + (c[1] - a[1]) * k / n
+        if RESERVE is not None and RESERVE[cel(x, y)]:
+            return False                  # couloir négocié d'un net pas encore routé
+        for o in OBS:
+            if o[1] != net and 0 in o[2] and d_obs(o, x, y) - w / 2 < iso(net, o[1]) - 1e-6:
+                return False
+    return True
+
+
 
 # ---------------------------------------------------------------- 6. finition
 def finition():
@@ -591,33 +618,6 @@ while finition():
 
 
 # ---------------------------------------------------------------- 6 bis. plus de petit segment
-def d_obs(o, x, y):
-    """distance bord à bord entre le point (x, y) et l'obstacle o"""
-    if o[0] == "pad":
-        return math.hypot(max(abs(x - o[3]) - o[5], 0), max(abs(y - o[4]) - o[6], 0))
-    if o[0] == "via":
-        return max(math.hypot(x - o[3], y - o[4]) - o[5], 0)
-    x1, y1, x2, y2, hh = o[3:8]; L = (x2 - x1) ** 2 + (y2 - y1) ** 2
-    u = max(0, min(1, ((x - x1) * (x2 - x1) + (y - y1) * (y2 - y1)) / L)) if L else 0
-    return max(math.hypot(x - x1 - u * (x2 - x1), y - y1 - u * (y2 - y1)) - hh, 0)
-
-
-def libre_via(net, p):
-    """un via (rayon 0,3) en p respecte l'isolement sur toutes les couches"""
-    return all(d_obs(o, *p) - .3 >= iso(net, o[1]) - 1e-6 for o in OBS if o[1] != net)
-
-
-def libre_piste(net, a, c, w):
-    """une piste B.Cu de a à c, largeur w, respecte l'isolement (échantillonnée tous les 0,02 mm)"""
-    n = max(1, int(math.hypot(c[0] - a[0], c[1] - a[1]) / .02))
-    for k in range(n + 1):
-        x, y = a[0] + (c[0] - a[0]) * k / n, a[1] + (c[1] - a[1]) * k / n
-        for o in OBS:
-            if o[1] != net and 0 in o[2] and d_obs(o, x, y) - w / 2 < iso(net, o[1]) - 1e-6:
-                return False
-    return True
-
-
 def petits():
     global OBS
     OBS = obstacles()
@@ -684,7 +684,15 @@ def petits():
     return False
 
 
-finir(list(SIG))
+if os.environ.get("NEGOCIE") == "1":          # essai PathFinder : ne converge pas sur ce groupe (2026-12-20)
+    CORRIDORS.update(negocie(ordre))
+RESTANTS = []
+for k_, n in enumerate(ordre):
+    RESTANTS[:] = ordre[k_ + 1:]
+    route_net(n)
+RESTANTS[:] = []; COUT[:] = 0.; RESERVE = None
+
+if not os.environ.get("SANS_FINITION"): finir(list(SIG))
 
 # ---------------------------------------------------------------- 7. contrôle
 segs = [i.Cast() for i in grp.GetItems() if i.Cast().GetClass() == "PCB_TRACK"]
