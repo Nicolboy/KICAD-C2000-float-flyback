@@ -83,3 +83,26 @@ Premier essai sur « PCMC consigne » (`pcmc-consigne-routeur.png`) : tous les s
 - **V5** à 0,9 mm au moins du centre des broches des autres nets.
 
 `GROUPE="PCMC consigne" PAS=.05 df2.py entree sortie 0` : 13 vias posés, tous dans l'axe long, routage sans échec ni défaut.
+
+## Essai de nuit du 2026-12-20 : placement, vias, routage, sérigraphie
+
+Chaîne sur une copie : `place.py` (expérimental) → `df2.py` (alignement des passifs, vias, routage) →
+`etiquettes.py` (références). Mesure d'un groupe : `mesure_grp.py`. Image : `vue_extrait.py` + `vue.py`.
+
+| Bloc | Résultat | Image |
+|---|---|---|
+| Défaut franc | 77,8 mm de signaux, 0 via de signal, identique au routage validé ; U23 sans place pour sa référence | `nuit-defaut-franc.png` |
+| PCMC consigne | variante B (C5/C6 écartés), 0 échec, isolement 4 mm respecté | `nuit-pcmc-consigne.png` |
+| PCMC comparateur | 0 échec, DRC inchangé, mais 71,6 mm de pistes contre 53,0 mm pour le routage actuel ; C11 et R20 sans place | `nuit-pcmc-comparateur.png`, `-avant.png` |
+
+- **Déterminisme** : KiCad rend les éléments d'un groupe dans un ordre qui change à chaque lancement ;
+  ARM sortait à 25,7 ou 30,7 mm. Tout passe désormais par `ITEMS()`, trié.
+- **Via de sortie** : seulement pour une broche ENFERMÉE (ses deux voisines de rangée portent un même autre net,
+  U4.2 entre U4.1 et U4.3) ; sur un bloc posé sur la carte, les autres signaux sortants n'en ont pas.
+- **Placement automatique des passifs** (`place.py`, CI laissés en place) : P1 aligné exactement sur la broche,
+  P2 pas de 0,25 mm, P3 découplage d'abord, P4 pas de chevauchement, P5 isolement 4 mm, P6-P8 longueur,
+  vers l'extérieur, compacité, P9 masse du découplage vers l'extérieur. **Moins bon que le placement du
+  concepteur** sur PCMC consigne (234 mm² contre 167, R4 éloigné) : il n'est pas utilisé, il reste à apprendre
+  des placements corrigés (`nuit-pcmc-consigne-placement-auto.png`).
+- **Références** : horizontales, gauche/droite puis dessus/dessous, glissement jusqu'à 2 mm, puis les coins.
+  Les textes actuels (~3 × 1,7 mm) ne tiennent pas partout sur les blocs denses : taille à décider.

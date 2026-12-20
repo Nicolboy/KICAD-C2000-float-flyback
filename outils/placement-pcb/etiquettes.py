@@ -63,7 +63,7 @@ for f in FP:
         cands.append((-1, cx, cy))            # CI : au milieu du boîtier, entre ses rangées de broches, si ça tient
     # gauche / droite d'abord, centré puis glissé verticalement ; dessus / dessous ensuite
     for k, (dx, dy) in enumerate([(-1, 0), (1, 0), (0, -1), (0, 1)]):
-        for glisse in (0, .25, -.25, .5, -.5, .75, -.75, 1., -1.):
+        for glisse in [0.] + [s * k * .25 for k in range(1, 9) for s in (1, -1)]:
             if dx:
                 x = corps_f[0] - ECART - tw / 2 if dx < 0 else corps_f[2] + ECART + tw / 2
                 y = cy + glisse
@@ -71,6 +71,9 @@ for f in FP:
                 y = corps_f[1] - ECART - th / 2 if dy < 0 else corps_f[3] + ECART + th / 2
                 x = cx + glisse
             cands.append((k * 10 + abs(glisse), x, y))
+    for k, (sx, sy) in enumerate([(-1, -1), (1, -1), (-1, 1), (1, 1)]):      # coins, en dernier
+        cands.append((40 + k, corps_f[0] - ECART - tw / 2 if sx < 0 else corps_f[2] + ECART + tw / 2,
+                      corps_f[1] - ECART - th / 2 if sy < 0 else corps_f[3] + ECART + th / 2))
     choix = None
     for cout, x, y in sorted(cands):
         bx = (x - tw / 2, y - th / 2, x + tw / 2, y + th / 2)

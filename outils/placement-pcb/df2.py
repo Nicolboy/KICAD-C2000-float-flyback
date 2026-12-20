@@ -833,8 +833,20 @@ else:
             n_ = court(p.GetNetname())
             if n_ not in ALIM and not n_.startswith("unconnected") and n_:
                 seules.setdefault(n_, []).append(r + "." + p.GetNumber())
+    def enfermee(rn):
+        """broche de CI dont les deux voisines de la même rangée portent un même autre net : il les reliera
+        en passant devant elle (U4.2 entre U4.1 et U4.3, 3V3_ISO)"""
+        f_ = FP[rn.split(".")[0]]; p_ = pad_de(rn); X_, Y_ = P2(p_.GetPosition())
+        if len(list(f_.Pads())) <= 2:
+            return False
+        rang = sorted([q for q in f_.Pads() if abs(P2(q.GetPosition())[0] - X_) < 1e-3], key=lambda q: P2(q.GetPosition())[1])
+        i_ = [q.GetNumber() for q in rang].index(p_.GetNumber())
+        if 0 < i_ < len(rang) - 1:
+            a_, c_ = court(rang[i_ - 1].GetNetname()), court(rang[i_ + 1].GetNetname())
+            return a_ == c_ and a_ != court(p_.GetNetname()) and a_ not in MASSES
+        return False
     for n_, rs in sorted(seules.items()):
-        if len(rs) == 1 and not any(k == n_ for k, q in vias_grp):
+        if len(rs) == 1 and not any(k == n_ for k, q in vias_grp) and enfermee(rs[0]):
             via_regle(rs[0])
     for n in sorted(alim, key=lambda n: (n in MASSES, n)):
         vs_ = [q for k, q in vias_grp if k == n]
