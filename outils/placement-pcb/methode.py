@@ -200,6 +200,26 @@ def route_net1(nom):
     dd = lambda a, c: math.hypot(pos[a][0] - pos[c][0], pos[a][1] - pos[c][1])
     if len(broches) == 2:
         return relie(broches[1], [broches[0]], (w,))
+    # broches alignées : si une broche voit toutes les autres en ligne droite (H, V ou 45°), on les y relie directement
+    global OBS
+    OBS = obstacles()
+    for P in (sorted(broches, key=lambda P: sum(dd(P, q) for q in broches)) if REGLES_CI else []):
+        segs_ = [(pos[P], pos[q]) for q in broches if q != P]
+        dirs_ = set()
+        bon = True
+        for a, c in segs_:
+            dx, dy = c[0] - a[0], c[1] - a[1]
+            if not (abs(dx) < 1e-6 or abs(dy) < 1e-6 or abs(abs(dx) - abs(dy)) < 1e-6):
+                bon = False; break
+            n_ = math.hypot(dx, dy); d_ = (round(dx / n_, 3), round(dy / n_, 3))
+            if d_ in dirs_ or not libre_piste(nom, a, c, w):
+                bon = False; break
+            dirs_.add(d_)
+        if bon:
+            for a, c in segs_:
+                piste(net, a, c, w, 0)
+            journal.append("%s : broches alignées, étoile droite depuis %s" % (nom, P))
+            return True
     import itertools
     trio = min(itertools.combinations(broches, 3), key=lambda t3: dd(t3[0], t3[1]) + dd(t3[1], t3[2]) + dd(t3[0], t3[2]))
     SENS.clear(); NOVIR.clear(); EXCLU.clear()
@@ -322,9 +342,14 @@ def finir(nets):
     """glissement, tendre, petits segments, finition, jusqu'à ce que plus rien ne bouge"""
     for _tour in range(60):
         if not (any(glisse(n) for n in nets) or tendre(set(nets)) or chanfrein(set(nets)) or petits() or finition()):
-            return
+            break
         print("  finition :", journal[-1], flush=True)
-    journal.append("ÉCHEC finition : boucle sans fin")
+    else:
+        journal.append("ÉCHEC finition : boucle sans fin")
+    for _tour in range(20):      # en dernier : tendre referait le 45° long, d'où une boucle
+        if not coude_court(set(nets)):
+            break
+        print("  finition :", journal[-1], flush=True)
 
 
 def cache(a, c):
@@ -333,6 +358,58 @@ def cache(a, c):
         for p in f.Pads():
             if p.HitTest(V(*a)) and p.HitTest(V(*c)):
                 return True
+    return False
+
+
+def coude_court(nets):
+    """sortie de CI droite dans l'axe de la pastille, puis un 45° le plus court possible (>= 0,3 mm), puis droit :
+    même dessin des deux côtés d'un arc (U4.1 / U4.3, 2026-12-20)"""
+    global OBS
+    if not REGLES_CI:
+        return False
+    OBS = obstacles()
+    segs = [i.Cast() for i in grp.GetItems() if i.Cast().GetClass() == "PCB_TRACK" and court(i.Cast().GetNetname()) in nets
+            and i.Cast().GetLayer() == pcbnew.B_Cu]
+    def autres(s, e):
+        return [o for o in segs if o is not s and o.GetNetCode() == s.GetNetCode() and e in (P2(o.GetStart()), P2(o.GetEnd()))]
+    def bout(s, e):
+        return P2(s.GetEnd()) if P2(s.GetStart()) == e else P2(s.GetStart())
+    k = math.ceil(.3 / math.sqrt(2) / G - 1e-9) * G
+    for s1 in segs:
+        for A in (P2(s1.GetStart()), P2(s1.GetEnd())):
+            ax_ = axe_ci(A)
+            if ax_ is None:
+                continue
+            X = bout(s1, A)
+            if (ax_ == (1, 0) and abs(X[1] - A[1]) > 1e-6) or (ax_ == (0, 1) and abs(X[0] - A[0]) > 1e-6):
+                continue                         # pas une sortie dans l'axe
+            n2 = autres(s1, X)
+            if len(n2) != 1:
+                continue
+            s2 = n2[0]; Y = bout(s2, X)
+            if abs(abs(Y[0] - X[0]) - abs(Y[1] - X[1])) > 1e-6 or abs(Y[0] - X[0]) <= k + 1e-6:
+                continue                         # pas un 45°, ou déjà le plus court
+            n3 = autres(s2, Y)
+            if len(n3) != 1:
+                continue
+            s3 = n3[0]; Z = bout(s3, Y)
+            if (ax_ == (1, 0) and abs(Z[0] - Y[0]) > 1e-6) or (ax_ == (0, 1) and abs(Z[1] - Y[1]) > 1e-6):
+                continue                         # seulement droit / 45° / perpendiculaire (un H-45-H garde son 45° au milieu)
+            sx = 1 if Y[0] > X[0] else -1; sy = 1 if Y[1] > X[1] else -1
+            if ax_ == (1, 0):
+                X2 = (round(Y[0] - sx * k, 4), A[1]); Y2 = (Y[0], round(A[1] + sy * k, 4))
+            else:
+                X2 = (A[0], round(Y[1] - sy * k, 4)); Y2 = (round(A[0] + sx * k, 4), Y[1])
+            net = court(s1.GetNetname()); w = mm(s1.GetWidth())
+            if not (libre_piste(net, A, X2, w) and libre_piste(net, X2, Y2, w) and libre_piste(net, Y2, Z, w)):
+                continue
+            netobj = s1.GetNet()
+            for s in (s1, s2, s3):
+                grp.RemoveItem(s); b.Delete(s)
+            for a, c in ((A, X2), (X2, Y2), (Y2, Z)):
+                piste(netobj, a, c, w, 0)
+            journal.append("coude court %s en %s : 45° ramené à %.2f mm" % (net, A, k * math.sqrt(2)))
+            return True
     return False
 
 
@@ -349,7 +426,9 @@ def chanfrein(nets):
         for e in (P2(s.GetStart()), P2(s.GetEnd())):
             bouts.setdefault(e, []).append(s)
     for e, ss in bouts.items():
-        if len(ss) != 2 or e in fixes or ss[0].GetNetCode() != ss[1].GetNetCode() or ss[0].GetWidth() != ss[1].GetWidth():
+        if len(ss) != 2 or not net_de_ci(court(ss[0].GetNetname())):
+            continue                    # passifs seuls : des segments H/V suffisent
+        if e in fixes or ss[0].GetNetCode() != ss[1].GetNetCode() or ss[0].GetWidth() != ss[1].GetWidth():
             continue
         s1, s2 = ss
         A = P2(s1.GetEnd()) if P2(s1.GetStart()) == e else P2(s1.GetStart())
@@ -376,6 +455,42 @@ def chanfrein(nets):
                 return True
             k -= 1
     return False
+
+
+# règles du 2026-12-20 (PCMC consigne) : sortie dans l'axe entre deux CI, étoile droite sur broches alignées.
+# Pas sur Défaut franc, dont le routage a été validé avant elles (elles y font boucler la finition).
+REGLES_CI = os.environ.get("REGLES_CI", "0" if GROUPE == "Défaut franc" else "1") == "1"
+
+
+def axe_ci(pt):
+    """pastille d'un CI (plus de 2 broches) centrée en pt : son grand axe ((1,0) ou (0,1)), sinon None"""
+    for f in FP.values():
+        pads = list(f.Pads())
+        if len(pads) <= 2:
+            continue
+        for p in pads:
+            if P2(p.GetPosition()) == pt:
+                bb = p.GetBoundingBox()
+                return (1, 0) if bb.GetWidth() >= bb.GetHeight() else (0, 1)
+    return None
+
+
+def sort_dans_axe(poly):
+    """entre deux broches de CI, la piste sort de chaque pastille dans son grand axe (vers un passif : libre)"""
+    if not REGLES_CI or axe_ci(poly[0]) is None or axe_ci(poly[-1]) is None:
+        return True
+    for a, c in ((poly[0], poly[1]), (poly[-1], poly[-2])):
+        ax_ = axe_ci(a)
+        if ax_ is None:
+            continue
+        dx, dy = c[0] - a[0], c[1] - a[1]
+        if (ax_ == (1, 0) and abs(dy) > 1e-6) or (ax_ == (0, 1) and abs(dx) > 1e-6):
+            return False
+    return True
+
+
+def net_de_ci(net):
+    return any(court(p.GetNetname()) == net and len(list(f.Pads())) > 2 for f in FP.values() for p in f.Pads())
 
 
 def tendre(nets, arcs=True):
@@ -435,7 +550,7 @@ def tendre(nets, arcs=True):
                     ch.append(n[0])
                 else:
                     ch.insert(0, n[0])
-        if len(ch) < 2:
+        if len(ch) < 2 and not REGLES_CI:
             continue
         # points de la chaîne dans l'ordre
         if len(ch) == 1:
@@ -449,9 +564,12 @@ def tendre(nets, arcs=True):
         net = court(ch[0].GetNetname()); w = mm(ch[0].GetWidth())
         if os.environ.get("TENDRE_DIAG") == net:
             print("  TENDRE chaîne %s : %s" % (net, pts), flush=True)
-        for span in range(len(pts) - 1, 1, -1):
+        for span in range(len(pts) - 1, 0, -1):
             for i in range(0, len(pts) - span):
                 A, B = pts[i], pts[i + span]
+                vieux_ok = sort_dans_axe(pts[i:i + span + 1])
+                if span == 1 and (vieux_ok or not REGLES_CI):
+                    continue
                 dx, dy = B[0] - A[0], B[1] - A[1]; ax, ay = abs(dx), abs(dy); m = min(ax, ay)
                 sx, sy = (dx > 0) - (dx < 0), (dy > 0) - (dy < 0)
                 options = []
@@ -475,11 +593,31 @@ def tendre(nets, arcs=True):
                                     P1 = (A[0], round(A[1] + sy * L1, 4)); P2_ = (round(A[0] + sx * r_, 4), B[1])
                                 options.append([A, P1, P2_, B])
                             k_ -= 1
+                if REGLES_CI and ax > 1e-6 and ay > 1e-6 and abs(ax - ay) > 1e-6:
+                    # droit, 45°, droit sur le MÊME axe (deux broches de CI face à face, décalées) : le 45° au milieu,
+                    # puis de plus en plus près de chaque bout
+                    for h_ in (True, False):
+                        p_, q_ = (ax, ay) if h_ else (ay, ax)
+                        if p_ - q_ < .6 - 1e-6 or q_ * math.sqrt(2) < .3 - 1e-3:
+                            continue
+                        libre_ = p_ - q_; n_ = int(round(libre_ / G))
+                        ks = sorted(range(0, n_ + 1), key=lambda k: abs(k - n_ / 2))
+                        for k in ks:
+                            L1 = k * G
+                            if L1 < .3 - 1e-6 or libre_ - L1 < .3 - 1e-6:
+                                continue
+                            if h_:
+                                P1 = (round(A[0] + sx * L1, 4), A[1]); P2_ = (round(A[0] + sx * (L1 + q_), 4), B[1])
+                            else:
+                                P1 = (A[0], round(A[1] + sy * L1, 4)); P2_ = (B[0], round(A[1] + sy * (L1 + q_), 4))
+                            options.append([A, P1, P2_, B])
                 for poly in options:
                     if os.environ.get("TENDRE_DIAG") == net:
                         print("    essai", poly, "courts" if any(math.hypot(c[0] - a[0], c[1] - a[1]) < .3 - 1e-3 for a, c in zip(poly, poly[1:])) else "",
                               [libre_piste(net, a, c, w) for a, c in zip(poly, poly[1:])], flush=True)
-                    if len(poly) - 1 >= span:
+                    if not sort_dans_axe(poly):
+                        continue
+                    if len(poly) - 1 >= span and vieux_ok:
                         continue
                     if any(math.hypot(c[0] - a[0], c[1] - a[1]) < .3 - 1e-3 for a, c in zip(poly, poly[1:])):
                         continue

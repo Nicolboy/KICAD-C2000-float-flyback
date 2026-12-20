@@ -68,6 +68,44 @@ for r, f in sorted(FP.items()):
         print("  %s : pastilles hors grille %s" % (r, hors))
 print("composants décalés (mm) :", deplaces)
 
+# ---------------------------------------------------------------- 1 bis. passifs alignés sur les broches qu'ils relient
+# (décalage imposé d'abord : DEPLACE="C5:-0.75,0;C6:0.5,0")
+fixe_x, fixe_y = set(), set()
+for item in filter(None, os.environ.get("DEPLACE", "").split(";")):
+    r, d = item.split(":"); ddx, ddy = (float(v) for v in d.split(","))
+    FP[r].Move(pcbnew.VECTOR2I(int(round(ddx * NM)), int(round(ddy * NM)))); fixe_x.add(r); fixe_y.add(r)
+    deplaces[r] = (round(deplaces.get(r, (0, 0))[0] + ddx, 4), round(deplaces.get(r, (0, 0))[1] + ddy, 4))
+ALIGNE = float(os.environ.get("ALIGNE", "0" if GROUPE == "Défaut franc" else ".5"))   # Défaut franc : placement déjà validé
+PASSIFS = {r for r, f in FP.items() if len(list(f.Pads())) == 2}
+fixe_x |= set(FP) - PASSIFS; fixe_y |= set(FP) - PASSIFS
+alignes = {}
+for phase in ((0, 1) if ALIGNE > 0 else ()):
+    change = True
+    while change:
+        change = False
+        for r in sorted(PASSIFS):
+            for q in FP[r].Pads():
+                n_ = court(q.GetNetname())
+                if n_ in MASSES or n_.startswith("unconnected"):
+                    continue
+                for r2, f2 in sorted(FP.items()):
+                    if r2 == r:
+                        continue
+                    for p2 in f2.Pads():
+                        if p2.GetNetCode() != q.GetNetCode():
+                            continue
+                        dx = mm(p2.GetPosition().x - q.GetPosition().x); dy = mm(p2.GetPosition().y - q.GetPosition().y)
+                        horiz = abs(dx) > abs(dy)
+                        if horiz and r not in fixe_y and abs(dy) <= ALIGNE and (r2 in fixe_y or (phase and r not in alignes)):
+                            if abs(dy) > 1e-6:
+                                FP[r].Move(pcbnew.VECTOR2I(0, int(round(dy * NM)))); alignes.setdefault(r, []).append("y %+.3f sur %s.%s" % (dy, r2, p2.GetNumber()))
+                            fixe_y.add(r); fixe_y.add(r2); change = True
+                        elif not horiz and r not in fixe_x and abs(dx) <= ALIGNE and (r2 in fixe_x or (phase and r not in alignes)):
+                            if abs(dx) > 1e-6:
+                                FP[r].Move(pcbnew.VECTOR2I(int(round(dx * NM)), 0)); alignes.setdefault(r, []).append("x %+.3f sur %s.%s" % (dx, r2, p2.GetNumber()))
+                            fixe_x.add(r); fixe_x.add(r2); change = True
+print("passifs alignés :", alignes)
+
 # ---------------------------------------------------------------- 2. grille et obstacles
 bb = grp.GetBoundingBox()
 X0 = math.floor((mm(bb.GetLeft()) - 4) / G) * G; Y0 = math.floor((mm(bb.GetTop()) - 4) / G) * G
@@ -325,6 +363,8 @@ def sources(cu, L, broches):
             for c in cible(o[7], L, .125):
                 s[c] = 0.
         elif o[0] == "via":
+            if PAD_SEUL[0]:
+                continue
             if SEUL_VIA[0] is not None and math.hypot(o[3] - SEUL_VIA[0][0], o[4] - SEUL_VIA[0][1]) > 1e-6:
                 continue
             i, j = cel(o[3], o[4])
@@ -337,7 +377,7 @@ def sources(cu, L, broches):
                 for i, j in np.argwhere(m_ & L[0]):
                     s[(0, int(i), int(j))] = 0.
         else:
-            if SEUL_VIA[0] is not None or not lie_a(o, broches):
+            if SEUL_VIA[0] is not None or PAD_SEUL[0] or not lie_a(o, broches):
                 continue                 # broche de masse : seulement SON via, pas une autre piste du net
             D = dist(o, h=0)
             for l in o[2]:
@@ -347,6 +387,7 @@ def sources(cu, L, broches):
 
 
 EXCLU = set()
+PAD_SEUL = [False]     # raccord au centre d'une pastille déjà reliée, pas en T sur une piste
 SEUL_VIA = [None]      # raccord imposé à ce via (une via par broche de masse)
 IMPOSES = set()        # petits segments imposés par la position d'un via du concepteur (signalés à part)
 
@@ -769,6 +810,17 @@ else:
         for p in f.Pads():
             if court(p.GetNetname()) in ALIM:
                 alim.setdefault(court(p.GetNetname()), []).append(r + "." + p.GetNumber())
+    # broche de signal seule dans le groupe (elle part vers un autre bloc) : son via de sortie AVANT tout le reste,
+    # pour qu'aucune piste ne l'enferme (U4.2 PWM_consigne derrière l'arc 3V3_ISO, 2026-12-20)
+    seules = {}
+    for r, f in sorted(FP.items()):
+        for p in f.Pads():
+            n_ = court(p.GetNetname())
+            if n_ not in ALIM and not n_.startswith("unconnected") and n_:
+                seules.setdefault(n_, []).append(r + "." + p.GetNumber())
+    for n_, rs in sorted(seules.items()):
+        if len(rs) == 1 and not any(k == n_ for k, q in vias_grp):
+            via_regle(rs[0])
     for n in sorted(alim, key=lambda n: (n in MASSES, n)):
         vs_ = [q for k, q in vias_grp if k == n]
         if n in MASSES:
@@ -794,7 +846,9 @@ else:
             while autres:
                 r = min(autres, key=lambda r: min([d2(r, P2(pad_de(c).GetPosition())) for c in fait] or [0])); autres.remove(r)
                 if fait:
-                    relie(r, list(fait), (.4, .25))
+                    PAD_SEUL[0] = True; ok_ = relie(r, list(fait), (.4, .25)); PAD_SEUL[0] = False
+                    if not ok_:
+                        relie(r, list(fait), (.4, .25))
                 elif vs_:
                     SEUL_VIA[0] = min(vs_, key=lambda q: d2(r, q)); relie(r, [], (.4, .25)); SEUL_VIA[0] = None
                 fait.append(r)
