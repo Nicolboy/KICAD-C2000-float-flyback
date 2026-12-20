@@ -8,6 +8,8 @@ import pcbnew
 ENT, SOR = sys.argv[1], sys.argv[2]
 GROUPE = os.environ.get("GROUPE", "Défaut franc")
 ECART = float(os.environ.get("ECART_SILK", ".15"))       # entre le texte et ce qu'il borde
+TAILLE = float(os.environ.get("TAILLE_SILK", ".8"))
+EPAIS = float(os.environ.get("EPAIS_SILK", ".12"))
 b = pcbnew.LoadBoard(ENT)
 NM = 1e6; mm = pcbnew.ToMM
 grp = [x for x in b.Groups() if x.GetName() == GROUPE][0]
@@ -51,6 +53,8 @@ places = []
 for f in FP:
     ref = f.Reference()
     ref.SetVisible(True)
+    ref.SetTextSize(pcbnew.VECTOR2I(int(TAILLE * NM), int(TAILLE * NM)))     # 0,8 mm (choix du concepteur, 2026-12-21)
+    ref.SetTextThickness(int(EPAIS * NM))
     ref.SetTextAngle(pcbnew.EDA_ANGLE(0, pcbnew.DEGREES_T))      # horizontal sur la carte
     ref.SetKeepUpright(True)
     corps_f = boite(f.GetBoundingBox(False))                     # corps + pastilles, sans les textes

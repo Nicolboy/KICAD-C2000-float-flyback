@@ -91,9 +91,9 @@ Chaîne sur une copie : `place.py` (expérimental) → `df2.py` (alignement des 
 
 | Bloc | Résultat | Image |
 |---|---|---|
-| Défaut franc | 77,8 mm de signaux, 0 via de signal, identique au routage validé ; U23 sans place pour sa référence | `nuit-defaut-franc.png` |
+| Défaut franc | 77,8 mm de signaux, 0 via de signal, identique au routage validé ; références toutes placées | `nuit-defaut-franc.png` |
 | PCMC consigne | variante B (C5/C6 écartés), 0 échec, isolement 4 mm respecté | `nuit-pcmc-consigne.png` |
-| PCMC comparateur | 0 échec, DRC inchangé, mais 71,6 mm de pistes contre 53,0 mm pour le routage actuel ; C11 et R20 sans place | `nuit-pcmc-comparateur.png`, `-avant.png` |
+| PCMC comparateur | 0 échec, DRC inchangé, mais 71,6 mm de pistes contre 53,0 mm pour le routage actuel  | `nuit-pcmc-comparateur.png`, `-avant.png` |
 
 - **Déterminisme** : KiCad rend les éléments d'un groupe dans un ordre qui change à chaque lancement ;
   ARM sortait à 25,7 ou 30,7 mm. Tout passe désormais par `ITEMS()`, trié.
@@ -105,4 +105,5 @@ Chaîne sur une copie : `place.py` (expérimental) → `df2.py` (alignement des 
   concepteur** sur PCMC consigne (234 mm² contre 167, R4 éloigné) : il n'est pas utilisé, il reste à apprendre
   des placements corrigés (`nuit-pcmc-consigne-placement-auto.png`).
 - **Références** : horizontales, gauche/droite puis dessus/dessous, glissement jusqu'à 2 mm, puis les coins.
-  Les textes actuels (~3 × 1,7 mm) ne tiennent pas partout sur les blocs denses : taille à décider.
+  Taille 0,8 mm, épaisseur 0,12 mm (choix du concepteur, 2026-12-21) : toutes les références trouvent leur
+  place sur les trois blocs (à 1 mm et plus, trois restaient sans place).
