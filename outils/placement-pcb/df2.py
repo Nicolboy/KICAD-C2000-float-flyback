@@ -695,9 +695,62 @@ def libre_piste(net, a, c, w):
 
 
 
+def via_regle(r, larg=(.4, .25)):
+    """Règles de placement d'un via d'alimentation (demandées le 2026-12-20) :
+    V1  un via par broche de masse, et un par condensateur de rail ; piste depuis le CENTRE de la pastille ;
+    V2  dans l'axe long de la pastille, vers l'extérieur du composant ; à défaut l'axe court, puis à 45° ;
+    V3  au plus près : couronne du via contre le bord de la pastille (centre à 0,3 mm au-delà), dans l'axe exact
+        de la pastille (le via prend le décalage de la pastille par rapport à la grille) ;
+    V4  isolement des autres nets (0,2 mm, 4 mm entre commande et puissance) ; jamais sous un boîtier ni entre
+        les pastilles d'un composant ;
+    V5  à 0,9 mm au moins du centre des broches des autres nets : leur sortie reste libre."""
+    global OBS
+    OBS = obstacles()
+    p = pad_de(r); f = p.GetParentFootprint(); net = p.GetNet(); nom = court(net.GetNetname())
+    P = P2(p.GetPosition()); bb = p.GetBoundingBox(); hw, hh = mm(bb.GetWidth()) / 2, mm(bb.GetHeight()) / 2
+    pads_f = list(f.Pads())
+    fx0 = min(mm(q.GetBoundingBox().GetLeft()) for q in pads_f); fx1 = max(mm(q.GetBoundingBox().GetRight()) for q in pads_f)
+    fy0 = min(mm(q.GetBoundingBox().GetTop()) for q in pads_f); fy1 = max(mm(q.GetBoundingBox().GetBottom()) for q in pads_f)
+    cfx, cfy = (fx0 + fx1) / 2, (fy0 + fy1) / 2
+    gb = grp.GetBoundingBox(); gcx, gcy = mm(gb.GetCenter().x), mm(gb.GetCenter().y)
+    def sens(v, c, g):
+        s_ = (v > c + 1e-6) - (v < c - 1e-6)
+        return [s_] if s_ else ([1, -1] if v >= g else [-1, 1])        # à égalité : loin du centre du groupe
+    long_h = hw >= hh
+    dirs = []
+    for axe_h in ((True, False) if long_h else (False, True)):          # V2 : axe long d'abord
+        for s_ in (sens(P[0], cfx, gcx) if axe_h else sens(P[1], cfy, gcy)):
+            dirs.append(((s_, 0) if axe_h else (0, s_), hw if axe_h else hh))
+    for sx_ in sens(P[0], cfx, gcx):
+        for sy_ in sens(P[1], cfy, gcy):
+            dirs.append(((sx_, sy_), None))
+    autres = [P2(q.GetPosition()) for g_ in FP.values() for q in g_.Pads() if q.GetNetCode() != net.GetNetCode()
+              and not court(q.GetNetname()).startswith("unconnected")]
+    for d, demi in dirs:
+        n_ = math.hypot(*d)
+        k0 = ((demi if demi is not None else math.hypot(hw, hh)) + .3)        # V3 : couronne contre la pastille
+        k = math.ceil(k0 / G - 1e-9) * G
+        while k <= k0 + 2.0:
+            q = (round(P[0] + d[0] * k / (1 if n_ == 1 else 1), 4), round(P[1] + d[1] * k, 4))
+            k += G
+            if fx0 < q[0] < fx1 and fy0 < q[1] < fy1:
+                continue                                                       # V4 : pas sous le composant
+            if any(math.hypot(q[0] - a[0], q[1] - a[1]) < .9 for a in autres):
+                continue                                                       # V5
+            if not libre_via(nom, q):
+                continue                                                       # V4 : isolement
+            for w in larg:
+                if libre_piste(nom, P, q, w):
+                    piste(net, P, q, w, 0); via(net, q)
+                    journal.append("%s : via en (%.2f, %.2f), %s" % (r, q[0], q[1], "axe long" if d in [x[0] for x in dirs[:2]] else "repli"))
+                    return True
+    journal.append("ÉCHEC via %s : aucune place conforme aux règles V1-V5" % r)
+    return False
+
+
 if REPRISE:
     pass
-elif not GARDE_VIAS:
+elif not GARDE_VIAS and GROUPE == "Défaut franc":
     for ic, cap in (("U24.8", "C27.1"), ("U24.7", "U24.8"), ("U23.8", "C26.1"), ("U23.7", "U23.8"), ("U21.8", "C25.1"), ("U25.5", "C29.1")):
         meme_ci = ic.split(".")[0] == cap.split(".")[0]
         # pont entre deux broches voisines d'un même CI : largeur signal (0,25 mm, la pastille fait 0,35 mm),
@@ -722,7 +775,7 @@ else:
             libres = list(vs_)
             for r in sorted(alim[n], key=lambda r: min([d2(r, q) for q in libres] or [1e9])):
                 if not libres:
-                    via_sortie(r); continue
+                    via_regle(r) or via_sortie(r); continue
                 q = min(libres, key=lambda q: d2(r, q)); libres.remove(q)
                 ok = raccord_direct(r, q)
                 if not ok:
@@ -735,7 +788,7 @@ else:
                 if vs_:
                     SEUL_VIA[0] = min(vs_, key=lambda q: d2(c_, q)); relie(c_, [], (.4, .25)); SEUL_VIA[0] = None
                 else:
-                    via_sortie(c_)
+                    via_regle(c_) or via_sortie(c_)
                 fait.append(c_)
             autres = [r for r in alim[n] if r not in caps]
             while autres:

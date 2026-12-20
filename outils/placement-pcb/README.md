@@ -72,3 +72,14 @@ GROUPE="PCMC consigne" GARDE_VIAS=1 PAS=.05 df2.py entree sortie 0
 
 Premier essai sur « PCMC consigne » (`pcmc-consigne-routeur.png`) : tous les signaux sans via ; R4.2 non relié
 (pastille à 0,025 mm de l'axe de son via) ; deux coudes de 0,28 mm vers les vias de U4.4 et U4.5 (0,18 mm hors axe).
+
+### Placement des vias d'alimentation (`via_regle`, sans `GARDE_VIAS`)
+
+- **V1** un via par broche de masse, un par condensateur de rail ; piste depuis le centre de la pastille ;
+- **V2** dans l'axe long de la pastille, vers l'extérieur du composant (à égalité : loin du centre du groupe) ;
+  à défaut l'axe court, puis 45° ;
+- **V3** au plus près : couronne contre le bord de la pastille, dans l'axe exact de la pastille ;
+- **V4** isolement des autres nets (0,2 mm ; 4 mm commande/puissance), jamais sous un composant ;
+- **V5** à 0,9 mm au moins du centre des broches des autres nets.
+
+`GROUPE="PCMC consigne" PAS=.05 df2.py entree sortie 0` : 13 vias posés, tous dans l'axe long, routage sans échec ni défaut.
