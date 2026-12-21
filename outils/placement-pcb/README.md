@@ -107,3 +107,52 @@ Chaîne sur une copie : `place.py` (expérimental) → `df2.py` (alignement des 
 - **Références** : horizontales, gauche/droite puis dessus/dessous, glissement jusqu'à 2 mm, puis les coins.
   Taille 0,8 mm, épaisseur 0,12 mm (choix du concepteur, 2026-12-21) : toutes les références trouvent leur
   place sur les trois blocs (à 1 mm et plus, trois restaient sans place).
+
+## Bloc fonctionnel posé de zéro (`place_bloc.py`, 2026-12-21)
+
+Méthode du concepteur : le CI central d'abord, les autres CI autour, le découplage contre les broches
+d'alimentation, les passifs et protections autour, le tout compact (rectangle ou carré) ; deux passifs d'un même
+net de part et d'autre de ce net ; chaque liaison vers un autre bloc reçoit son via.
+
+`place_bloc.py` traduit chaque règle en un terme de coût et cherche le placement par recuit simulé (grille 0,25 mm
+relative au CI central, rotations 0/90/180/270), suivi d'une descente déterministe :
+
+| Règle | Terme |
+|---|---|
+| B1 CI central = le plus relié dans le bloc (ici U2) ; il ne bouge pas | — |
+| B2 découplage contre la broche de rail, masse vers l'extérieur | distance pastille-broche ×3 |
+| B3 passif dans l'axe de sa broche | écart perpendiculaire |
+| B4 compact, plutôt carré | périmètre + écart largeur/hauteur |
+| B5 passifs d'un même net de part et d'autre | même direction depuis le nœud pénalisée |
+| B6 place libre pour chaque via (masse, découplage, sortie) | via bloqué |
+| B7 liaisons droites et sans croisement | composante oblique, croisements |
+| B8 place pour la référence sérigraphiée | aucune des 4 places libre |
+| B9 chemin libre : un trajet en L qui ne passe sur aucune pastille d'un autre net | liaison bloquée |
+| B10 deux broches de CI face à face calées exactement dans l'axe | (après le recuit) |
+
+Les pastilles sont mises sur la grille de routage (0,05 mm) par le placeur ; le routeur se lance alors avec
+`RECALE=0`, sinon son propre recalage défait le calage B10. `VIAS_SORTIE=1` donne un via à toute liaison vers un
+autre bloc. L'alignement des passifs du routeur refuse désormais un déplacement qui pose un corps sur un autre
+(R16 et R17 se chevauchaient).
+
+Le coût d'une graine varie beaucoup (90 à 113) : il faut en lancer plusieurs, 4 en parallèle prennent 2 min.
+
+```
+GRAINE=6 ITER=50000 GROUPE="PCMC comparateur et rampe" python place_bloc.py entree.kicad_pcb place.kicad_pcb
+RECALE=0 VIAS_SORTIE=1 PAS=.05 GROUPE="..." python df2.py place.kicad_pcb route.kicad_pcb
+GROUPE="..." python etiquettes.py route.kicad_pcb final.kicad_pcb
+```
+
+Résultat sur PCMC comparateur et rampe (`zero-pcmc-comparateur.png`, à comparer à `-avant.png`) :
+
+| | placement du concepteur, routé par df2 | placé de zéro, routé par df2 |
+|---|---|---|
+| encombrement | 29,9 × 17,1 = 512 mm² | 15,9 × 19,2 = 305 mm² |
+| signaux | 48,9 mm | 38,5 mm |
+| pistes en tout | 71,6 mm | 62,3 mm |
+| vias | 14 | 20 (dont 6 de sortie vers les autres blocs) |
+| échecs / défauts | 0 / 0 | 0 / 0 |
+| DRC | — | 6 vias de sortie en l'air (attendu), rien d'autre |
+
+Reste à reprendre : le nœud V_RAMPE (4 passifs) entre en biais dans les pastilles de C17, R20 et R16 ; la
+référence de R16 n'a pas de place ; le placement n'a pas encore été jugé par le concepteur.

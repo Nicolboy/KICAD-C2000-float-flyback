@@ -21,6 +21,7 @@ V = lambda x, y: pcbnew.VECTOR2I(int(round(float(x) * NM)), int(round(float(y) *
 court = lambda n: n.split("/")[-1]
 GROUPE = os.environ.get("GROUPE", "Défaut franc")
 GARDE_VIAS = os.environ.get("GARDE_VIAS") == "1"
+VIAS_SORTIE = os.environ.get("VIAS_SORTIE") == "1"   # toute liaison vers un autre bloc reçoit son via (bloc posé de zéro)
 REPRISE = os.environ.get("REPRISE") == "1"           # finition seule d'un routage existant (rien n'est retiré ni rerouté)     # vias posés par le concepteur : on les garde et on s'y raccorde
 ALIM = {"GND", "RAIL_3V3_PRI", "GND_CTRL", "3V3_ISO"}
 MASSES = {"GND", "GND_CTRL"}
@@ -94,6 +95,23 @@ ALIGNE = float(os.environ.get("ALIGNE", "0" if GROUPE == "Défaut franc" else ".
 PASSIFS = {r for r, f in FP.items() if len(list(f.Pads())) == 2}
 fixe_x |= set(FP) - PASSIFS; fixe_y |= set(FP) - PASSIFS
 alignes = {}
+def _recouvre(r):
+    """surface de corps du passif r posée sur les autres composants du groupe"""
+    a = FP[r].GetBoundingBox(False); s = 0.
+    for r2, f2 in FP.items():
+        if r2 != r:
+            c = f2.GetBoundingBox(False)
+            w = min(a.GetRight(), c.GetRight()) - max(a.GetLeft(), c.GetLeft())
+            h = min(a.GetBottom(), c.GetBottom()) - max(a.GetTop(), c.GetTop())
+            if w > 0 and h > 0:
+                s += mm(w) * mm(h)
+    return s
+def bouge_sur(r, dx, dy):
+    """aligne r seulement s'il ne vient pas se poser sur un autre composant (R16/R17, 2026-12-21)"""
+    av = _recouvre(r); FP[r].Move(pcbnew.VECTOR2I(int(round(dx * NM)), int(round(dy * NM))))
+    if _recouvre(r) > av + 1e-6:
+        FP[r].Move(pcbnew.VECTOR2I(-int(round(dx * NM)), -int(round(dy * NM)))); return False
+    return True
 for phase in ((0, 1) if ALIGNE > 0 else ()):
     change = True
     while change:
@@ -113,11 +131,15 @@ for phase in ((0, 1) if ALIGNE > 0 else ()):
                         horiz = abs(dx) > abs(dy)
                         if horiz and r not in fixe_y and abs(dy) <= ALIGNE and (r2 in fixe_y or (phase and r not in alignes)):
                             if abs(dy) > 1e-6:
-                                FP[r].Move(pcbnew.VECTOR2I(0, int(round(dy * NM)))); alignes.setdefault(r, []).append("y %+.3f sur %s.%s" % (dy, r2, p2.GetNumber()))
+                                if not bouge_sur(r, 0, dy):
+                                    continue
+                                alignes.setdefault(r, []).append("y %+.3f sur %s.%s" % (dy, r2, p2.GetNumber()))
                             fixe_y.add(r); fixe_y.add(r2); change = True
                         elif not horiz and r not in fixe_x and abs(dx) <= ALIGNE and (r2 in fixe_x or (phase and r not in alignes)):
                             if abs(dx) > 1e-6:
-                                FP[r].Move(pcbnew.VECTOR2I(int(round(dx * NM)), 0)); alignes.setdefault(r, []).append("x %+.3f sur %s.%s" % (dx, r2, p2.GetNumber()))
+                                if not bouge_sur(r, dx, 0):
+                                    continue
+                                alignes.setdefault(r, []).append("x %+.3f sur %s.%s" % (dx, r2, p2.GetNumber()))
                             fixe_x.add(r); fixe_x.add(r2); change = True
 print("passifs alignés :", alignes)
 
@@ -846,7 +868,7 @@ else:
             return a_ == c_ and a_ != court(p_.GetNetname()) and a_ not in MASSES
         return False
     for n_, rs in sorted(seules.items()):
-        if len(rs) == 1 and not any(k == n_ for k, q in vias_grp) and enfermee(rs[0]):
+        if len(rs) == 1 and not any(k == n_ for k, q in vias_grp) and (VIAS_SORTIE or enfermee(rs[0])):
             via_regle(rs[0])
     for n in sorted(alim, key=lambda n: (n in MASSES, n)):
         vs_ = [q for k, q in vias_grp if k == n]
