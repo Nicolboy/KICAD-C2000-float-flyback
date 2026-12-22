@@ -296,11 +296,20 @@ MOB = [i for i in range(N) if i != C0]
 LIES = {i: sorted({j for k, p in enumerate(GEO[i][0][1]) if p[1] in NETS and p[1] not in MASSES
                    for j, _ in NETS[p[1]] if j != i}) for i in range(N)}
 
-if os.environ.get("MESURE") == "1":                 # coût du placement existant, sans rien déplacer
+# RETOUCHE : on part du placement du concepteur, seuls les composants de MOBILES bougent, de DMAX mm au plus
+# (rotations comprises) ; les vias du bloc suivent leur pastille, rotation comprise
+MOBILES = [x for x in os.environ.get("MOBILES", "").split(",") if x]
+DMAX = float(os.environ.get("DMAX", "1.5"))
+if os.environ.get("MESURE") == "1" or MOBILES:      # coût du placement existant, sans rien déplacer
     for i, f in enumerate(FPS):
         X[i], Y[i] = mm(f.GetPosition().x), mm(f.GetPosition().y)
         R[i] = [0, 90, 180, 270].index(int(round(f.GetOrientationDegrees())) % 360)
-    ITER = 0
+    if MOBILES:
+        MOB = [REF.index(r) for r in MOBILES]
+        XI, YI, RI = list(X), list(Y), list(R)
+    else:
+        ITER = 0
+hors_retouche = lambda i: MOBILES and (abs(X[i] - XI[i]) > DMAX + 1e-9 or abs(Y[i] - YI[i]) > DMAX + 1e-9)
 T0, T1 = 4., .02
 c_act = cout(X, Y, R, 5.)
 best = None
@@ -312,11 +321,13 @@ for it in range(ITER):
         c_act = cout(X, Y, R, w_ov)
     sauv = (list(X), list(Y), list(R))
     u = random.random(); i = random.choice(MOB)
-    amp = max(1, int(round(8 * (1 - fr))))
+    amp = max(1, int(round((4 if MOBILES else 8) * (1 - fr))))
     if u < .5:
         X[i] += PAS * random.randint(-amp, amp); Y[i] += PAS * random.randint(-amp, amp)
     elif u < .7:
         R[i] = random.randrange(4)
+    elif MOBILES:
+        pass
     elif u < .85:
         j = random.choice(MOB)
         if j != i and EST_CI[j] == EST_CI[i]:
@@ -325,6 +336,8 @@ for it in range(ITER):
         if LIES[i]:
             j = random.choice(LIES[i])
             X[i] = X[j] + g(random.uniform(-4, 4)); Y[i] = Y[j] + g(random.uniform(-4, 4))
+    if hors_retouche(i):
+        X, Y, R = sauv; continue
     c_n = cout(X, Y, R, w_ov)
     if c_n <= c_act or random.random() < math.exp(-(c_n - c_act) / T):
         c_act = c_n
@@ -343,7 +356,7 @@ for tour in range(0 if os.environ.get("MESURE") == "1" else 30):
             X[i] += dx; Y[i] += dy
             if rr is not None:
                 R[i] = rr
-            c_n = cout(X, Y, R, W_FIN)
+            c_n = cout(X, Y, R, W_FIN) if not hors_retouche(i) else 1e18
             if c_n < c_act - 1e-6:
                 c_act = c_n; mieux = True
             else:
@@ -371,7 +384,8 @@ def sur_grille(i):
                 best_ = (cle, dx, dy)
     X[i] = (int(round(X[i] * NM)) + best_[1]) / NM; Y[i] = (int(round(Y[i] * NM)) + best_[2]) / NM
 for i in range(N):
-    sur_grille(i)
+    if not MOBILES or i in MOB:
+        sur_grille(i)
 # B10 calage fin des CI : deux broches de CI d'un même net qui se font face (axes parallèles, moins de 0,3 mm
 # de décalage) sont mises exactement dans l'axe ; c'est le CI le plus loin du central qui glisse
 cales = []
@@ -401,6 +415,25 @@ tot, D, ov = cout(X, Y, R, W_FIN, True)
 for i, f in enumerate(FPS):
     f.SetOrientationDegrees([0, 90, 180, 270][R[i]])
     f.SetPosition(pcbnew.VECTOR2I(int(round(X[i] * NM)), int(round(Y[i] * NM))))
+if MOBILES:                                          # vias du bloc : suivent leur pastille, rotation comprise
+    suivis = []
+    for v in [x.Cast() for x in grp.GetItems() if x.Type() == pcbnew.PCB_VIA_T]:
+        c_ = [(abs(p.GetPosition().x - v.GetPosition().x) + abs(p.GetPosition().y - v.GetPosition().y), f, p.GetNumber())
+              for f in FPS for p in f.Pads() if p.GetNetCode() == v.GetNetCode()]
+        if c_:
+            _, f, n_ = min(c_, key=lambda t: t[0])
+            p = [q for q in f.Pads() if q.GetNumber() == n_][0]
+            suivis.append((v, FPS.index(f), n_, v.GetPosition().x - p.GetPosition().x, v.GetPosition().y - p.GetPosition().y,
+                           f.GetOrientationDegrees()))
+for i, f in enumerate(FPS):
+    f.SetOrientationDegrees([0, 90, 180, 270][R[i]])
+    f.SetPosition(pcbnew.VECTOR2I(int(round(X[i] * NM)), int(round(Y[i] * NM))))
+if MOBILES:
+    for v, i, n_, ox, oy, r0 in suivis:
+        p = [q for q in FPS[i].Pads() if q.GetNumber() == n_][0]
+        a = math.radians(-(FPS[i].GetOrientationDegrees() - r0))      # KiCad : y vers le bas
+        rx, ry = ox * math.cos(a) - oy * math.sin(a), ox * math.sin(a) + oy * math.cos(a)
+        v.SetPosition(pcbnew.VECTOR2I(int(round((p.GetPosition().x + rx) / GN)) * GN, int(round((p.GetPosition().y + ry) / GN)) * GN))
 pcbnew.SaveBoard(SOR, b, True)
 print(json.dumps({"graine": GRAINE, "central": REF[C0], "cout": round(tot, 2), "cales": cales, "chevauchement_mm2": round(ov, 4),
                   "detail": {k: round(v, 2) for k, v in D.items()}}, ensure_ascii=False))

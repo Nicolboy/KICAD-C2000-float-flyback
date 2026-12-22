@@ -54,6 +54,16 @@ for i in [i.Cast() for i in ITEMS()]:
     if i.GetClass() == "PCB_TRACK" or (i.GetClass() == "PCB_VIA" and not GARDE_VIAS):
         grp.RemoveItem(i); b.Delete(i)
 
+# vias du concepteur gardés : chacun suivra la pastille la plus proche de son net (relevée avant le recalage)
+VIA_PAD = []
+if GARDE_VIAS:
+    for v in [i.Cast() for i in ITEMS() if i.GetClass() == "PCB_VIA"]:
+        cand_ = [(abs(p.GetPosition().x - v.GetPosition().x) + abs(p.GetPosition().y - v.GetPosition().y), r_, p.GetNumber())
+                 for r_, f_ in FP.items() for p in f_.Pads() if p.GetNetCode() == v.GetNetCode()]
+        if cand_:
+            _, r_, n_ = min(cand_)
+            VIA_PAD.append((v, r_, n_))
+
 # ---------------------------------------------------------------- 1. composants sur la grille
 surg = lambda v: v % GN == 0
 deplaces = {}
@@ -83,6 +93,22 @@ for r, f in sorted(FP.items()):
     if hors:
         print("  %s : pastilles hors grille %s" % (r, hors))
 print("composants décalés (mm) :", deplaces)
+
+# vias du concepteur : décalés comme leur composant, puis calés dans l'axe de leur pastille (écart <= 0,06 mm)
+# et sur la grille ; sans cela le routeur ne trouve aucune case de départ sur un via à 0,025 (PCMC comparateur, 21/12)
+vias_cales = {}
+for v, r_, n_ in VIA_PAD:
+    p = [q for q in FP[r_].Pads() if q.GetNumber() == n_][0]
+    ddx, ddy = (int(round(d * NM)) for d in deplaces.get(r_, (0, 0)))
+    x, y = v.GetPosition().x + ddx, v.GetPosition().y + ddy
+    px, py = p.GetPosition().x, p.GetPosition().y
+    x = px if abs(x - px) <= .06 * NM else int(round(x / GN)) * GN
+    y = py if abs(y - py) <= .06 * NM else int(round(y / GN)) * GN
+    if (x, y) != (v.GetPosition().x, v.GetPosition().y):
+        vias_cales["%s.%s" % (r_, n_)] = (round((x - v.GetPosition().x) / NM, 4), round((y - v.GetPosition().y) / NM, 4))
+        v.SetPosition(pcbnew.VECTOR2I(x, y))
+if vias_cales:
+    print("vias du concepteur calés (mm) :", vias_cales)
 
 # ---------------------------------------------------------------- 1 bis. passifs alignés sur les broches qu'ils relient
 # (décalage imposé d'abord : DEPLACE="C5:-0.75,0;C6:0.5,0")

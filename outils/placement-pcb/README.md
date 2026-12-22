@@ -156,3 +156,31 @@ Résultat sur PCMC comparateur et rampe (`zero-pcmc-comparateur.png`, à compare
 
 Reste à reprendre : le nœud V_RAMPE (4 passifs) entre en biais dans les pastilles de C17, R20 et R16 ; la
 référence de R16 n'a pas de place ; le placement n'a pas encore été jugé par le concepteur.
+
+## Placement optimisé d'un bloc (`optimise_bloc.py`, 2026-12-22)
+
+Même but que `place_bloc.py`, en beaucoup plus rapide : le recuit est en C# (`optimise_bloc.cs`), compilé au premier
+lancement avec le `csc.exe` livré avec Windows. Tous les composants bougent et tournent, le CI central compris.
+
+```
+GROUPE="PCMC comparateur et rampe" python optimise_bloc.py copie.kicad_pcb opt     # opt0 (le meilleur), opt1, opt2
+GROUPE="..." GARDE_VIAS=1 VIAS_SORTIE=1 PAS=.05 python df2.py opt0.kicad_pcb route.kicad_pcb
+GROUPE="..." python etiquettes.py route.kicad_pcb final.kicad_pcb
+```
+
+- **Coût** : longueur des liaisons à 45°, croisements et isolement entre pistes, pastilles et vias, place de chaque via,
+  découplage contre son CI, aire, sorties au bord, place des références, coudes.
+- **Déduit de la carte** : découplages (condensateur le plus proche de chaque CI), signaux, sorties, sous-blocs.
+- **Reproductible** : même entrée et mêmes réglages, même résultat. 8 essais de 200 000 itérations : 85 s sur 8 fils.
+- **Refus** : bloc sur deux faces ou à plusieurs masses. L'isolement commande/puissance n'est **pas** traité.
+- **Non pris en compte** : les blocs voisins (simple avertissement s'il y a chevauchement) et la CEM.
+
+Sur PCMC comparateur et rampe, placement retenu et appliqué à la carte de travail
+(`optimise-pcmc-comparateur-0-nettoye.png`, pistes redressées à la main) : **54,5 mm** de pistes et **179 mm²**, contre
+99,7 mm et 215 mm² pour le placement du concepteur routé par `df2.py` (`concepteur-pcmc-comparateur-route.png`).
+Essayé aussi sur Défaut franc : le coût baisse (289 -> 197), mais 13 conflits restent estimés ; ce placement n'a pas été routé.
+
+Autres ajouts :
+- `aligne_bloc.py` : petits glissements d'un placement fait à la main, pour mettre les pastilles d'un même net dans l'axe ;
+- `place_bloc.py` : `MOBILES="U2,C2" DMAX=1.5` ne déplace que ces composants, de 1,5 mm au plus ;
+- `df2.py` : avec `GARDE_VIAS=1`, les vias suivent leur pastille lors du recalage et se calent dans son axe.
