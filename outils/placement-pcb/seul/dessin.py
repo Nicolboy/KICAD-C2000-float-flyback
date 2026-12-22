@@ -8,7 +8,7 @@ for l in open(sys.argv[1],encoding="utf-8"):
     elif t[0]=="pad": PADS.append((cur,t[1],t[2],*map(float,t[3:7])))
 C={"GND":"#6b7280","RAIL_3V3_PRI":"#e0663c","SOMME_REG":"#3ddc84","I_CONSIGNE":"#4aa8ff","V_RAMPE":"#f2c14e","RAMPE_RAZ":"#ff5d73","REG_TRIP":"#c07bff","PWM_PRI_OUT":"#ff9f43","~{PRE_REG}":"#7fd1c7"}
 col=lambda n:C.get(n,"#a9b4c4"); A=[a.split("=",1) for a in sys.argv[3:]]
-fig,ax=plt.subplots(1,len(A),figsize=(11*len(A),10),squeeze=False,facecolor="#14171c")
+fig,ax=plt.subplots(1,len(A),figsize=(float(__import__('os').environ.get('LARGE','11'))*len(A),10),squeeze=False,facecolor="#14171c")
 for x,(titre,f) in zip(ax[0],A):
     x.set_facecolor("#14171c"); L=[l.split() for l in open(f,encoding="utf-8")]
     for t in L:

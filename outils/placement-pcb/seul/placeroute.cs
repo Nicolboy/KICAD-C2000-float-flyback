@@ -11,12 +11,12 @@ class Net { public string name; public double w = 1, width = .25; public char ro
 struct Obj { public double ax, ay, bx, by, r; public bool rect; public int net; public int kind; }   // kind 0 pastille, 1 piste, 2 via
 class Place { public double[] x, y; public int[] r; public Place Copy() { return new Place { x = (double[])x.Clone(), y = (double[])y.Clone(), r = (int[])r.Clone() }; } }
 class Poly { public int net; public double width; public List<double[]> p; }
-class Layout { public List<Poly> tracks = new List<Poly>(); public List<double[]> vias = new List<double[]>(); public List<double[]> labels = new List<double[]>(); public double J; public string info; public int fail; }
+class Layout { public List<Poly> tracks = new List<Poly>(); public List<double[]> vias = new List<double[]>(); public List<double[]> labels = new List<double[]>(); public double J; public string info; public int fail; public double sort; }
 
 static class M {
   public static List<Part> parts = new List<Part>(); public static List<Pad> pads = new List<Pad>(); public static List<Net> nets = new List<Net>();
   public static List<double[]> supply = new List<double[]>(), loops = new List<double[]>(); public static List<int> viaPads = new List<int>(), exitPads = new List<int>(); public static List<int[]> exitNets = new List<int[]>();
-  public static List<int> sigs = new List<int>(); public static double wArea = .12, CLR = .2, VR = .3, MASK = .1;
+  public static List<int> sigs = new List<int>(); public static double wArea = .12, GAP = .3, wSort = 2, CLR = .2, VR = .3, MASK = .1;
   static double D(string s) { return double.Parse(s, CultureInfo.InvariantCulture); }
   public static int PadId(string q) { int k = q.LastIndexOf('.'); int f = parts.FindIndex(p => p.name == q.Substring(0, k)); return parts[f].pads.First(i => pads[i].num == q.Substring(k + 1)); }
   public static void Load(string f) {
@@ -28,7 +28,7 @@ static class M {
       case "supply": supply.Add(new[] { PadId(t[1]), PadId(t[2]), PadId(t[3]), PadId(t[4]), D(t[5]) }); break;
       case "loop": loops.Add(new[] { PadId(t[1]), PadId(t[2]), D(t[3]) }); break;
       case "via": viaPads.Add(PadId(t[1])); break;
-      case "area": wArea = D(t[1]); break; } }
+      case "area": wArea = D(t[1]); break; case "ecart": GAP = D(t[1]); break; } }
     for (int n = 0; n < nets.Count; n++) { if (nets[n].plane) continue; if (nets[n].pads.Count > 1) sigs.Add(n); if (nets[n].exit) { if (nets[n].pads.Count == 1) viaPads.Add(nets[n].pads[0]); else exitNets.Add(new[] { n }); exitPads.AddRange(nets[n].pads.Count == 1 ? nets[n].pads : new List<int>()); } }
   }
 }
@@ -58,7 +58,7 @@ class Worker {
   int Tree(List<int> q) { // arbre minimal : couples (a,b) dans link
     int m = q.Count, k = 0; uint inn = 1; for (int c = 1; c < m; c++) { double best = 1e9; int bi = 0, bj = 0; for (int i = 0; i < m; i++) if ((inn >> i & 1) != 0) for (int j = 0; j < m; j++) if ((inn >> j & 1) == 0) { double d = PO(q[i], q[j]); if (d < best) { best = d; bi = i; bj = j; } } inn |= 1u << bj; link[k++] = q[bj]; link[k++] = q[bi]; } return k / 2; }
   public double Fast(Place s) {
-    Geo(s); ns = 0; double J = 40 * Overlap(.04) + 1.0 * Loops(); double W = X1 - X0, H = Y1 - Y0; J += M.wArea * W * H + 3 * Math.Max(0, Math.Max(W / H, H / W) - 1.3);
+    Geo(s); ns = 0; double J = 40 * Overlap(M.GAP) + 1.0 * Loops(); double W = X1 - X0, H = Y1 - Y0; J += M.wArea * W * H + 3 * Math.Max(0, Math.Max(W / H, H / W) - 1.3);
     foreach (var u in M.supply) Band((int)u[0], (int)u[1]);
     foreach (int n in M.sigs) { int k = Tree(M.nets[n].pads); for (int i = 0; i < k; i++) { int a = link[2 * i], b = link[2 * i + 1]; Band(a, b); J += M.nets[n].w * PO(a, b); double dx = Math.Abs(px[a] - px[b]), dy = Math.Abs(py[a] - py[b]); if (dx > .01 && dy > .01 && Math.Abs(dx - dy) > .01) J += .3; } }
     double bad = 0;
@@ -70,7 +70,8 @@ class Worker {
         if (M.parts[f].pads.Count == 2 && vx > c0[f] + .45 && vx < c2[f] - .45 && vy > c1[f] + .45 && vy < c3[f] - .45) continue;
         for (int i = 0; i < NP && c < best; i++) if (i != p && Math.Abs(vx - px[i]) < hx[i] + (M.pads[i].net == M.pads[p].net ? .4 : .5) && Math.Abs(vy - py[i]) < hy[i] + (M.pads[i].net == M.pads[p].net ? .4 : .5)) c += 5;
         if (c < best) best = c; } J += best; }
-    foreach (int p in M.exitPads) J += .15 * Math.Min(Math.Min(px[p] - X0, X1 - px[p]), Math.Min(py[p] - Y0, Y1 - py[p]));
+    foreach (var n in M.nets) if (n.exit) { double m = 9; foreach (int p in n.pads) m = Math.Min(m, Math.Min(Math.Min(px[p] - hx[p] - X0, X1 - px[p] - hx[p]), Math.Min(py[p] - hy[p] - Y0, Y1 - py[p] - hy[p]))); J += 2 * m; }
+    foreach (int p in M.exitPads) J += .05 * Math.Min(Math.Min(px[p] - X0, X1 - px[p]), Math.Min(py[p] - Y0, Y1 - py[p]));
     for (int n = 0; n < M.nets.Count; n++) if (M.nets[n].role == 'V') foreach (int v in M.nets[n].pads) for (int p = 0; p < NP; p++) if (M.nets[M.pads[p].net].role == 'A' && M.pads[p].part != M.pads[v].part) { double a = Math.Max(0, Math.Abs(px[p] - px[v]) - hx[p] - hx[v]), b = Math.Max(0, Math.Abs(py[p] - py[v]) - hy[p] - hy[v]); double d2 = a * a + b * b; if (d2 < 2.25) J += .8 * (1 - d2 / 2.25); }
     return J; }
 
@@ -122,9 +123,11 @@ class Worker {
   static double Hx(int i, int j, int x0, int y0, int x1, int y1) { return Oct(i < x0 ? x0 - i : i > x1 ? i - x1 : 0, j < y0 ? y0 - j : j > y1 ? j - y1 : 0) * G * .999; }
   void AddPoly(Poly t) { for (int k = 0; k + 1 < t.p.Count; k++) objs.Add(new Obj { ax = t.p[k][0], ay = t.p[k][1], bx = t.p[k + 1][0], by = t.p[k + 1][1], r = t.width / 2, net = t.net, kind = 1 }); }
   static double Len(Poly t) { double l = 0; for (int k = 0; k + 1 < t.p.Count; k++) l += Math.Sqrt((t.p[k + 1][0] - t.p[k][0]) * (t.p[k + 1][0] - t.p[k][0]) + (t.p[k + 1][1] - t.p[k][1]) * (t.p[k + 1][1] - t.p[k][1])); return l; }
-  bool Via(int p, Layout L, double[] want) { int net = M.pads[p].net, f = M.pads[p].part; double best = 1e9, bx = 0, by = 0; double w = M.nets[net].plane ? .4 : .25;
-    for (int d = 0; d < 8; d++) for (int e = 0; e < 4; e++) { double ux = DX[d], uy = DY[d], t; double cl = M.VR + M.MASK; if ((d & 1) == 0) t = (d == 0 || d == 4 ? hx[p] : hy[p]) + cl; else { double lo = Math.Min(hx[p], hy[p]), a = hx[p], b = hy[p]; t = lo + cl; double lo2 = Math.Max(0, t - a), lo3 = Math.Max(0, t - b); while (Math.Sqrt(lo2 * lo2 + lo3 * lo3) < cl) { t += .02; lo2 = Math.Max(0, t - a); lo3 = Math.Max(0, t - b); } } t += e * .25;
-        double vx = px[p] + ux * t, vy = py[p] + uy * t; double c = t * ((d & 1) == 1 ? 1.41421356 : 1) + ((d & 1) == 1 ? .15 : 0); if (c >= best) continue;
+  double Bord(double x, double y) { return Math.Max(0, Math.Min(Math.Min(x - X0, X1 - x), Math.Min(y - Y0, Y1 - y))); }
+  bool Via(int p, Layout L, double[] want, bool sort = false) { int net = M.pads[p].net, f = M.pads[p].part; double best = 1e9, bx = 0, by = 0; double w = M.nets[net].plane ? .4 : .25;
+    for (int d = 0; d < 8; d++) for (int e = 0; e < (sort ? 24 : 4); e++) { double ux = DX[d], uy = DY[d], t; double cl = M.VR + M.MASK; if ((d & 1) == 0) t = (d == 0 || d == 4 ? hx[p] : hy[p]) + cl; else { double lo = Math.Min(hx[p], hy[p]), a = hx[p], b = hy[p]; t = lo + cl; double lo2 = Math.Max(0, t - a), lo3 = Math.Max(0, t - b); while (Math.Sqrt(lo2 * lo2 + lo3 * lo3) < cl) { t += .02; lo2 = Math.Max(0, t - a); lo3 = Math.Max(0, t - b); } } t += e * .25;
+        double vx = px[p] + ux * t, vy = py[p] + uy * t; double c = t * ((d & 1) == 1 ? 1.41421356 : 1) + ((d & 1) == 1 ? .15 : 0); if (sort) { c += M.wSort * Bord(vx, vy); for (int i = 0; i < NF; i++) if (vx > c0[i] - .1 && vx < c2[i] + .1 && vy > c1[i] - .1 && vy < c3[i] + .1) c += 4; }
+        if (c >= best) continue;
         if (M.parts[f].pads.Count == 2 && vx > c0[f] + .4 && vx < c2[f] - .4 && vy > c1[f] + .4 && vy < c3[f] - .4) continue; // pas entre les pastilles d'un passif
         foreach (var u in M.supply) if ((int)u[1] == p) { int q = (int)u[0]; double dv = Math.Sqrt((vx - px[q]) * (vx - px[q]) + (vy - py[q]) * (vy - py[q])), dc = Math.Sqrt((px[p] - px[q]) * (px[p] - px[q]) + (py[p] - py[q]) * (py[p] - py[q])); if (dv < dc) c += 1.5 * (dc - dv); }
         for (int i = 0; i < NF; i++) if (i != f && vx > c0[i] + .1 && vx < c2[i] - .1 && vy > c1[i] + .1 && vy < c3[i] - .1) c += .8;
@@ -135,18 +138,18 @@ class Worker {
         if (ok && Free(px[p], py[p], vx, vy, w / 2, net)) { best = c; bx = vx; by = vy; } }
     if (best > 1e8) return false; L.vias.Add(new[] { p, bx, by }); objs.Add(new Obj { ax = bx, ay = by, bx = bx, by = by, r = M.VR, net = net, kind = 2 }); var P = new Poly { net = net, width = w, p = new List<double[]> { new[] { px[p], py[p] }, new[] { bx, by } } }; L.tracks.Add(P); AddPoly(P); return true; }
 
-  public Layout Route(Place s, int essais) { Layout best = null; Geo(s); double ov = Overlap(.04); var first = new List<int>();
+  public Layout Route(Place s, int essais) { Layout best = null; Geo(s); double ov = Overlap(M.GAP); var first = new List<int>();
     gx = Math.Floor((X0 - 1.6) / G) * G; gy = Math.Floor((Y0 - 1.6) / G) * G; gw = (int)((X1 - X0 + 3.2) / G) + 2; gh = (int)((Y1 - Y0 + 3.2) / G) + 2; if (gw > MAX || gh > MAX) return new Layout { J = 1e6, fail = 99, info = "trop grand" };
     for (int e = 0; e < essais; e++) { var L = new Layout(); objs.Clear(); for (int p = 0; p < NP; p++) objs.Add(new Obj { rect = true, ax = px[p], ay = py[p], bx = hx[p], by = hy[p], net = M.pads[p].net });
       ns = 0; foreach (int n in M.sigs) { int k = Tree(M.nets[n].pads); for (int i = 0; i < k; i++) Band(link[2 * i], link[2 * i + 1]); }
       foreach (var u in M.supply) { var t = Path((int)u[0], new List<int> { (int)u[1] }, new List<Poly>(), .4); if (t == null) L.fail++; else { L.tracks.Add(t); AddPoly(t); } }
       foreach (var u in M.supply) { if (!Via((int)u[2], L, null)) L.fail++; else { var v = L.vias[L.vias.Count - 1]; if (!Via((int)u[3], L, new[] { v[1], v[2] })) L.fail++; } }
-      foreach (int p in M.viaPads) if (!M.supply.Any(u => (int)u[2] == p || (int)u[3] == p)) if (!Via(p, L, null)) L.fail++;
+      foreach (int p in M.viaPads) if (M.nets[M.pads[p].net].plane && !M.supply.Any(u => (int)u[2] == p || (int)u[3] == p)) if (!Via(p, L, null)) L.fail++;
       var failed = new List<int>(); foreach (int n in first.Concat(M.sigs.Where(q => !first.Contains(q)).OrderBy(q => { int k = Tree(M.nets[q].pads); double l = 0; for (int i = 0; i < k; i++) l += PO(link[2 * i], link[2 * i + 1]); return l / Math.Max(.5, M.nets[q].w); })).ToList()) {
         var own = new List<Poly>(); int k = Tree(M.nets[n].pads); var lk = link.Take(2 * k).ToArray(); var done = new List<int> { lk[1] }; bool bad = false;
         for (int i = 0; i < k; i++) { var t = Path(lk[2 * i], done, own, M.nets[n].width); if (t == null) { L.fail++; bad = true; } else { own.Add(t); AddPoly(t); } done.Add(lk[2 * i]); }
         if (bad) failed.Add(n); L.tracks.AddRange(own); }
-      foreach (var x in M.exitNets) { double sv = 1e9; int bp = -1; int nv = L.vias.Count, nt = L.tracks.Count, no = objs.Count; foreach (int p in M.nets[x[0]].pads) { double c = Math.Min(Math.Min(px[p] - X0, X1 - px[p]), Math.Min(py[p] - Y0, Y1 - py[p])); if (Via(p, L, null)) { if (c < sv) { sv = c; bp = p; } L.vias.RemoveRange(nv, 1); L.tracks.RemoveRange(nt, 1); objs.RemoveRange(no, objs.Count - no); } } if (bp < 0) L.fail++; else Via(bp, L, null); }
+      foreach (int n in Enumerable.Range(0, M.nets.Count).Where(q => M.nets[q].exit)) { double sv = 1e9; int bp = -1; int nv = L.vias.Count, nt = L.tracks.Count, no = objs.Count; foreach (int p in M.nets[n].pads) if (Via(p, L, null, true)) { double c = Len(L.tracks[nt]) + M.wSort * Bord(L.vias[nv][1], L.vias[nv][2]); for (int i = 0; i < NF; i++) if (L.vias[nv][1] > c0[i] - .1 && L.vias[nv][1] < c2[i] + .1 && L.vias[nv][2] > c1[i] - .1 && L.vias[nv][2] < c3[i] + .1) c += 4; if (c < sv) { sv = c; bp = p; } L.vias.RemoveRange(nv, 1); L.tracks.RemoveRange(nt, 1); objs.RemoveRange(no, objs.Count - no); } if (bp < 0) L.fail++; else { Via(bp, L, null, true); L.sort += sv; } }
       Score(L, ov); if (best == null || L.J < best.J) best = L; if (failed.Count == 0) break; foreach (int n in failed) { first.Remove(n); first.Insert(0, n); } }
     return best; }
   void Score(Layout L, double ov) { double len = 0, wl = 0, bends = 0, stub = 0; foreach (var t in L.tracks) { double l = Len(t); len += l; bends += Math.Max(0, t.p.Count - 2); if (M.nets[t.net].plane) stub += l; else wl += M.nets[t.net].w * l; for (int k = 0; k + 1 < t.p.Count; k++) { double a = Math.Abs(t.p[k + 1][0] - t.p[k][0]) + Math.Abs(t.p[k + 1][1] - t.p[k][1]); if (a < .3) bends += 1.5; } }
@@ -160,8 +163,8 @@ class Worker {
     double x0 = X0, y0 = Y0, x1 = X1, y1 = Y1; foreach (var v in L.vias) { x0 = Math.Min(x0, v[1] - .3); x1 = Math.Max(x1, v[1] + .3); y0 = Math.Min(y0, v[2] - .3); y1 = Math.Max(y1, v[2] + .3); } double W = x1 - x0, H = y1 - y0; double ex = 0; foreach (int p in M.exitPads) ex += Math.Min(Math.Min(px[p] - X0, X1 - px[p]), Math.Min(py[p] - Y0, Y1 - py[p]));
     double lo = Loops(), al = 0, sv = 0; foreach (var u in M.supply) foreach (var v in L.vias) if ((int)v[0] == (int)u[1]) { int q = (int)u[0], p = (int)u[1]; double dv = Math.Sqrt((v[1] - px[q]) * (v[1] - px[q]) + (v[2] - py[q]) * (v[2] - py[q])), dc = Math.Sqrt((px[p] - px[q]) * (px[p] - px[q]) + (py[p] - py[q]) * (py[p] - py[q])); if (dv < dc - .01) sv += dc - dv; }
     for (int i = 0; i < NF; i++) { bool ok = false; double xi = c0[i] + c2[i], yi = c1[i] + c3[i]; for (int j = 0; j < NF && !ok; j++) if (j != i) { double dx = Math.Abs(xi - c0[j] - c2[j]) / 2, dy = Math.Abs(yi - c1[j] - c3[j]) / 2; ok = (dx < .011 && dy < 6 || dy < .011 && dx < 6); } if (!ok) al++; }
-    L.J = .25 * al + .8 * sv + 40 * ov + 60 * L.fail + wl + 1.0 * lo + .7 * stub + 6 * cp + .25 * bends + 1.3 * lab + M.wArea * W * H + 3 * Math.Max(0, Math.Max(W / H, H / W) - 1.3) + .15 * ex;
-    L.info = string.Format("J {0:F1} | echecs {1}, pistes {2:F1} mm, boucles {3:F1}, couplage {4:F2}, coudes {5:F0}, ref {6:F1}, aire {7:F0} mm2 ({8:F1} x {9:F1}), chev {10:F2}, via avant condensateur {11:F1}, non alignes {12}", L.J, L.fail, len, lo, cp, bends, lab, W * H, W, H, ov, sv, al); }
+    L.J = L.sort + .45 * al + .8 * sv + 40 * ov + 60 * L.fail + wl + 1.0 * lo + .7 * stub + 6 * cp + .55 * bends + 1.3 * lab + M.wArea * W * H + 3 * Math.Max(0, Math.Max(W / H, H / W) - 1.3) + .15 * ex;
+    L.info = string.Format("J {0:F1} | echecs {1}, pistes {2:F1} mm, boucles {3:F1}, couplage {4:F2}, coudes {5:F0}, ref {6:F1}, aire {7:F0} mm2 ({8:F1} x {9:F1}), chev {10:F2}, via avant condensateur {11:F1}, non alignes {12}, sorties {13:F1}", L.J, L.fail, len, lo, cp, bends, lab, W * H, W, H, ov, sv, al, L.sort); }
 }
 
 static class Prog {

@@ -26,3 +26,11 @@ python-kicad pose.py carte.kicad_pcb b0.txt sortie.kicad_pcb
 `finition_pcmc.py` : alignements finaux de ce bloc, faits à la main. Le dernier crochet de REG_TRIP est aussi redressé à la main.
 
 Limites : une seule face, pas d'isolement, blocs voisins ignorés, couplage estimé par un modèle simple (ni mesuré ni simulé).
+
+## Remarques du concepteur : écarter, et sortir les vias (même jour)
+
+- 0,3 mm au moins entre les contours des composants (`ecart` dans `circuit.txt`), soit 10 à 20 % de pas en plus.
+- Chaque liaison vers un autre bloc finit par un via **au bord du bloc**, jamais sous un composant.
+
+Résultat dans `resultat-ecarte.png` : 65,2 mm de pistes et 24,7 x 10,4 mm (vias compris), contre 52,7 mm et 10,6 x 18,9 mm serré.
+La masse C17 - U6 reste courte (1,9 mm). La première version est dans `resultat.png`.

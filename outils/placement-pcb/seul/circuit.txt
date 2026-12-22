@@ -23,4 +23,5 @@ supply U13.5 C22.1 U13.2 C22.2 1.2
 loop C11.1 U2.4 1.5
 loop C11.2 U2.2 .8
 loop C17.1 R17.1 .7
-loop C17.2 U6.3 .8
+loop C17.2 U6.3 2
+ecart 0.3
