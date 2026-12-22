@@ -34,3 +34,38 @@ Limites : une seule face, pas d'isolement, blocs voisins ignorés, couplage esti
 
 Résultat dans `resultat-ecarte.png` : 65,2 mm de pistes et 24,7 x 10,4 mm (vias compris), contre 52,7 mm et 10,6 x 18,9 mm serré.
 La masse C17 - U6 reste courte (1,9 mm). La première version est dans `resultat.png`.
+
+# Cartes entières (nuit du 2026-12-22) : `nuit/`
+
+Deux cartes, faites avec ces seuls outils :
+
+- **A**, `KICAD-HT-nuit-A.kicad_pcb` : blocs déjà placés conservés, blocs restants placés et routés, carte agrandie à 85 x 90 mm ;
+- **B**, `KICAD-HT-nuit-B.kicad_pcb` : refaite depuis le schéma (composants et nets seulement), 100 x 98 mm, tout sur une face.
+
+Chaîne : `blocs.py` (description électrique) -> `lit2.py` -> `bloc.cs` (place et route un bloc) -> `monteA.py` / `monteB.py`
+(pose sur la carte) -> `exporte.py` -> `routeur.cs` (routage entre blocs : grille 0,05 mm, 45°, arrachage et reprise) -> `importe.py`
+-> `finit.py` (raccords, bouts en l'air, références) -> `coud.py` (vias de couture, B seulement) -> `isol.py` (isolement mesuré).
+`passe.sh` / `passeB.sh` enchaînent routage et DRC. Les scripts attendent un dossier de travail avec la carte de départ `base.kicad_pcb`.
+
+| | départ | A | B |
+|---|---|---|---|
+| dimensions | 85 x 70 mm | 85 x 90 mm | 100 x 98 mm |
+| composants dessous | 90 | 90 | 0 |
+| liaisons manquantes | 90 | 0 | 0 |
+| boucle primaire (tour) | 85 mm | 85 mm | 62 mm |
+| boucle secondaire (tour, aire) | 66 mm, 237 mm2 | 66 mm, 237 mm2 | 59 mm, 121 mm2 |
+| ISNS_AMP | 50 mm | 95 mm, 10 vias | 26 mm, 2 vias |
+| commande de grille Q1 (net entier) | 9 mm | 9 mm | 26 mm |
+
+Les longueurs de la carte de départ sont celles d'un routage incomplet.
+
+## Règles d'isolement : trou trouvé dans le `.kicad_dru`
+
+`A.Parent != B.Parent` et `A.Reference != B.Reference` sont faux entre deux pistes, vias ou zones, et `A.Layer == 'F.Cu'` est faux
+pour un via. La règle 90 V (1,1 mm) et la barrière (4 mm) ne contrôlaient donc que les paires avec une pastille.
+Mesuré sur la carte de départ : 0,2 à 0,5 mm entre le 90 V et l'autre domaine. `nuit.kicad_dru` corrige ces conditions ;
+A et B sont routées avec. `isol.py` mesure les distances sans passer par KiCad.
+Exception ajoutée : HV_BIAS_OUT / HV_BIAS_RECT (séparés par 1 kohm) à 0,2 mm.
+
+Limites : rien n'est simulé ni mesuré (CEM, thermique) ; vias sous les pattes de Q1, Q2, Q5 à faire boucher ou à accepter ;
+sur B les connecteurs et les trous de fixation ont changé de place.
