@@ -1,0 +1,26 @@
+# net  poids  largeur  rôle (P plan, V victime, A agresseur, N neutre)  sort du bloc
+net GND 1 .4 P
+net RAIL_3V3_PRI 1 .4 P
+net SOMME_REG 4 .25 V
+net ISNS_AMP 1 .25 V sort
+net I_CONSIGNE 1.2 .25 N
+net CONS_PONT 1 .25 N sort
+net V_RAMPE 1 .25 N
+net RAMPE_RAZ 1.8 .25 A
+net PWM_PRI_OUT 1 .25 A sort
+net REG_TRIP 1.3 .25 A
+net ~{PRE_REG} 1 .25 A
+net PWM_LEB 1 .25 A sort
+net ~{PRE} 1 .25 A sort
+net ~{PRE_OCP} 1 .25 N sort
+net ~{FAULT} 1 .25 N sort
+# alimentation : broche CI, condensateur, masse CI, masse condensateur, poids (comparateur 7 ns en tête)
+supply U2.5 C2.1 U2.2 C2.2 2.5
+supply U6.5 C12.1 U6.3 C12.2 1.6
+supply U8.5 C20.1 U8.3 C20.2 1.5
+supply U13.5 C22.1 U13.2 C22.2 1.2
+# seuil filtré au ras de l'entrée -, même masse que le comparateur ; décharge de la rampe C17-R17-U6
+loop C11.1 U2.4 1.5
+loop C11.2 U2.2 .8
+loop C17.1 R17.1 .7
+loop C17.2 U6.3 .8
