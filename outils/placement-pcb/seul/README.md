@@ -83,5 +83,16 @@ La carte B est la base de travail. Revue des chemins rapides, puis quatre correc
 
 En contrepartie, ISNS_AMP passe de 2 à 4 vias. DRC : 0 erreur électrique, 0 liaison manquante, parité au schéma 0.
 
-Limites : rien n'est simulé ni mesuré (CEM, thermique) ; vias sous les pattes de Q1, Q2, Q5 à faire boucher ou à accepter ;
-sur B les connecteurs et les trous de fixation ont changé de place.
+### Version prototype (même jour)
+
+Durée de vie : celle des mesures et des essais, sans boîtier. Vias thermiques : 48 dans les pastilles de Q1, Q2 et Q5 remplacés
+par 18 posés à côté (8, 4 et 6), donc rien à faire boucher et pas de soudure aspirée. Cuivre de dissipation agrandi au dos.
+DRC : 0 avertissement restant, 4 écarts avec la bibliothèque déclarés et commentés dans `KICAD-HT-nuit-B.kicad_pro` (réglages
+voulus des pastilles de In1, Out1 et J2 ; sérigraphie de T2 coupée au droit des pastilles).
+
+**Q5 à revoir** : IPD60R360P7 (0,300 ohm typ à 25 °C, 0,702 typ à 150 °C, fiche p. 5) est en série avec la sortie. À 1,5 A il dissipe
+environ 1 W. À 3 A le calcul ne trouve pas de température stable avec 35 à 45 °C/W (fiche p. 4), et la quantité de vias n'y change rien.
+IPD050N10N5 (5 mohm max, même empreinte) réglerait le point. Pilote U20 : 24 V max à vide pour 20 V max de grille, sur les
+deux transistors ; aucune zener grille-source au schéma.
+
+Limites : rien n'est simulé ni mesuré (CEM, thermique) ; sur B les connecteurs et les trous de fixation ont changé de place.

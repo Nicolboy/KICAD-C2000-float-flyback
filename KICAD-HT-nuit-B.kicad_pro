@@ -76,7 +76,24 @@
           "width": 0.0
         }
       ],
-      "drc_exclusions": [],
+      "drc_exclusions": [
+        [
+          "lib_footprint_mismatch|148425720|50358980|0948e150-b822-478c-b6f9-080f4e6af7f8|00000000-0000-0000-0000-000000000000",
+          "Contour de serigraphie coupe au droit des pastilles (carte B seulement, bibliotheque partagee inchangee)"
+        ],
+        [
+          "lib_footprint_mismatch|193000000|92275000|2fea90a7-df76-4aa8-a2d0-dd3cdc5a172f|00000000-0000-0000-0000-000000000000",
+          "Reglage voulu : pastilles pleines, anneaux internes inutiles retires"
+        ],
+        [
+          "lib_footprint_mismatch|142725000|135600000|a608001b-a139-4250-8023-726cc24bf0d4|00000000-0000-0000-0000-000000000000",
+          "Reglage voulu : pastilles pleines, anneaux internes inutiles retires"
+        ],
+        [
+          "lib_footprint_mismatch|101547500|88070000|40568bd2-da83-4dfe-a227-411ee1855608|00000000-0000-0000-0000-000000000000",
+          "Reglage voulu : pastilles pleines, anneaux internes inutiles retires (retour GND)"
+        ]
+      ],
       "meta": {
         "version": 2
       },
