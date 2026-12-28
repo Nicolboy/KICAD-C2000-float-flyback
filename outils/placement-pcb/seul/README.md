@@ -65,6 +65,9 @@ Les longueurs de la carte de départ sont celles d'un routage incomplet.
 pour un via. La règle 90 V (1,1 mm) et la barrière (4 mm) ne contrôlaient donc que les paires avec une pastille.
 Mesuré sur la carte de départ : 0,2 à 0,5 mm entre le 90 V et l'autre domaine. `nuit.kicad_dru` corrige ces conditions ;
 A et B sont routées avec. `isol.py` mesure les distances sans passer par KiCad.
+`KICAD-HT.kicad_dru` est corrigé depuis le 2026-12-28, barrière comprise pour les paires avec une pastille (`B.Pin_Type` est faux
+face à une piste, un via ou une zone). Avec cette barrière complète, A garde 37 écarts et B 30, tous au bord des ISO77xx,
+de 3,68 à 4,00 mm au lieu de 4 ; les règles livrées avec A et B ne les signalent pas.
 Exception ajoutée : HV_BIAS_OUT / HV_BIAS_RECT (séparés par 1 kohm) à 0,2 mm.
 
 Limites : rien n'est simulé ni mesuré (CEM, thermique) ; vias sous les pattes de Q1, Q2, Q5 à faire boucher ou à accepter ;

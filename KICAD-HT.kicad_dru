@@ -54,8 +54,13 @@
 #   R54 (HV_BIAS_OUT/Net-(Q7-S)) -- la resistance de la boucle de
 #     linearisation elle-meme, meme logique.
 # A refaire a la main si un autre composant rencontre le meme probleme.
+# Correction 2026-12-28 : entre deux pistes, vias ou zones, A.Parent != B.Parent est toujours faux (meme
+# parent : la carte) et A.Layer ne vaut jamais F.Cu pour un via ou une pastille traversante. La regle ne
+# controlait donc que les paires avec une pastille. Remplace par le test "deux pastilles du meme composant"
+# et par (layer outer).
 (rule "HT_distance_90V"
-  (condition "(A.NetName == 'V_HT_OUT' || A.NetName == 'HV_BIAS' || A.NetName == 'HV80_IN' || A.NetName == 'VOUT_P' || A.NetName == 'VOUT_N' || A.NetName == 'HV_BIAS_OUT') && !B.hasNetclass('SEC') && A.Parent != B.Parent && (A.Layer == 'F.Cu' || A.Layer == 'B.Cu') && !((A.Reference == 'T1' || B.Reference == 'T1') && (A.NetName == 'VIN' || A.NetName == 'SW_PRI' || A.NetName == 'SW_SEC' || A.NetName == 'VOUT_P') && (B.NetName == 'VIN' || B.NetName == 'SW_PRI' || B.NetName == 'SW_SEC' || B.NetName == 'VOUT_P')) && !((A.Reference == 'R9' || B.Reference == 'R9') && (A.NetName == 'HV_BIAS_OUT' || A.NetName == 'VOUT_P') && (B.NetName == 'HV_BIAS_OUT' || B.NetName == 'VOUT_P')) && !((A.Reference == 'R10' || B.Reference == 'R10') && (A.NetName == 'HV_BIAS_OUT' || A.NetName == 'VOUT_N') && (B.NetName == 'HV_BIAS_OUT' || B.NetName == 'VOUT_N')) && !((A.Reference == 'R54' || B.Reference == 'R54') && (A.NetName == 'HV_BIAS_OUT' || A.NetName == 'Net-(Q7-S)') && (B.NetName == 'HV_BIAS_OUT' || B.NetName == 'Net-(Q7-S)'))")
+  (layer outer)
+  (condition "(A.NetName == 'V_HT_OUT' || A.NetName == 'HV_BIAS' || A.NetName == 'HV80_IN' || A.NetName == 'VOUT_P' || A.NetName == 'VOUT_N' || A.NetName == 'HV_BIAS_OUT') && !B.hasNetclass('SEC') && !(A.Type == 'Pad' && B.Type == 'Pad' && A.Parent == B.Parent) && !((A.Reference == 'T1' || B.Reference == 'T1') && (A.NetName == 'VIN' || A.NetName == 'SW_PRI' || A.NetName == 'SW_SEC' || A.NetName == 'VOUT_P') && (B.NetName == 'VIN' || B.NetName == 'SW_PRI' || B.NetName == 'SW_SEC' || B.NetName == 'VOUT_P')) && !((A.Reference == 'R9' || B.Reference == 'R9') && (A.NetName == 'HV_BIAS_OUT' || A.NetName == 'VOUT_P') && (B.NetName == 'HV_BIAS_OUT' || B.NetName == 'VOUT_P')) && !((A.Reference == 'R10' || B.Reference == 'R10') && (A.NetName == 'HV_BIAS_OUT' || A.NetName == 'VOUT_N') && (B.NetName == 'HV_BIAS_OUT' || B.NetName == 'VOUT_N')) && !((A.Reference == 'R54' || B.Reference == 'R54') && (A.NetName == 'HV_BIAS_OUT' || A.NetName == 'Net-(Q7-S)') && (B.NetName == 'HV_BIAS_OUT' || B.NetName == 'Net-(Q7-S)'))")
   (constraint clearance (min 1.1mm)))
 
 # Essai (2026-10-29) : retour de masse J2 -- les 10 broches GND_CTRL de J2
@@ -76,8 +81,10 @@
   (condition "A.NetName == 'GND_CTRL' && B.Reference == 'J2' && B.NetName != 'GND_CTRL'")
   (constraint clearance (min 0.15mm)))
 
+# Correction 2026-12-28 : A.Reference != B.Reference et B.Pin_Type != 'no_connect' sont faux des qu'une piste, un
+# via ou une zone est en jeu (ni reference, ni type de broche). La regle ne controlait que pastille contre pastille.
 (rule "barriere_controle"
-  (condition "A.hasNetclass('CTRL') && !B.hasNetclass('CTRL') && A.Reference != B.Reference && B.Pin_Type != 'no_connect'")
+  (condition "A.hasNetclass('CTRL') && !B.hasNetclass('CTRL') && !(A.Type == 'Pad' && B.Type == 'Pad' && A.Parent == B.Parent) && !(B.Type == 'Pad' && B.Pin_Type == 'no_connect')")
   (constraint clearance (min 4mm)))
 
 # barriere_primaire_secondaire retiree le 2026-10-25 : le secondaire
