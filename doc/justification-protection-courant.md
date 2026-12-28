@@ -253,6 +253,10 @@ Attention au nom `3V3_ISO` : cette alimentation est isolée de l'entrée du powe
 
 Un nom qui commence par `~` est **actif à 0** : au repos il vaut 1.
 
+Sur la carte, les points de test portent leur nom, pas leur numéro. Noms abrégés : `BIAS_PRI` = TP24, `BIAS_SEC` = TP25,
+`BIAS_SENS` = TP26, `I_CONS` = TP28, `ISNS_A_P` = TP29, `PWM_PRI` = TP33, `G_Q1` = TP7, `Bias` = TP4 (`HV_BIAS_OUT`).
+Les références des composants ne sont plus imprimées ; elles restent sur la couche `F.Fab`.
+
 ### Logiques
 
 | Net | Vient de | Va à | Signification | Au repos | Test |

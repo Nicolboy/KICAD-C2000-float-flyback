@@ -3,7 +3,7 @@
 - **18.9W** — real-world target power, simulated efficiency up to 92.1%
 - **+4.6 to +10.7 points** (simulated) efficiency from synchronous rectification (UCC24612) vs. body-diode, depending on operating point
 - **107.2V → 58.4–63.5V** — secondary overvoltage, resolved by a TVS clamp sized through simulation (×1.6 margin vs. the 100V MOSFET rating)
-- PCB **routed 100% on 4 layers**, DRC clean
+- PCB **placed and routed by Claude Opus 5.6** (Anthropic) from the schematic, on 4 layers; DRC: 0 error, 0 unrouted net
 
 Flyback power supply for vacuum-tube filament heating and a low-noise
 preamp stage, designed in KiCad 10, with the control side (C2000)
@@ -34,6 +34,9 @@ cathode/chauffage et le bruit de fond sur un préamplificateur à tubes bas brui
   <img src="doc/KICAD-HT-pcbway.png" alt="Rendu 3D de la carte d'alimentation flyback KiCad" width="700px">
 </p>
 
+**Le PCB de cette version a été placé et routé par Claude Opus 5.6** (Anthropic), à partir du schéma ;
+voir [Placement et routage](#placement-et-routage).
+
 ---
 
 ## Le point de conception le plus notable
@@ -46,8 +49,8 @@ passait par un ISO7710+UCC27517 secondaires pilotés en PWM depuis le C2000 :
 un timing fixé par le firmware, « à l'aveugle », sans retour sur le vrai Vds
 de Q2 — remplacé une fois ce défaut identifié. L'UCC24612 est alimenté
 directement depuis Vout (VDD dans sa plage 4,5-28V, pas de bootstrap
-nécessaire) ; côté primaire, l'isolation PWM/EN (ISO7710 + UCC27517 + DPC817)
-reste inchangée.
+nécessaire) ; côté primaire, le PWM traverse un ISO7710F, puis le driver
+UCC27517.
 
 Chaque composant de puissance (MOSFETs, clamp, condensateurs d'entrée et de
 sortie) est sourcé avec sa propre fiche datasheet dans `composants-datasheets/data/carte-flyback/`
@@ -67,17 +70,17 @@ Le détail (formules, marges, historique des choix) est dans
 
 | Bloc | Rôle |
 |---|---|
-| Primaire | Cin, Q1 (MOSFET N TO-252), clamp TVS D1 (boîtier SMC), U1 (UCC27517) + U3 (ISO7710, PWM) |
-| Isolation — commande | U3 (ISO7710, PWM primaire) + U5 (DPC817, EN) + U10 (ISO7710, PWM de polarisation HV_BIAS) — plus de canal PWM dédié au secondaire |
-| Isolation — retours mesure vers C2000 | U7 (AMC0311R, `Vht`/Vout), U9 + U22 (AMC0302R, `I_Shunt_ht`/`I_Shunt_ht_comp`, voie directe + voie comparateur), U11 (AMC0311R, `V_bias`) — famille ratiométrique, isolée |
-| Secondaire (non isolé du primaire depuis 2026-10-25) | Q2 (MOSFET N potentiel bas, rectification synchrone), U12 (UCC24612, détection Vds, alimenté direct depuis Vout) + clamp TVS D4 (SMCJ54A), banc Cout, pont bias 2×100kΩ |
-| Polarisation (`polarisation.kicad_sch`, §16) | `HV_BIAS` piloté activement 0-78V depuis une source 80V externe dédiée (`J1`) : source de courant régulée (Q3/Q4/R25/R26), protection TVS D3, résistance variable Q5 pilotée en PWM isolé (U10), boucle de linéarisation U21 (MCP6001) + Q6/Q7 |
+| Primaire | Fusible F1, Cin, Q1 (MOSFET N TO-252), clamp TVS D1 (boîtier SMC), U1 (UCC27517) |
+| Isolation — commande | U3 (ISO7710F, PWM primaire), U4 (ISO7710F, consigne de courant), U10 (ISO7710, PWM de polarisation), U20 (VODA1275, commande de Q5 par `Vht_EN`) — pas de canal PWM pour le secondaire |
+| Isolation — retours vers C2000 | U7 (AMC0311R, `Vht`/Vout), U9 (AMC0302R, `I_Shunt_ht`, courant primaire), U22 (AMC0302R, `I_Out_ht`, courant de sortie), U11 (AMC0311R, `V_bias`) — famille ratiométrique, référence `VREF_ADC` par J4 ; U19 (ISO7710F, défaut franc) |
+| Secondaire (non isolé du primaire depuis 2026-10-25) | Q2 (MOSFET N potentiel bas, rectification synchrone), U12 (UCC24612, détection Vds, alimenté direct depuis Vout) + clamp TVS D4 (SMCJ54A), banc Cout, Q5 (interrupteur de sortie) |
+| Polarisation (`polarisation.kicad_sch`) | Haute tension produite sur la carte par un petit flyback : Q8, T2 (LPR6235, 1:10), D12, piloté en PWM isolé (U10 + U27) depuis un LM317M dédié (Reg4) — plus de source 80V externe |
 | Couplage | Coilcraft MSD1514-103ME, 1:1 (k=0,9798, fuite 0,40µH typ. datasheet), 10µH par enroulement |
-| Limitation de courant (§19) | U14 (TSV791, ×10,09) + U16 (LMV7219, comparateur) + U17/U18 (SN74LVC1G132/74, blanking/verrou) + U13 (SN74LVC1G08, porte ET) + U19 (ISO7710F), 100% primaire sauf le retour isolé `I_Shunt_ht_comp` — coupe Q1 en ~100ns sur défaut, indépendant du C2000 |
+| Limitation de courant | 100% primaire, indépendante du C2000 : ampli U14 (TSV791, ×11), protection à 8,43A (U16), régulation en courant crête avec rampe (U2, U5, U6), verrou U18 ; deux dépassements de suite verrouillent l'arrêt (U21, U23, U24). Seuil → ouverture de Q1 : 134ns typ, 203ns max (simulé). Voir [`justification-protection-courant.md`](doc/justification-protection-courant.md) |
 | Connecteur C2000 | `J2` (`COM_HT`, IDC 2×10), aligné broche à broche sur `J21` du shield — remplace les anciens `CpuOut1`/`CpuIn1` (§18) |
 
 L'isolation fonctionnelle (barrière contrôle↔puissance, via les AMC03xx/
-ISO7710/DPC817) est dimensionnée pour l'écart réel présent sur la carte,
+ISO7710/VODA1275) est dimensionnée pour l'écart réel présent sur la carte,
 pas pour la tenue diélectrique complète des isolateurs (5000V) — pas de
 slot d'isolation dans le PCB. Le primaire et le secondaire de puissance,
 eux, ne sont plus traités comme deux domaines isolés (2026-10-25) : voir
@@ -105,19 +108,34 @@ devient un **fichier de travail permanent** : les générateurs ne sont plus
 rejoués dessus.
 
 ERC sur la hiérarchie complète des 6 feuilles (`alim`, `flyback`,
-`isolation`, `limitation-courant`, `polarisation` + racine) : 0 erreur
-(label `nQ_TRIP` sur `isolation.kicad_sch` corrigé en `~{Q_TRIP}`, deux
-conventions de nom différentes pour le même signal faisaient deux nets
-séparés — `U13` broche B était orpheline).
+`isolation`, `limitation-courant`, `polarisation` + racine) : 0 erreur,
+4 avertissements connus et sans effet électrique.
 Empreintes custom
 (`lib_fp/*.pretty/`) pour l'inductance couplée MSD1514, le MOSFET TO-252 et le
 condensateur KEMET A786MW (V-chip), toutes construites à partir des cotes
 mécaniques des datasheets plutôt que d'une empreinte générique approximative.
 
-Placement et routage du PCB faits à la main, comme pour les autres cartes de
-ce workspace. **Routé à 100 % (2026-10-29)**, DRC à 0 violation (voir
-§29 de [`00-intention-conception.md`](00-intention-conception.md)) — reste
-la revue de placement/routage finale et l'envoi en fabrication.
+---
+
+## Placement et routage
+
+Le PCB de cette version a été **placé et routé par Claude Opus 5.6**, à partir
+du schéma (composants et liaisons seulement), avec un placeur-routeur qu'il a
+écrit pour cette carte. Le concepteur a fixé les contraintes, relu la carte et
+demandé les corrections.
+
+| | |
+|---|---|
+| Dimensions | 100 × 98 mm, 4 couches |
+| Composants | tous sur une face, dont 38 points de test nommés sur la sérigraphie |
+| Isolement contrôle ↔ puissance | 3,6 mm |
+| Isolement des nets 90V | 1,1 mm |
+| DRC | 0 erreur, 0 liaison manquante, parité avec le schéma ; 4 écarts d'empreinte volontaires, exclus et commentés |
+
+Méthode, outils et limites : [`outils/placement-pcb/seul/README.md`](outils/placement-pcb/seul/README.md).
+La version précédente, placée et routée à la main, reste accessible par le tag
+git `avant-etude-regulation`. Rien n'est encore mesuré sur une carte (CEM,
+échauffement).
 
 ---
 
@@ -129,7 +147,9 @@ la revue de placement/routage finale et l'envoi en fabrication.
 | Simulation LTspice (diode, 10W)       | étapes 1-4 faites, modèles réels (MOSFET Infineon, clamp D1) |
 | Simulation LTspice (18,9W, synchrone) | faite — proxy UCC24612, clamp secondaire dimensionné |
 | Redressement synchrone (KiCad)        | implémenté — UCC24612 (U12) + clamp D4 |
-| Placement + routage PCB     | fait (DRC : 0 violation, 2026-10-29)   |
+| Régulation : tension (VMC) ou courant crête (PCMC) | simulée — [étape 6](simulation/etape6/README.md), [étape 7](simulation/etape7/README.md) |
+| Protection de courant        | calculée et simulée — [justification](doc/justification-protection-courant.md) |
+| Placement + routage PCB     | fait par Claude Opus 5.6 (DRC : 0 erreur, 2026-12-28) |
 | Prototype                   | à fabriquer                            |
 | Mesures au banc             | à faire                                |
 
@@ -177,7 +197,25 @@ mesure : [`doc/sim-vs-mesure.md`](doc/sim-vs-mesure.md) (§7/§7bis pour le
 passage 18,9W) ; l'implémentation KiCad correspondante :
 [`00-intention-conception.md`](00-intention-conception.md) §16.
 
-### Linéarisation HV_BIAS (`polarisation.kicad_sch`)
+### Régulation : tension ou courant crête
+
+Les deux lois ont été simulées sur la même grille, avec deux réglages chacune.
+La régulation en courant crête donne presque le même résultat avec ses deux
+réglages. La régulation en tension dépend fortement du sien : stable mais
+imprécise en DCM avec l'un, en cycle limite sur 5 des 6 points CCM avec
+l'autre. La carte permet d'essayer les deux. Ci-dessous, courant crête en
+orange, tension en bleu (tracée seulement là où elle est stable).
+
+<p align="center">
+  <img src="simulation/etape7/figures/fig_charge.png" alt="Échelon de charge, régulation en tension contre courant crête" width="100%">
+</p>
+
+### Linéarisation HV_BIAS (étage d'origine, remplacé)
+
+> Cette étude porte sur le premier étage de polarisation (source 80V externe
+> et boucle MCP6001). Il est remplacé sur la carte actuelle par un flyback.
+> Elle reste ici pour la méthode.
+
 
 La boucle qui linéarise la polarisation flottante du secondaire (MCP6001 +
 Q6/Q7, contre-réaction sur HV_BIAS) a d'abord été validée avec des modèles

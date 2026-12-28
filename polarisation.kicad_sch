@@ -9717,7 +9717,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "SW_PRI"
+		(property "Value" "BIAS_PRI"
 			(at 68.072 105.78 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9811,7 +9811,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "SW_SEC"
+		(property "Value" "BIAS_SEC"
 			(at 116.332 114.565 0)
 			(show_name no)
 			(do_not_autoplace no)

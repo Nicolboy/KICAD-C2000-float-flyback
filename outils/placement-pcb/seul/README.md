@@ -40,7 +40,7 @@ La masse C17 - U6 reste courte (1,9 mm). La première version est dans `resultat
 Deux cartes, faites avec ces seuls outils :
 
 - **A**, `KICAD-HT-nuit-A.kicad_pcb` : blocs déjà placés conservés, blocs restants placés et routés, carte agrandie à 85 x 90 mm ;
-- **B**, `KICAD-HT-nuit-B.kicad_pcb` : refaite depuis le schéma (composants et nets seulement), 100 x 98 mm, tout sur une face.
+- **B**, devenue la carte principale `KICAD-HT.kicad_pcb` le 2026-12-28 (A et l'ancienne carte restent dans l'historique git) : refaite depuis le schéma (composants et nets seulement), 100 x 98 mm, tout sur une face.
 
 Chaîne : `blocs.py` (description électrique) -> `lit2.py` -> `bloc.cs` (place et route un bloc) -> `monteA.py` / `monteB.py`
 (pose sur la carte) -> `exporte.py` -> `routeur.cs` (routage entre blocs : grille 0,05 mm, 45°, arrachage et reprise) -> `importe.py`
@@ -87,7 +87,7 @@ En contrepartie, ISNS_AMP passe de 2 à 4 vias. DRC : 0 erreur électrique, 0 li
 
 Durée de vie : celle des mesures et des essais, sans boîtier. Vias thermiques : 48 dans les pastilles de Q1, Q2 et Q5 remplacés
 par 18 posés à côté (8, 4 et 6), donc rien à faire boucher et pas de soudure aspirée. Cuivre de dissipation agrandi au dos.
-DRC : 0 avertissement restant, 4 écarts avec la bibliothèque déclarés et commentés dans `KICAD-HT-nuit-B.kicad_pro` (réglages
+DRC : 0 avertissement restant, 4 écarts avec la bibliothèque déclarés et commentés dans `KICAD-HT.kicad_pro` (réglages
 voulus des pastilles de In1, Out1 et J2 ; sérigraphie de T2 coupée au droit des pastilles).
 
 **Q5 remplacé** (accord du concepteur) : IPD050N10N5 (5 mohm max, 100 V) au lieu de IPD60R360P7 (0,300 ohm typ à 25 °C, 0,702 typ à
@@ -115,5 +115,8 @@ Rôle de chaque point : `doc/justification-protection-courant.md`, lexique. DRC 
 **Raccords au centre** : KiCad accepte une piste qui effleure seulement une pastille ou une zone. `nuit/centre.py` mesure la part de
 chaque bout de piste posée sur du cuivre du même net et signale tout ce qui est sous 90 %. Lancer après chaque routage, en plus du DRC.
 `nuit/recentre.py` corrige les 10 bouts trouvés (VIN au fusible F1, VREF_ADC à R47, J2...). Résultat : 0 bout sur 1560.
+
+**Sérigraphie** : références retirées, points de test nommés, trait de rappel quand le nom ne tient pas à côté (`nuit/serig.py`).
+Les références restent sur `F.Fab`.
 
 Limites : rien n'est simulé ni mesuré (CEM, thermique) ; sur B les connecteurs et les trous de fixation ont changé de place.

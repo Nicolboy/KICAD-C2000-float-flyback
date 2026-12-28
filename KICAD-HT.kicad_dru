@@ -54,10 +54,7 @@
 #   R54 (HV_BIAS_OUT/Net-(Q7-S)) -- la resistance de la boucle de
 #     linearisation elle-meme, meme logique.
 # A refaire a la main si un autre composant rencontre le meme probleme.
-# Correction 2026-12-28 : entre deux pistes, vias ou zones, A.Parent != B.Parent est toujours faux (meme
-# parent : la carte) et A.Layer ne vaut jamais F.Cu pour un via ou une pastille traversante. La regle ne
-# controlait donc que les paires avec une pastille. Remplace par le test "deux pastilles du meme composant"
-# et par (layer outer).
+# A.Layer ne vaut jamais F.Cu pour un via ou une pastille traversante : (layer outer) remplace ce test.
 (rule "HT_distance_90V"
   (layer outer)
   (condition "(A.NetName == 'V_HT_OUT' || A.NetName == 'HV_BIAS' || A.NetName == 'HV80_IN' || A.NetName == 'VOUT_P' || A.NetName == 'VOUT_N' || A.NetName == 'HV_BIAS_OUT') && !B.hasNetclass('SEC') && !(A.Type == 'Pad' && B.Type == 'Pad' && A.Parent == B.Parent) && !((A.Reference == 'T1' || B.Reference == 'T1') && (A.NetName == 'VIN' || A.NetName == 'SW_PRI' || A.NetName == 'SW_SEC' || A.NetName == 'VOUT_P') && (B.NetName == 'VIN' || B.NetName == 'SW_PRI' || B.NetName == 'SW_SEC' || B.NetName == 'VOUT_P')) && !((A.Reference == 'R9' || B.Reference == 'R9') && (A.NetName == 'HV_BIAS_OUT' || A.NetName == 'VOUT_P') && (B.NetName == 'HV_BIAS_OUT' || B.NetName == 'VOUT_P')) && !((A.Reference == 'R10' || B.Reference == 'R10') && (A.NetName == 'HV_BIAS_OUT' || A.NetName == 'VOUT_N') && (B.NetName == 'HV_BIAS_OUT' || B.NetName == 'VOUT_N')) && !((A.Reference == 'R54' || B.Reference == 'R54') && (A.NetName == 'HV_BIAS_OUT' || A.NetName == 'Net-(Q7-S)') && (B.NetName == 'HV_BIAS_OUT' || B.NetName == 'Net-(Q7-S)'))")
@@ -95,3 +92,18 @@
 # flottant). Seule la barriere controle<->{primaire,secondaire} reste
 # reelle. La classe SEC est conservee pour organisation/documentation,
 # sans contrainte de barriere avec PRI.
+
+# Correction de la nuit du 2026-12-22 : A.Parent != B.Parent et A.Reference != B.Reference sont toujours
+# faux entre deux pistes, vias ou zones (meme parent : la carte ; pas de reference). Les distances 1,1 mm et
+# 4 mm n'etaient donc controlees que si une pastille etait en jeu.
+
+
+# Noeuds internes de l'elevateur (90 V) : meme distance que la sortie, ajoute dans la nuit du 2026-12-22
+(rule "HT_elevateur"
+  (layer outer)
+  (condition "(A.NetName == '/Polarisation/HV_BIAS_RECT' || A.NetName == '/Polarisation/BIAS_SW_SEC' || A.NetName == 'Net-(D13-A)' || A.NetName == 'Net-(R68-Pad2)') && !(B.NetName == '/Polarisation/HV_BIAS_RECT' || B.NetName == '/Polarisation/BIAS_SW_SEC' || B.NetName == 'Net-(D13-A)' || B.NetName == 'Net-(R68-Pad2)') && B.NetName != 'HV_BIAS_OUT' && !B.hasNetclass('SEC') && !(A.Type == 'Pad' && B.Type == 'Pad' && A.Parent == B.Parent) && !(B.Type == 'Pad' && B.Pin_Type == 'no_connect')")
+  (constraint clearance (min 1.1mm)))
+# HV_BIAS_OUT et HV_BIAS_RECT : separes par 1 kohm seulement, presque au meme potentiel
+(rule "HT_elevateur_meme_potentiel"
+  (condition "A.NetName == 'HV_BIAS_OUT' && (B.NetName == '/Polarisation/HV_BIAS_RECT' || B.NetName == '/Polarisation/BIAS_SW_SEC' || B.NetName == 'Net-(D13-A)' || B.NetName == 'Net-(R68-Pad2)')")
+  (constraint clearance (min 0.2mm)))
