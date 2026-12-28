@@ -108,4 +108,8 @@ température stable avec 35 à 45 °C/W ; le nouveau dissipe environ 0,1 W (calc
 Le courant du circuit interne de blocage (90 µA) est déduit de toff = 40 µs sous 200 pF : ordre de grandeur, pas une valeur de fiche.
 Critère à la mesure : VGS entre 6 V (RDS(on) garantie par la fiche) et 20 V.
 
+**Portes et points de test** : U13 (74LVC1G11) remplacée par deux 74LVC1G08, U13 et U26, avec un condensateur chacune (C81, C22).
+16 points de test ajoutés, TP7 rapproché de U1. Les pastilles de 1 mm (`TestPoint_serre`, bibliothèque commune) servent aux zones denses.
+Rôle de chaque point : `doc/justification-protection-courant.md`, lexique. DRC : 0 écart actif, mêmes 4 exceptions.
+
 Limites : rien n'est simulé ni mesuré (CEM, thermique) ; sur B les connecteurs et les trous de fixation ont changé de place.

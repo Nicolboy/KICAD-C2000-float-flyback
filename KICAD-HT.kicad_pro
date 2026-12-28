@@ -909,6 +909,10 @@
       },
       {
         "netclass": "PRI",
+        "pattern": "/Limitation_Courant/~{PRE_PROT}"
+      },
+      {
+        "netclass": "PRI",
         "pattern": "/Limitation_Courant/OCP_PREC"
       },
       {

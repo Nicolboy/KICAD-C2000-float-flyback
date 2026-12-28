@@ -19,7 +19,7 @@ un défaut. Seule la protection fixe U16 (8,43 A) en signale un.
 | U23 | dépassement au cycle précédent |
 | U24 | verrou du défaut franc |
 | R39, D3, C30, R38, U25 | présence de la PWM : remise à zéro et réarmement |
-| U13 | réunit régulation, protection et défaut franc vers le latch U18 |
+| U13, U26 | réunissent régulation, protection et défaut franc vers le latch U18 (deux ET à 2 entrées) |
 
 Le comptage se fait par bascules, cadencées par la PWM : il est exact, sans
 constante de temps à régler.

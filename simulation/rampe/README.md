@@ -116,7 +116,7 @@ plus de référence.
 |---|---|
 | Consigne | U4 (ISO7710F), U5 (tampon), R3, R4, C8, R6, C11, C7 sur V_REF25 |
 | Rampe et sommation | R16, C17, R17, U6 (remise à zéro), R20, R36 |
-| COMP_REG et portes | U2, U8 (porte de masquage), U13 (OU des trois coupures) |
+| COMP_REG et portes | U2, U8 (porte de masquage), U13 et U26 (réunion des trois coupures) |
 | Défaut franc | U21, U23, U24, U25 : voir [`../defaut/README.md`](../defaut/README.md) |
 
 R30 est passée à 680 Ω.

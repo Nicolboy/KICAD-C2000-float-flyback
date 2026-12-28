@@ -9549,7 +9549,7 @@
 	)
 	(wire
 		(pts
-			(xy 127 34.29) (xy 121.92 34.29)
+			(xy 127 34.29) (xy 124.46 34.29)
 		)
 		(stroke
 			(width 0)
@@ -14753,5 +14753,99 @@
 			(justify left bottom)
 		)
 		(uuid "ba7d0586-6157-463f-8bc4-304896ae7a6e")
+	)
+	(wire
+		(pts
+			(xy 124.46 34.29) (xy 121.92 34.29)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "4660107c-b3d1-49ee-ab40-5d900efd1f48")
+	)
+	(junction
+		(at 124.46 34.29)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "d33a49d5-2c92-4887-ae2b-4252eb51b598")
+	)
+	(symbol
+		(lib_id "Connector:TestPoint")
+		(at 124.46 34.29 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "8e38a7e4-a722-4c12-b8ba-20c1a364a009")
+		(property "Reference" "TP27"
+			(at 122.428 28.945 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Value" "VREF_ADC"
+			(at 122.428 30.85 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm"
+			(at 124.46 34.29 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 124.46 34.29 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "point de test"
+			(at 124.46 34.29 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "8a12007a-f2b9-412a-9b7f-a573433dfde5")
+		)
+		(instances
+			(project "KICAD-HT"
+				(path "/c8449ac7-87b3-4a93-889f-06dd686c5aff/2c364a36-1706-47ba-a3af-9fe08e477799"
+					(reference "TP27")
+					(unit 1)
+				)
+			)
+		)
 	)
 )

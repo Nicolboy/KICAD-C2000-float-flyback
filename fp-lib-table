@@ -11,4 +11,5 @@
 	(lib (name "VODA1275") (type "KiCad") (uri "${KIPRJMOD}/../lib_fp_commun/VODA1275.pretty") (options "") (descr "Empreinte custom VODA1275 (Vishay, driver MOSFET photovoltaique) -- partagee entre projets, voir ../KICAD.md"))
 	(lib (name "ACS37030_LZ") (type "KiCad") (uri "${KIPRJMOD}/../lib_fp_commun/ACS37030_LZ.pretty") (options "") (descr "Empreinte custom Allegro ACS37030/32 boitier LZ (SOIC-6 a broches IP fusionnees), plan preliminaire ACS37030-DS Rev.7 p.27 -- partagee entre projets, voir ../KICAD.md"))
 	(lib (name "LPR6235") (type "KiCad") (uri "${KIPRJMOD}/../lib_fp_commun/LPR6235.pretty") (options "") (descr "Empreinte custom LPR6235 (Coilcraft, inductance couplee) -- partagee entre projets (KICAD-HT, polarisationHT-prototype), voir ../KICAD.md"))
+	(lib (name "TestPoint_serre") (type "KiCad") (uri "${KIPRJMOD}/../lib_fp_commun/TestPoint_serre.pretty") (options "") (descr "Point de test 1 mm a contour reduit (0,6 mm) pour les zones denses -- partagee entre projets, voir ../KICAD.md"))
 )
