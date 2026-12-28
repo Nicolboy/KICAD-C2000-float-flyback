@@ -3828,6 +3828,85 @@
 		)
 	)
 	(symbol
+		(lib_id "Device:R")
+		(at 107.95 134.62 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "1665a0ff-b642-4cac-8788-536866ae9cd7")
+		(property "Reference" "R73"
+			(at 105.664 133.35 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Value" "1M"
+			(at 105.664 135.89 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0805_2012Metric"
+			(at 107.95 134.62 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 107.95 134.62 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 107.95 134.62 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "795ce693-5c83-490c-be80-6dc020ff2ece")
+		)
+		(pin "2"
+			(uuid "a646e06f-2aba-499a-9901-191709fefbbf")
+		)
+		(instances
+			(project "KICAD-HT"
+				(path "/c8449ac7-87b3-4a93-889f-06dd686c5aff/d1aa561e-ad66-47ab-8ae9-07ed41f103a3"
+					(reference "R73")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "Connector:TestPoint")
 		(at 267.97 27.94 0)
 		(unit 1)
@@ -6537,13 +6616,23 @@
 	)
 	(wire
 		(pts
-			(xy 92.71 128.27) (xy 115.57 128.27)
+			(xy 92.71 128.27) (xy 107.95 128.27)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
 		(uuid "2d95e397-c5be-4bf0-91bc-30cd21162f21")
+	)
+	(wire
+		(pts
+			(xy 107.95 128.27) (xy 115.57 128.27)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c191b00a-780b-46d7-b0d1-9bdfb0a835ee")
 	)
 	(wire
 		(pts
@@ -6587,13 +6676,43 @@
 	)
 	(wire
 		(pts
-			(xy 87.63 140.97) (xy 123.19 140.97)
+			(xy 87.63 140.97) (xy 107.95 140.97)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
 		(uuid "991fa28f-4558-4c89-9151-cf470fea51c5")
+	)
+	(wire
+		(pts
+			(xy 107.95 128.27) (xy 107.95 130.81)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "84dc6507-05e3-4d03-b309-a9d4196b1d31")
+	)
+	(wire
+		(pts
+			(xy 107.95 138.43) (xy 107.95 140.97)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "2bcae474-782d-4cee-8703-6c77516713a2")
+	)
+	(wire
+		(pts
+			(xy 107.95 140.97) (xy 123.19 140.97)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "7621c952-5161-4441-b1db-4f7900857684")
 	)
 	(wire
 		(pts
@@ -6814,6 +6933,18 @@
 			(type default)
 		)
 		(uuid "7e111af3-6170-45d4-a3f7-596550d4fed4")
+	)
+	(junction
+		(at 107.95 128.27)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "3c63c5e9-46d8-4a13-ac0e-9065822a716c")
+	)
+	(junction
+		(at 107.95 140.97)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "0423d308-d1b0-46c2-9d62-e012705aba71")
 	)
 	(junction
 		(at 31.75 44.45)

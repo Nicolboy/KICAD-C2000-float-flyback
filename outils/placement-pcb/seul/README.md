@@ -93,6 +93,19 @@ voulus des pastilles de In1, Out1 et J2 ; sérigraphie de T2 coupée au droit de
 **Q5 remplacé** (accord du concepteur) : IPD050N10N5 (5 mohm max, 100 V) au lieu de IPD60R360P7 (0,300 ohm typ à 25 °C, 0,702 typ à
 150 °C, fiche p. 5), au schéma et sur la carte B, même empreinte. Q5 est en série avec la sortie : à 3 A, l'ancien n'avait pas de
 température stable avec 35 à 45 °C/W ; le nouveau dissipe environ 0,1 W (calcul). Les autres `.kicad_pcb` gardent l'ancienne valeur.
-Reste à mesurer : tension grille-source de Q5. U20 donne 24 V max à vide (à 10 mA) pour 20 V max admis ; pas de zener au schéma.
+
+**R73 = 1 Mohm, grille-source de Q5** (choix du concepteur, plutôt qu'une zener). U20 est une source de courant jusqu'à 18 V environ
+(VODA1275, fig. 7), donc VGS = courant x R73. Calcul `nuit/q5temps.py`, R35 = 150 ohm, 25 °C, à vérifier par une mesure :
+
+| | mini | typ | maxi |
+|---|---|---|---|
+| VGS, dispersion du pilote seul | 5,2 V | 8,7 V | 13,0 V |
+| VGS, avec en plus la dispersion de la LED | 3,2 V | 8,7 V | 18,5 V |
+| Mise en conduction finie (6,3 V, 3 A) | 4,9 ms | 2,2 ms | 1,3 ms |
+| Blocage fini, circuit interne de U20 (estimé) | 0,1 ms | 0,3 ms | 0,5 ms |
+| Blocage fini, R73 seule | 3,2 ms | 5,4 ms | 7,2 ms |
+
+Le courant du circuit interne de blocage (90 µA) est déduit de toff = 40 µs sous 200 pF : ordre de grandeur, pas une valeur de fiche.
+Critère à la mesure : VGS entre 6 V (RDS(on) garantie par la fiche) et 20 V.
 
 Limites : rien n'est simulé ni mesuré (CEM, thermique) ; sur B les connecteurs et les trous de fixation ont changé de place.
