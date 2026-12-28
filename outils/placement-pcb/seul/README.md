@@ -112,4 +112,8 @@ Critère à la mesure : VGS entre 6 V (RDS(on) garantie par la fiche) et 20 V.
 16 points de test ajoutés, TP7 rapproché de U1. Les pastilles de 1 mm (`TestPoint_serre`, bibliothèque commune) servent aux zones denses.
 Rôle de chaque point : `doc/justification-protection-courant.md`, lexique. DRC : 0 écart actif, mêmes 4 exceptions.
 
+**Raccords au centre** : KiCad accepte une piste qui effleure seulement une pastille ou une zone. `nuit/centre.py` mesure la part de
+chaque bout de piste posée sur du cuivre du même net et signale tout ce qui est sous 90 %. Lancer après chaque routage, en plus du DRC.
+`nuit/recentre.py` corrige les 10 bouts trouvés (VIN au fusible F1, VREF_ADC à R47, J2...). Résultat : 0 bout sur 1560.
+
 Limites : rien n'est simulé ni mesuré (CEM, thermique) ; sur B les connecteurs et les trous de fixation ont changé de place.
