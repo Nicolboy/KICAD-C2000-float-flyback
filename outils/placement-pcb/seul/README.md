@@ -67,8 +67,21 @@ Mesuré sur la carte de départ : 0,2 à 0,5 mm entre le 90 V et l'autre domaine
 A et B sont routées avec. `isol.py` mesure les distances sans passer par KiCad.
 `KICAD-HT.kicad_dru` est corrigé depuis le 2026-12-28, barrière comprise pour les paires avec une pastille (`B.Pin_Type` est faux
 face à une piste, un via ou une zone). Barrière ramenée de 4 à 3,6 mm partout (choix du concepteur : les ISO77xx n'ont que 3 mm
-entre leurs broches). A et B utilisent la même règle et n'ont aucun écart ; `nuit.kicad_dru` est la version d'origine à 4 mm.
+entre leurs broches). A et B utilisent la même règle et n'ont aucun écart.
 Exception ajoutée : HV_BIAS_OUT / HV_BIAS_RECT (séparés par 1 kohm) à 0,2 mm.
+
+## Carte B retenue : revue du 2026-12-28
+
+La carte B est la base de travail. Revue des chemins rapides, puis quatre corrections (chiffres : centres de pastilles) :
+
+| Point | Avant | Après |
+|---|---|---|
+| Boucle primaire par C9 (céramique 1 µF) | 70 mm | 54 mm |
+| Boucle primaire par C1 (réservoir 470 µF) | 62 mm | 65 mm |
+| R7 (rappel de grille) à Q1 | 13,6 mm | 3,3 mm |
+| Écart moyen de la paire ISNS_KP / ISNS_KN | 7,1 mm | 1,1 mm |
+
+En contrepartie, ISNS_AMP passe de 2 à 4 vias. DRC : 0 erreur électrique, 0 liaison manquante, parité au schéma 0.
 
 Limites : rien n'est simulé ni mesuré (CEM, thermique) ; vias sous les pattes de Q1, Q2, Q5 à faire boucher ou à accepter ;
 sur B les connecteurs et les trous de fixation ont changé de place.

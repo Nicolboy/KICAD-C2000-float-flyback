@@ -39,16 +39,16 @@ for nom,f,u,e in (("Voie Vbias","R_vU11_0.txt","U11",.8),("Voie PWM_bias","R_vU1
 print("frontière primaire/secondaire à gauche y=%.2f"%YS)
 bloc("Élévateur","el1.txt",132.5,41.2); bloc("Rail polarisation","ra0.txt",163.5,41.2)
 bloc("Défaut franc","de0.txt",132.5,60.5); bloc("PCMC comparateur","../pr/p0.txt",151.5,69.2)
-bloc("Alimentations","R_alims_0.txt",180.6,58.0,2); bloc("Préampli","R_preamp_0.txt",163.4,87.9); bloc("Seuil","R_seuil_0.txt",176.4,88.0)
-bloc("Pilote Q1","R_pilote_0.txt",175.0,97.0,2); bloc("Bascule","R_bascule_0.txt",184.2,97.4)
+bloc("Alimentations","R_alims_0.txt",180.6,58.0,2); bloc("Préampli","R_preamp_0.txt",163.4,87.9); bloc("Seuil","R_seuil_0.txt",176.4,88.6)
+bloc("Pilote Q1","R_pilote_0.txt",175.6,97.2,2); bloc("Bascule","R_bascule_0.txt",184.7,97.4)
 bloc("Synchro Q2","R_synchro_0.txt",138.0,120.6,2); bloc("3V3 secondaire","R_reg3s_0.txt",130.2,121.2)
 def met(r,x,y,a=0,ref=True):
     f=F(r)
     if f.IsFlipped(): f.Flip(f.GetPosition(),pcbnew.FLIP_DIRECTION_LEFT_RIGHT)
     f.SetOrientationDegrees(a); f.SetPosition(V(x,y)); f.Reference().SetTextAngleDegrees(0); f.Value().SetTextAngleDegrees(0)
-for a in (("T1",157,110,180),("C1",155.5,95.3,90),("C9",155.5,88.7,0),("Q1",170,109.8,90),("R19",167.95,101.2,90),("D1",177.3,109,90),("Q2",144.2,114,270),("D4",137.2,115.3,270),("C3",152,124,270),("C4",159.5,124,270),
+for a in (("T1",157,110,180),("C1",155.5,93.45,90),("C9",155.6,99.95,0),("Q1",170,109.8,90),("R19",167.95,101.2,90),("D1",177.3,109,90),("Q2",144.2,114,270),("D4",137.2,115.3,270),("C3",152,124,270),("C4",159.5,124,270),
  ("Q5",153,133.3,180),("Out1",144.0,135.6,270),("R25",136.6,134.9,0),("F1",173.5,81,0),("In1",193,91,0),("J2",102.3,99.5,180),("J4",99.5,121.5,0),("H1",99.7,43.7,0),("H2",99.7,134.3,0),("H3",192.3,134.3,0),("H4",192.3,43.7,0),
- ("TP10",99,111,0),("TP20",99.3,115.5,0),("TP21",182,131,0),("TP7",183.6,109.6,0),("R7",184.5,113,0),("TP8",163.3,99.4,0),("TP12",110.3,78.6,0),("R37",109.9,81.6,180),("TP6",146.7,124,0),("TP9",165.2,126.5,0),("TP5",143.6,131,0),("R8",139.6,131.3,180),("TP4",140.8,104,0),("R9",136.6,103,0),("R10",136.6,107.2,0),("D6",182.5,44.6,0),("R34",183.8,49.5,180)): met(*a)
+ ("TP10",99,111,0),("TP20",99.3,115.5,0),("TP21",182,131,0),("TP7",171.4,99.85,0),("R7",173.92,101.7,90),("TP8",163.3,99.4,0),("TP12",110.3,78.6,0),("R37",109.9,81.6,180),("TP6",146.7,124,0),("TP9",165.2,126.5,0),("TP5",143.6,131,0),("R8",139.6,131.3,180),("TP4",140.8,104,0),("R9",136.6,103,0),("R10",136.6,107.2,0),("D6",182.5,44.6,0),("R34",183.8,49.5,180)): met(*a)
 L=[f for f in b.GetFootprints() if f.GetReference()=="G***"]
 for f in L:
     if "cartouche" in f.GetFPIDAsString(): f.SetPosition(V(172.5,62.5))
@@ -76,8 +76,16 @@ def vias(net,P):
     for x,y in P: v=pcbnew.PCB_VIA(b); v.SetPosition(V(x,y)); v.SetWidth(600000); v.SetDrill(300000); v.SetNetCode(N[net]); b.Add(v); T.append(v)
 T=[]; gr=lambda x,y,nx,ny,p:[(x+(i-(nx-1)/2)*p,y+(j-(ny-1)/2)*p) for i in range(nx) for j in range(ny)]
 vias("SW_PRI",gr(170,111.9,4,4,1.3)); vias("SW_SEC",gr(144.2,111.9,4,4,1.3)); vias("VOUT_P",gr(155.1,133.3,4,4,1.3))
-vias("GND",[(160.3,91.9),(158.3,91.9),(161.4,93.3),(161.4,95.3),(161.0,97.0),(165.9,98.7)]+[(175.7,103.3),(177.3,103.1),(178.9,103.3)])
+vias("GND",[(160.3,90.0),(158.3,90.0),(161.4,91.4),(161.4,93.4),(161.4,95.4),(157.8,98.9),(159.0,99.9),(159.0,101.0),(165.9,98.7),(166.75,98.35)]+[(175.7,103.3),(177.3,103.1),(178.9,103.3)])
 vias("VOUT_N",[(147.6,118.6),(148.6,119.8),(148.4,121.4),(150.4,126),(150.4,127.4),(154,126),(154,127.4),(157.6,126),(157.6,127.4),(161.5,126),(161.5,127.4),(135.5,120.9),(137.4,121),(133.6,134),(133.6,135.6),(149.2,117.4)])
+def ligne(net,P,w=.25,l=3):
+    for (x0,y0),(x1,y1) in zip(P,P[1:]): t=pcbnew.PCB_TRACK(b); t.SetStart(V(x0,y0)); t.SetEnd(V(x1,y1)); t.SetWidth(U(w)); t.SetLayer(LAY[l]); t.SetNetCode(N[net]); b.Add(t); T.append(t)
+S={}
+for t in b.GetTracks():
+    if t.GetClass()=="PCB_VIA" and t.GetNetname() in("ISNS_KP","ISNS_KN"): S.setdefault(t.GetNetname(),[]).append((mm(t.GetPosition().x),mm(t.GetPosition().y)))
+print("vias shunt",S)
+kn,kp=min(S["ISNS_KN"]),min(S["ISNS_KP"]); kr=max(S["ISNS_KN"]); yn,yp=97.0,97.65; xk=131.75; vias("ISNS_KP",[(164.2,yp)])
+ligne("ISNS_KN",[kn,(xk,kn[1]+xk-kn[0]),(xk,yn-.8),(xk+.8,yn),(kr[0]-abs(kr[1]-yn),yn),kr]); ligne("ISNS_KP",[kp,(kp[0]+abs(yp-kp[1]),yp),(164.2,yp)])
 g=pcbnew.PCB_GROUP(b); g.SetName("Puissance"); b.Add(g)
 for t in T: g.AddItem(t)
 b.BuildListOfNets(); pcbnew.SaveBoard("B0.kicad_pcb",b,True)

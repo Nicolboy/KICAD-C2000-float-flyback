@@ -41,4 +41,4 @@ for f in sys.argv[1:]:
     I=lit(f); print(f)
     test(I,"90 V : 1,1 mm (faces externes)",lambda n:n in HV,lambda n:n not in SEC and n not in HV and n not in EL,1.1,(0,3))
     test(I,"élévateur : 1,1 mm",lambda n:n in EL,lambda n:n not in SEC and n not in HV and n not in EL,1.1,(0,3))
-    test(I,"barrière : 4 mm (4 couches)",lambda n:n in CTL,lambda n:n not in CTL,4.,(0,1,2,3))
+    test(I,"barrière : 3,6 mm (4 couches)",lambda n:n in CTL,lambda n:n not in CTL,3.6,(0,1,2,3))

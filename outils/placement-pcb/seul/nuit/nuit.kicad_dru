@@ -78,9 +78,12 @@
   (condition "A.NetName == 'GND_CTRL' && B.Reference == 'J2' && B.NetName != 'GND_CTRL'")
   (constraint clearance (min 0.15mm)))
 
+# Correction 2026-12-28 : A.Reference != B.Reference et B.Pin_Type != 'no_connect' sont faux des qu'une piste, un
+# via ou une zone est en jeu (ni reference, ni type de broche). La regle ne controlait que pastille contre pastille.
+# 3,6 mm au lieu de 4 (choix du concepteur, 2026-12-28) : les ISO77xx n'ont que 3 mm entre leurs broches.
 (rule "barriere_controle"
-  (condition "A.hasNetclass('CTRL') && !B.hasNetclass('CTRL') && A.Reference != B.Reference && B.Pin_Type != 'no_connect'")
-  (constraint clearance (min 4mm)))
+  (condition "A.hasNetclass('CTRL') && !B.hasNetclass('CTRL') && !(A.Type == 'Pad' && B.Type == 'Pad' && A.Parent == B.Parent) && !(B.Type == 'Pad' && B.Pin_Type == 'no_connect')")
+  (constraint clearance (min 3.6mm)))
 
 # barriere_primaire_secondaire retiree le 2026-10-25 : le secondaire
 # (VOUT_N/VOUT_P, classe SEC) ne sera plus flottant/isole du primaire
@@ -93,9 +96,7 @@
 # Correction de la nuit du 2026-12-22 : A.Parent != B.Parent et A.Reference != B.Reference sont toujours
 # faux entre deux pistes, vias ou zones (meme parent : la carte ; pas de reference). Les distances 1,1 mm et
 # 4 mm n'etaient donc controlees que si une pastille etait en jeu.
-(rule "barriere_controle_cuivre"
-  (condition "A.hasNetclass('CTRL') && !B.hasNetclass('CTRL') && A.Type != 'Pad' && B.Type != 'Pad'")
-  (constraint clearance (min 4mm)))
+
 
 # Noeuds internes de l'elevateur (90 V) : meme distance que la sortie, ajoute dans la nuit du 2026-12-22
 (rule "HT_elevateur"
