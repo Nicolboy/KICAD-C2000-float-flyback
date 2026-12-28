@@ -110,10 +110,10 @@ def commande(vout, rampe, bride=0.8):
 
 
 def netlist(titre, vin, vout, r, fin, pas, sat="nominal", parasites=True, cas="typ", cons="0.5", boucle=None, im0=0., iin0=None, vc0=None, court=None, rsc=5e-3, lsc=20e-9, l=1.0,
-            protege=True, dmax=0.75, debut=0., save="", lsh=.5e-9, vf=.05, r27=220, snub=None, extra="", masse_sec="Rsec Q2_3 0 1m", t0=0.5e-6, lisn=None, seuil=.926966, rbf=False, cuivre_primaire="L_primaire_0.25_10M", ports_retires=()):
+            protege=True, dmax=0.75, debut=0., save="", lsh=.5e-9, vf=.05, r27=220, snub=None, extra="", masse_sec="Rsec Q2_3 0 1m", t0=0.5e-6, lisn=None, seuil=.926966, rbf=False, esl=None, cuivre_primaire="L_primaire_0.25_10M", ports_retires=()):
     """Départ juste avant l'allumage : im0 circule au secondaire, condensateurs chargés (sinon le point de repos est contradictoire).
     court = instant du court-circuit au connecteur Out1 ; l = facteur sur l'inductance ; cons = tension I_CONSIGNE (expression)."""
-    u = Cuivre(parasites, ports_retires, cuivre_primaire, rbf); n = u.n; e = 1 if parasites else 0; vc0 = vout if vc0 is None else vc0; iin0 = 0 if iin0 is None else iin0
+    u = Cuivre(parasites, ports_retires, cuivre_primaire, rbf); n = u.n; e = 1 if (parasites if esl is None else esl) else 0; vc0 = vout if vc0 is None else vc0; iin0 = 0 if iin0 is None else iin0
     esl = lambda v: f" Lser={v}" if e else ""
     fx = flux(sat); fx = fx if l == 1 else "Flux=" + str(l) + "*(" + fx[5:] + ")"
     t = [f"* {titre}", f'.include "{MODELE}"', "* ---- entrée"]

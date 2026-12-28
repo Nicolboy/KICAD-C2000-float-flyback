@@ -26,7 +26,7 @@ def rsil(vin, iin, cw=30e-12, terre=50e-12, usb=True, filtre=False, y=0., relie=
 
 
 R1 = dict(vin=15., vout=12.6, r=8.4, im0=1.07, cons="0.55"); V25 = dict(vin=25., vout=12.6, r=8.4, im0=.16, cons="0.505"); P25 = dict(vin=25., vout=6.3, r=2.1, im0=2.2, cons="0.505")
-CAS = {"15V": (R1, 1.37, {}), "25V": (V25, .82, {}), "25V_6V3": (P25, .85, {}), "15V_sans_cuivre": ({**R1, "parasites": False}, 1.37, {}),
+CAS = {"15V": (R1, 1.37, {}), "25V": (V25, .82, {}), "25V_6V3": (P25, .85, {}), "15V_sans_cuivre": ({**R1, "parasites": False, "esl": True}, 1.37, {}), "15V_amorti_sans_cuivre": ({**R1, "parasites": False, "esl": True, "snub": (22, 1e-9)}, 1.37, {}),
        "15V_cw10": (R1, 1.37, dict(cw=10e-12)), "15V_cw100": (R1, 1.37, dict(cw=100e-12)), "15V_amorti": ({**R1, "snub": (22, 1e-9)}, 1.37, {}), "15V_sans_sonde": (R1, 1.37, dict(usb=False)), "15V_relie": (R1, 1.37, dict(relie=True)), "15V_Y": (R1, 1.37, dict(y=10e-9)),
        "15V_pas_fin": ({**R1, "pas": .25e-9}, 1.37, {}), "15V_filtre_Y_amorti": ({**R1, "snub": (22, 1e-9)}, 1.37, dict(filtre=True, y=10e-9)), "15V_relie_filtre_amorti": ({**R1, "snub": (22, 1e-9)}, 1.37, dict(filtre=True, relie=True))}
 CHOIX = [a for a in sys.argv[1:] if a not in ("mesure", "essai")] or list(CAS)

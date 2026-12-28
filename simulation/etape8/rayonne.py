@@ -21,5 +21,5 @@ if __name__ == "__main__":
     for a, ii, e, c, l, k in lignes:
         m = (a >= 30e6) & (a <= 200e6); x.plot(a[m] / 1e6, dB(e[m]), color=c, lw=1, label=l); i = np.argmax(e[m]); r[k] = {"max (dBµV/m)": round(float(dB(e[m])[i]), 1), "à (MHz)": round(float(a[m][i]) / 1e6, 1)}
         if ii is not None: r[k]["courant commun à cette raie (µA)"] = round(float(ii[m][i]) * 1e6, 1)
-    x.plot([30, 200], [40, 40], color="#eb6263", ls="--", label="repère CISPR 32 classe B à 3 m (40 dBµV/m)"); x.set_xlim(30, 200); x.set_ylim(-40, 100); x.set_xlabel("MHz"); x.set_ylabel("dBµV/m à 3 m"); x.grid(alpha=.2); x.legend(fontsize=9); x.set_title("Champ rayonné estimé à 3 m, 15 V → 12,6 V / 1,5 A"); F.tight_layout(); F.savefig(ICI / "figures/rayonne.png")
+    x.plot([30, 200], [40, 40], color="#eb6263", ls="--", label="repère CISPR 32 classe B à 3 m (40 dBµV/m)"); x.set_xlim(30, 200); x.set_ylim(-40, 100); x.set_xlabel("MHz"); x.set_ylabel("dBµV/m à 3 m"); x.grid(alpha=.2); x.legend(fontsize=9); x.set_title("Champ rayonné estimé à 3 m (câble : 15 V → 12,6 V ; boucles : 25 V → 6,3 V)"); F.tight_layout(); F.savefig(ICI / "figures/rayonne.png")
     r["moments (mm²)"] = [round(float(mp) * 1e6, 1), round(float(ms) * 1e6, 1)]; print(r); (ICI / "rayonne.json").write_text(json.dumps(r, ensure_ascii=False), encoding="utf-8")

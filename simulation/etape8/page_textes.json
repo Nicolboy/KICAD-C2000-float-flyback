@@ -15,7 +15,7 @@
   ],
   [
    "Q5 en court-circuit",
-   "Environ 360 A au ras du connecteur, pour 320 A admis. 202 A au bout de 0,5 m de câble."
+   "Environ 360 A au ras du connecteur (Q5 supposé ohmique), pour 320 A admis. 202 A au bout de 0,5 m de câble."
   ],
   [
    "Pic d'allumage",
@@ -23,11 +23,11 @@
   ],
   [
    "CEM conduite",
-   "Sans filtre, 34 à 47 dB au-dessus du repère. Avec filtre et amortisseur : 11 dB."
+   "À 15 V, sans filtre : 34 à 47 dB au-dessus du repère. Montage final avec filtre et amortisseur : 11 dB."
   ],
   [
    "Rayonnement",
-   "Il vient du câble, pas des boucles du PCB."
+   "Le câble d'alimentation domine très largement les boucles de puissance."
   ]
  ],
  "blocs": [
@@ -83,7 +83,7 @@
    ],
    "points": [
     "À 5 nH, la carte se verrouillerait en marche normale.",
-    "La fuite de T1 oscille à 7 MHz et fait varier la durée de conduction de plus de 100 ns.",
+    "La fuite de T1 oscille à 7 MHz et fait varier la durée de conduction de plus de 100 ns à 15 et 25 V.",
     "22 Ω + 1 nF aux bornes de Q2 ramènent cette variation à moins de 25 ns, pour 0,2 à 0,4 W. Proposition seulement : le schéma n'est pas modifié."
    ]
   },
@@ -105,15 +105,17 @@
    "points": [
     "Sur table, le bruit dominant est du mode commun à 6,8 MHz : T1 pousse le secondaire flottant, le courant revient par la terre.",
     "Relier <code>VOUT_N</code> à <code>GND</code>, comme dans le montage final, en supprime presque tout. Un condensateur de 10 nF entre les deux fait le même effet.",
-    "Il reste l'ondulation d'entrée, 34 dB au-dessus. Un filtre 4,7 µH + 10 µF la ramène sous le repère. Le maximum est alors vers 26 MHz, 11 dB au-dessus.",
-    "Contrôles : écart nul avec la formule à 200 kHz ; 0,4 dB au plus en divisant le pas de calcul par deux."
+    "Il reste un maximum de mode différentiel vers 2 MHz, 34 dB au-dessus. Un filtre 4,7 µH + 10 µF le ramène sous le repère. Avec l'amortisseur, le maximum est alors vers 26 MHz, 11 dB au-dessus.",
+    "Le cuivre du PCB ajoute 4,5 dB au mode différentiel à 200 kHz et environ 13 dB au-dessus de 7 MHz. Il ne change presque pas le mode commun.",
+    "Chiffres à 15 V seulement : à 25 V, le modèle à consigne figée n'est pas périodique et ce relevé n'y vaut pas.",
+    "Contrôles : en mode différentiel, écart nul avec la formule à 200 kHz ; 0,4 dB au plus en divisant le pas de calcul par deux."
    ]
   },
   {
    "id": "rayonne",
    "titre": "5. Rayonnement (ordre de grandeur)",
    "etat": "att",
-   "verdict": "Les boucles du PCB sont bonnes. C'est le câble d'alimentation qui sert d'antenne.",
+   "verdict": "Des deux sources modélisées, le câble d'alimentation domine très largement.",
    "figures": [
     [
      "rayonne.png",
@@ -122,7 +124,8 @@
    ],
    "points": [
     "Boucles du PCB : 1 dBµV/m. Câble : jusqu'à 75 dBµV/m, pour un repère de 40.",
-    "Le filtre d'entrée n'aide presque pas ici. Il faudrait une ferrite de mode commun sur le câble.",
+    "Le filtre d'entrée n'aide presque pas ici. Une ferrite de mode commun sur le câble est une piste, non simulée.",
+    "Non comptés : le champ de T1, les boucles d'écrêteur et de grille, le câble de sortie.",
     "Au-dessus de 30 MHz le modèle n'est plus fiable en valeur absolue : retenir le classement, pas les chiffres."
    ]
   }
@@ -133,7 +136,7 @@
   "Pertes haute fréquence de T1 : absentes, donc oscillations trop fortes.",
   "Q5 en court-circuit : 5 mΩ constants.",
   "Câbles, inductance des condensateurs, capacité vers la terre.",
-  "Relecture indépendante faite après les calculs, sauf pour la CEM et le rayonnement. Le contrôle préalable par fiche de banc n'a pas été fait."
+  "Relecture indépendante faite après les calculs, défauts corrigés. Le contrôle préalable par fiche de banc n'a pas été fait."
  ],
  "temps": [
   [
@@ -165,8 +168,12 @@
    "13 min"
   ],
   [
-   "Page et README",
-   "3 min"
+   "Page, README et seconde relecture",
+   "10 min"
+  ],
+  [
+   "Total",
+   "1 h 59"
   ]
  ]
 }

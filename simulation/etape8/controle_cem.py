@@ -1,6 +1,6 @@
 """Recoupement du banc CEM par des formules fermées, à 200 kHz.
   différentiel : la moitié de l'ondulation relevée sur C9, à travers l'inductance des câbles et les 50 ohms de chaque RSIL
-  commun       : courant injecté par les capacités vers la terre, comparé à (v(mp)+v(mn))/50"""
+Part de la tension simulée sur C9 : contrôle la RSIL et le dépouillement, pas la source. Le mode commun n'est pas recoupé."""
 from mes_cem import *
 def raie(k, q, f0):
     w = lire(d / f"{k}.raw"); t = np.asarray(w.x, float); t = t - t[0]; x = np.arange(int(NM * T / 1e-9)) * 1e-9; y = np.interp(x, t, q(w)); return (y * np.exp(-2j * np.pi * f0 * x)).mean() * np.sqrt(2)

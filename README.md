@@ -248,10 +248,12 @@ Le bruit renvoyé dans les fils d'alimentation est relevé par une RSIL simulée
   <img src="simulation/etape8/figures/cem_conduite.png" alt="Émissions conduites simulées : mode commun et différentiel, effet de la masse, des hypothèses et d'un filtre" width="100%">
 </p>
 
-- **Carte seule** : 47 dB au-dessus du repère vers 6,8 MHz, par mode commun à
+- **Carte seule, à 15 V** : 47 dB au-dessus du repère vers 6,8 MHz, par mode commun à
   travers T1. Relier `VOUT_N` à `GND` ramène l'écart à 34 dB.
-- **Avec un filtre d'entrée et un amortisseur sur Q2** (absents de la carte
-  actuelle) : environ 11 dB au-dessus, vers 26 MHz.
+- **Avec cette liaison, un filtre d'entrée et un amortisseur sur Q2** (ces deux
+  derniers absents de la carte actuelle) : 11 dB au-dessus, vers 26 MHz.
+- **Le cuivre** ajoute 4,5 dB au mode différentiel à 200 kHz et environ 13 dB
+  au-dessus de 7 MHz. Il ne change presque pas le mode commun.
 
 C'est une estimation, pas un essai de conformité. Elle dépend de valeurs supposées,
 d'abord la capacité entre enroulements de T1 (30 pF).
