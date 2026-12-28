@@ -5283,7 +5283,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "IPD60R360P7"
+		(property "Value" "IPD050N10N5"
 			(at 126.365 129.54 0)
 			(show_name no)
 			(do_not_autoplace no)

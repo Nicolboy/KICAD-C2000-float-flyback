@@ -30069,7 +30069,7 @@
 				)
 			)
 		)
-		(property "Value" "IPD60R360P7"
+		(property "Value" "IPD050N10N5"
 			(at 0 5 0)
 			(layer "F.Fab")
 			(uuid "ef998890-e433-4300-bd2e-4870d18ad0c0")

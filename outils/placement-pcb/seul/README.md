@@ -90,9 +90,9 @@ par 18 posés à côté (8, 4 et 6), donc rien à faire boucher et pas de soudur
 DRC : 0 avertissement restant, 4 écarts avec la bibliothèque déclarés et commentés dans `KICAD-HT-nuit-B.kicad_pro` (réglages
 voulus des pastilles de In1, Out1 et J2 ; sérigraphie de T2 coupée au droit des pastilles).
 
-**Q5 à revoir** : IPD60R360P7 (0,300 ohm typ à 25 °C, 0,702 typ à 150 °C, fiche p. 5) est en série avec la sortie. À 1,5 A il dissipe
-environ 1 W. À 3 A le calcul ne trouve pas de température stable avec 35 à 45 °C/W (fiche p. 4), et la quantité de vias n'y change rien.
-IPD050N10N5 (5 mohm max, même empreinte) réglerait le point. Pilote U20 : 24 V max à vide pour 20 V max de grille, sur les
-deux transistors ; aucune zener grille-source au schéma.
+**Q5 remplacé** (accord du concepteur) : IPD050N10N5 (5 mohm max, 100 V) au lieu de IPD60R360P7 (0,300 ohm typ à 25 °C, 0,702 typ à
+150 °C, fiche p. 5), au schéma et sur la carte B, même empreinte. Q5 est en série avec la sortie : à 3 A, l'ancien n'avait pas de
+température stable avec 35 à 45 °C/W ; le nouveau dissipe environ 0,1 W (calcul). Les autres `.kicad_pcb` gardent l'ancienne valeur.
+Reste à mesurer : tension grille-source de Q5. U20 donne 24 V max à vide (à 10 mA) pour 20 V max admis ; pas de zener au schéma.
 
 Limites : rien n'est simulé ni mesuré (CEM, thermique) ; sur B les connecteurs et les trous de fixation ont changé de place.
