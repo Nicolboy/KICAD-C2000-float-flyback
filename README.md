@@ -210,6 +210,26 @@ orange, tension en bleu (tracée seulement là où elle est stable).
   <img src="simulation/etape7/figures/fig_charge.png" alt="Échelon de charge, régulation en tension contre courant crête" width="100%">
 </p>
 
+### Protection de courant, cycle par cycle
+
+Q1 est coupé dès que le courant dépasse 8,43 A, sans attendre le C2000. Un
+dépassement isolé arrête seulement le cycle en cours. Deux dépassements de
+suite verrouillent l'arrêt, jusqu'à ce que le PWM soit coupé pendant au moins
+200 µs.
+
+<p align="center">
+  <img src="simulation/protection/figures/chronogramme.png" alt="Chronogramme simulé : deux dépassements de suite verrouillent le défaut, avec l'état des portes logiques" width="100%">
+</p>
+
+À gauche, les signaux simulés sous ngspice ; à droite, l'état des portes à
+l'instant du curseur. L'étage de puissance y est réduit à une pente de
+courant : le pic de commutation n'est pas représenté.
+
+Une version interactive montre aussi la régulation normale, le dépassement
+isolé, le réarmement et le défaut un cycle sur deux, étape par étape :
+[`chronogramme.html`](simulation/protection/chronogramme.html), à télécharger
+puis à ouvrir dans un navigateur.
+
 ### Linéarisation HV_BIAS (étage d'origine, remplacé)
 
 > Cette étude porte sur le premier étage de polarisation (source 80V externe

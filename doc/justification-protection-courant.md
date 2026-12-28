@@ -185,6 +185,8 @@ ouvert, la LED D6 s'allume et U19 prévient le C2000 (`I_Shunt_ht_comp`).
 
 ![séquence](../simulation/protection/figures/sequence.png)
 
+Pour suivre les signaux pas à pas : [`chronogramme.html`](../simulation/protection/chronogramme.html), à ouvrir dans un navigateur.
+
 **Point fin, vérifié par les fiches seulement.** U23 doit lire U21 au moment même où U21 s'efface. Ça marche si U21 change après le temps de maintien de U23 :
 2,2 ns au minimum contre 1,2 ns demandés (fiche SN74LVC1G74, p. 7). La marge est de 1 ns, soit environ 15 cm de piste d'écart entre
 les deux horloges ; sur la carte B, elles sont à quelques millimètres.

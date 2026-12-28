@@ -1,0 +1,99 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chronogramme de la protection</title>
+<style>
+:root{color-scheme:dark;--page:#0b0b0b;--surf:#191919;--ink:#efefef;--ink2:#9c9c9c;--grid:#303030;--axe:#474747;--reg:#e76624;--ocp:#338ced;--def:#00a888;--cmd:#efefef;--act:#fbb315}
+*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--ink);font:15px/1.45 system-ui,"Segoe UI",sans-serif;padding:18px;max-width:1500px;margin:auto}
+h1{font-size:20px;margin:0 0 2px;font-weight:600}p{margin:0}.sous{color:var(--ink2);font-size:14px;margin-bottom:14px}
+button{font:inherit;font-size:14px;color:var(--ink);background:var(--surf);border:1px solid var(--axe);border-radius:6px;padding:7px 12px;cursor:pointer}
+button:hover{background:#262626}button:focus-visible,#carte:focus-visible{outline:2px solid var(--ocp);outline-offset:2px}button[aria-pressed=true]{background:var(--ink);color:#0b0b0b;border-color:var(--ink)}
+.rang{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.grille{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:14px;align-items:start}
+.bloc{background:var(--surf);border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:12px}
+#etape{min-height:148px;margin-bottom:14px}#etape h2{font-size:16px;margin:2px 0 6px;font-weight:600}#etape .n{color:var(--ink2);font-size:13px}#etape .rang{margin:12px 0 0}
+.leg{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:13px;color:var(--ink2);margin-bottom:6px}.leg i{display:inline-block;width:20px;height:0;border-top:2px solid;vertical-align:middle;margin-right:6px}.leg i.t{border-top-style:dashed}
+svg{display:block;width:100%}svg text{font-family:inherit;fill:var(--ink)}#carte{touch-action:pan-y;cursor:crosshair}
+.note{color:var(--ink2);font-size:13px;margin-top:10px}
+@media(max-width:1000px){.grille{grid-template-columns:minmax(0,1fr)}.droite{display:contents}#etape{margin:0;order:1;min-height:0}.gauche{order:2}.droite .bloc:last-child{order:3}#schema{max-width:460px;margin:auto}}
+</style></head><body>
+<h1>Protection de courant : ce qui se passe à chaque cycle</h1>
+<p class="sous">Signaux calculés par ngspice avec les valeurs du schéma. Rien n'est encore mesuré sur la carte.</p>
+<div class="rang" id="scen" role="group" aria-label="Situation"></div>
+<div class="grille"><div class="bloc gauche"><div class="leg" id="leg"></div>
+<div id="lu" class="leg" style="color:var(--ink);font-variant-numeric:tabular-nums"></div>
+<svg id="carte" tabindex="0" role="img" aria-label="Chronogramme des signaux. Flèches gauche et droite pour changer d'étape."></svg>
+<div class="rang" style="margin:10px 0 0"><button id="moins">Zoom −</button><button id="plus">Zoom +</button><button id="tout">Vue entière</button><button id="lire">Lecture</button><span class="note" style="margin:0">Survole pour lire les valeurs, clique pour fixer le curseur, molette pour zoomer.</span></div></div>
+<div class="droite"><div class="bloc" id="etape"><div class="n" id="en"></div><h2 id="et"></h2><p id="ex"></p><div class="rang"><button id="prec">← Étape</button><button id="suiv">Étape →</button><label class="n"><input type="checkbox" id="loupe"> zoomer sur l'étape</label></div></div>
+<div class="bloc"><svg id="schema" viewBox="0 0 400 452" role="img" aria-label="Schéma des portes au moment du curseur"></svg><p class="note">État des portes au moment du curseur. Case jaune : le bloc agit. Trait épais : le signal est à 1.</p></div></div></div>
+<p class="note">Un « / » devant un nom : le signal agit quand il est à 0. TP : point de test à sonder sur la carte. Entre deux seuils d'entrée, le tracé garde le niveau précédent. L'étage de puissance est réduit à une pente de courant : le pic de commutation n'est pas représenté.</p>
+<script>
+const D=/*DONNEES*/;
+const SIG=[["pwm","PWM_PRI_OUT","ordre du C2000 · TP33","cmd",1],["lebl","PWM_LEB","1 = masquage fini","cmd",1],
+["reg","REG_TRIP","consigne atteinte","reg",1],["prereg","/PRE_REG","0 = coupe · TP36","reg",0],
+["comp","COMP","courant > 8,43 A · TP31","ocp",1],["preocp","/PRE_OCP","0 = coupe · TP32","ocp",0],
+["x","OCP_CYCLE","ce cycle a dépassé","def",1],["y","OCP_PREC","le précédent aussi · TP38","def",1],["nf","/FAULT","0 = verrouillé · TP35","def",0],["arm","ARM","PWM présent","def",1],
+["pre","/PRE","0 = coupe · TP37","cmd",0],["qt","Q_TRIP","coupure mémorisée · TP34","cmd",1],["gate","GATE_Q1","1 = Q1 conduit · TP7","cmd",1]];
+const $=i=>document.getElementById(i),NS="http://www.w3.org/2000/svg",fr=(x,n)=>x.toFixed(n).replace(".",",").replace("-","−");
+function E(p,t,a,x){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(x!=null)e.textContent=x;p.appendChild(e);return e}
+let S,vue,fixe=0,pas=0,cur=0,H={},anim=0;
+// axe des temps : morceaux utiles bout à bout, coupures de largeur fixe
+const G=1.1,plein=()=>{let l=0;S.seg.forEach((s,i)=>l+=s[1]-s[0]+(i?G:0));return l};
+function disp(t){let o=0;for(let i=0;i<S.seg.length;i++){const[a,b]=S.seg[i];if(t<a)return i?o-G*Math.min(1,(a-t)/(a-S.seg[i-1][1])):0;if(t<=b)return o+t-a;o+=b-a+G}return o-G}
+function inv(d){let o=0;for(let i=0;i<S.seg.length;i++){const[a,b]=S.seg[i];if(d<=o+b-a)return Math.max(a,a+d-o);o+=b-a;if(i+1<S.seg.length&&d<o+G)return b+(d-o)/G*(S.seg[i+1][0]-b);o+=G}return S.seg.at(-1)[1]}
+const niv=(k,t)=>{const l=S.L[k];let n=l[0];for(let i=1;i<l.length&&l[i]<=t;i++)n^=1;return n};
+const ana=(k,t)=>{const[x,y]=S.A[k];if(t<=x[0])return y[0];let a=0,b=x.length-1;if(t>=x[b])return y[b];while(b-a>1){const m=a+b>>1;x[m]<=t?a=m:b=m}return y[a]+(y[b]-y[a])*(t-x[a])/((x[b]-x[a])||1)};
+function dessine(){
+ const s=$("carte"),W=Math.max(340,s.clientWidth),etroit=W<640,X0=etroit?104:196,X1=W-(etroit?42:58),AH=190,Y0=12,R=33,YL=Y0+AH+30,HT=YL+SIG.length*R+34;
+ s.setAttribute("viewBox",`0 0 ${W} ${HT}`);s.style.height=HT+"px";s.replaceChildren();
+ const px=d=>X0+(d-vue[0])/(vue[1]-vue[0])*(X1-X0),x=t=>px(disp(t)),y=v=>Y0+AH-v/S.ymax*AH;
+ H={X0,X1,x,Y0,bas:YL+SIG.length*R,dd:e=>{const r=s.getBoundingClientRect(),u=(e.clientX-r.left)*W/r.width;return vue[0]+(Math.min(X1,Math.max(X0,u))-X0)/(X1-X0)*(vue[1]-vue[0])}};
+ const cp=E(E(s,"defs",{}),"clipPath",{id:"c"});E(cp,"rect",{x:X0,y:0,width:X1-X0,height:HT});
+ // grille
+ const pasT=[.01,.02,.05,.1,.2,.5,1,2,5].find(p=>(vue[1]-vue[0])/p<=(etroit?6:12))||5,g=E(s,"g",{"clip-path":"url(#c)"});
+ S.seg.forEach(([a,b],i)=>{for(let k=Math.ceil(a/pasT-1e-6);k*pasT<=b+1e-9;k++){const t=k*pasT,d=disp(t);if(d<vue[0]-1e-9||d>vue[1]+1e-9)continue;E(g,"line",{x1:px(d),x2:px(d),y1:Y0,y2:H.bas,stroke:"var(--grid)"});E(s,"text",{x:px(d),y:H.bas+16,"text-anchor":"middle","font-size":12,style:"fill:var(--ink2)"},fr(t,pasT<.1?2:pasT<1?1:0))}});
+ E(s,"text",{x:X0-10,y:H.bas+16,"text-anchor":"end","font-size":12,style:"fill:var(--ink2)"},"temps (µs)");
+ for(let v=0;v<=S.ymax+1e-9;v+=S.ymax>1.5?.5:.25){E(s,"line",{x1:X0,x2:X1,y1:y(v),y2:y(v),stroke:v?"var(--grid)":"var(--axe)"});E(s,"text",{x:X0-10,y:y(v)+4,"text-anchor":"end","font-size":12,style:"fill:var(--ink2)"},fr(v,2)+" V")}
+ // analogique
+ const lig=(k,c,w,o)=>{const[a,b]=S.A[k];E(g,"polyline",{points:a.map((t,i)=>x(t).toFixed(2)+","+y(b[i]).toFixed(2)).join(" "),fill:"none",stroke:c,"stroke-width":w,"stroke-linejoin":"round",...o})};
+ E(g,"line",{x1:X0,x2:X1,y1:y(S.vth),y2:y(S.vth),stroke:"var(--ocp)","stroke-width":1.5,"stroke-dasharray":"6 4"});
+ lig("cons","var(--reg)",1.5,{"stroke-dasharray":"6 4"});if(S.rampe)lig("vr","var(--ink2)",1.5,{});lig("som","var(--reg)",2,{});lig("isns","var(--ocp)",2,{});
+ // logique
+ SIG.forEach(([k,n,r,c,act],i)=>{const h=YL+i*R+6,b=h+R-13,l=S.L[k],col=`var(--${c})`,ts=[S.seg[0][0],...l.slice(1),S.seg.at(-1)[1]];let v=l[0],p="";
+  for(let j=0;j<ts.length-1;j++){const a=x(ts[j]),z=x(ts[j+1]),yy=v?h:b;if(v==act)E(g,"rect",{x:a,y:h,width:Math.max(0,z-a),height:b-h,fill:col,opacity:c=="cmd"?.13:.28});p+=(j?"L":"M")+a.toFixed(2)+" "+yy+"L"+z.toFixed(2)+" "+yy;v^=1}
+  E(g,"path",{d:p,fill:"none",stroke:col,"stroke-width":2});
+  E(s,"rect",{x:0,y:h,width:3,height:b-h,fill:col});E(s,"text",{x:9,y:etroit?h+14:h+8,"font-size":etroit?12:13,"font-weight":600},n);if(!etroit)E(s,"text",{x:9,y:h+22,"font-size":11.5,style:"fill:var(--ink2)"},r)});
+ // coupures de l'axe
+ let o=0;S.seg.forEach(([a,b],i)=>{if(i){const q=S.seg[i-1][1],u=px(o),w=px(o+G)-u;E(g,"rect",{x:u,y:Y0,width:w,height:H.bas-Y0,fill:"var(--page)",opacity:.92});const m=u+w/2,yy=Y0+AH/2;E(g,"text",{x:m,y:yy,"text-anchor":"middle","font-size":12,transform:`rotate(-90 ${m} ${yy})`,style:"fill:var(--ink2)"},`${fr(a-q,0)} µs sans bascule`);o+=G}o+=b-a});
+ // repères d'étapes
+ S.etapes.forEach((e,i)=>{const q=x(e.t);if(q<X0||q>X1)return;E(s,"path",{d:`M${q-4} 2h8l-4 7z`,fill:i==pas?"var(--act)":"var(--ink2)"})});
+ H.c=E(s,"g",{});curseur(cur)}
+function curseur(t){cur=t;const g=H.c;g.replaceChildren();const q=H.x(t);if(q>=H.X0-1&&q<=H.X1+1)E(g,"line",{x1:q,x2:q,y1:H.Y0-3,y2:H.bas,stroke:"var(--act)","stroke-width":1.5});
+ SIG.forEach(([k,,,,act],i)=>{const v=niv(k,t);E(g,"text",{x:H.X1+12,y:H.Y0+190+30+i*33+20,"font-size":15,"font-weight":v==act?700:400,style:`fill:var(--${v==act?"ink":"ink2"})`},v)});
+ $("lu").replaceChildren(...[`t = ${fr(t,3)} µs`,`courant dans Q1 : ${fr(ana("i",t),1)} A`,`ISNS_AMP : ${fr(ana("isns",t),2)} V`,`SOMME_REG : ${fr(ana("som",t),2)} V`,`I_CONSIGNE : ${fr(ana("cons",t),2)} V`].map(x=>{const e=document.createElement("span");e.textContent=x;return e}));schema(t)}
+function schema(t){const s=$("schema");s.replaceChildren();const v={};SIG.forEach(a=>v[a[0]]=niv(a[0],t));v.pp=v.nf&v.preocp;v.q1=niv("q1",t);
+ const f=(p,k,lab,lx,ly,c,anc)=>{const h=v[k];E(s,"path",{d:p,fill:"none",stroke:`var(--${c})`,"stroke-width":h?3.5:1.2,opacity:h?1:.55});if(lab)E(s,"text",{x:lx,y:ly,"font-size":11.5,"text-anchor":anc||"start"},`${lab} = ${h}`)};
+ f("M75 58V96","comp","COMP",82,80,"ocp");f("M325 58V96","reg","REG_TRIP",318,80,"reg","end");f("M155 115H130","lebl","",0,0,"cmd");f("M245 115H270","lebl","",0,0,"cmd");
+ f("M75 134V172","preocp","/PRE_OCP",82,166,"ocp");f("M75 150H200V324","preocp","",0,0,"ocp");f("M325 134V324","prereg","/PRE_REG",318,230,"reg","end");
+ f("M75 210V248","x","OCP_CYCLE",82,232,"def");f("M20 191H9V343H20","x","",0,0,"def");f("M75 286V324","y","OCP_PREC",82,309,"def");
+ f("M130 343H150","nf","/FAULT",110,377,"def");f("M250 343H270","pp","",0,0,"cmd");f("M325 362V400","pre","/PRE",318,386,"cmd","end");f("M270 419H250","qt","",0,0,"cmd");E(s,"text",{x:260,y:450,"font-size":11.5,"text-anchor":"middle"},`Q_TRIP = ${v.qt}`);f("M150 419H130","gate","",0,0,"cmd");E(s,"text",{x:140,y:450,"font-size":11.5,"text-anchor":"middle"},`GATE = ${v.gate}`);
+ const b=(x,y,w,n,o,act)=>{E(s,"rect",{x,y,width:w,height:38,rx:5,fill:act?"var(--act)":"#262626",stroke:act?"var(--act)":"var(--axe)"});const c=act?"#0b0b0b":"var(--ink)";E(s,"text",{x:x+w/2,y:y+16,"text-anchor":"middle","font-size":12.5,"font-weight":600,style:`fill:${c}`},n);E(s,"text",{x:x+w/2,y:y+31,"text-anchor":"middle","font-size":11.5,style:`fill:${c}`},o)};
+ b(20,20,110,"U16 protection",v.comp?"> 8,43 A":"courant OK",v.comp);b(270,20,110,"U2 régulation",v.reg?"consigne atteinte":"sous la consigne",v.reg);
+ b(155,96,90,"Masquage",v.lebl?"fini":v.pwm?"en cours":"PWM bas",0);b(20,96,110,"U17",v.preocp?"laisse passer":"demande coupure",!v.preocp);b(270,96,110,"U8",v.prereg?"laisse passer":"demande coupure",!v.prereg);
+ b(20,172,110,"U21 ce cycle",v.x?"a dépassé":"rien vu",v.x);b(20,248,110,"U23 le précédent",v.y?"avait dépassé":"rien vu",v.y);b(20,324,110,"U24 défaut",v.nf?"non":"verrouillé",!v.nf);
+ b(150,324,100,"U13",v.pp?"laisse passer":"demande coupure",!v.pp);b(270,324,110,"U26",v.pre?"laisse passer":"demande coupure",!v.pre);
+ b(270,400,110,"U18 mémoire",v.qt?"coupure retenue":"vide",v.qt);b(150,400,100,"U1 driver",v.gate?"commande Q1":"grille à 0",v.gate);b(20,400,110,"Q1",v.q1?"conduit":"ouvert",v.q1)}
+const borne=(a,l)=>{const m=plein();l=Math.min(m,Math.max(.06,l));a=Math.min(m-l,Math.max(0,a));vue=[a,a+l]};
+function etape(i){pas=Math.max(0,Math.min(S.etapes.length-1,i));const e=S.etapes[pas];fixe=e.t;$("en").textContent=`Étape ${pas+1} sur ${S.etapes.length}`;$("et").textContent=e.titre;$("ex").textContent=e.texte;$("prec").disabled=!pas;$("suiv").disabled=pas==S.etapes.length-1;const d=disp(fixe);if($("loupe").checked)borne(d-.35,.8);else if(d<vue[0]||d>vue[1])borne(0,99);cur=fixe;dessine()}
+function choisit(k){arrete();S=D[k];vue=[0,plein()];document.querySelectorAll("#scen button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.k==k));
+ const L=[["var(--ocp)","","ISNS_AMP : image du courant (0,11 V par A)"],["var(--ocp)","t","seuil de protection, 0,927 V"],["var(--reg)","","SOMME_REG : courant + rampe"],["var(--reg)","t","I_CONSIGNE"]];if(S.rampe)L.push(["var(--ink2)","","V_RAMPE"]);
+ $("leg").replaceChildren(...L.map(([c,t,n])=>{const e=document.createElement("span"),i=document.createElement("i");i.style.borderColor=c;i.className=t;e.append(i,n);return e}));etape(0)}
+function arrete(){cancelAnimationFrame(anim);anim=0;$("lire").textContent="Lecture"}
+const zoom=(k,c)=>{const l=vue[1]-vue[0];c=c??Math.min(vue[1],Math.max(vue[0],disp(fixe)));borne(c-(c-vue[0])*k,l*k);dessine()};
+for(const k in D){const b=document.createElement("button");b.textContent=D[k].nom;b.dataset.k=k;b.onclick=()=>choisit(k);$("scen").append(b)}
+$("prec").onclick=()=>{arrete();etape(pas-1)};$("suiv").onclick=()=>{arrete();etape(pas+1)};$("loupe").onchange=()=>{if(!$("loupe").checked)borne(0,99);etape(pas)};
+$("plus").onclick=()=>zoom(.5);$("moins").onclick=()=>zoom(2);$("tout").onclick=()=>{$("loupe").checked=false;borne(0,99);dessine()};
+$("lire").onclick=()=>{if(anim)return arrete();$("lire").textContent="Pause";let d=vue[0],p=0;const l=vue[1]-vue[0],f=q=>{if(p)d+=(q-p)/16000*l;p=q;if(d>=vue[1])return arrete();fixe=inv(d);curseur(fixe);anim=requestAnimationFrame(f)};anim=requestAnimationFrame(f)};
+const c=$("carte");c.onpointermove=e=>{if(!anim)curseur(inv(H.dd(e)))};c.onpointerleave=()=>{if(!anim)curseur(fixe)};c.onclick=e=>{arrete();fixe=inv(H.dd(e));curseur(fixe)};
+c.addEventListener("wheel",e=>{e.preventDefault();zoom(e.deltaY>0?1.3:1/1.3,H.dd(e))},{passive:false});
+addEventListener("keydown",e=>{if(e.target.tagName=="INPUT")return;if(e.key=="ArrowRight"){arrete();etape(pas+1)}else if(e.key=="ArrowLeft"){arrete();etape(pas-1)}});
+new ResizeObserver(()=>S&&dessine()).observe($("carte").parentNode);choisit("regulation");
+</script></body></html>
