@@ -199,14 +199,26 @@ ouvert, sans impulsion parasite au front suivant du PWM (vérifié en simulation
 - La simulation remplace l'étage de puissance par la pente du courant. Elle prouve la logique et les retards, pas la tenue de Q1
   ni l'immunité au bruit.
 
-## 7. `VREF_ADC` : déjà isolée
+## 7. `VREF_ADC` : liée au MCU, isolée de la puissance
 
-`VREF_ADC` appartient au **côté contrôle**, comme l'ADC du C2000. Elle arrive par J4 avec `GND_CTRL`, et va aux broches REFIN de U7, U9,
-U11 et U22, situées du côté sortie de ces amplis isolés. Elle ne traverse donc pas la barrière. Sur la carte B, son cuivre reste à plus de
-7 mm du début de la barrière, et la distance de 3,6 mm avec l'autre domaine est contrôlée.
+**Vis-à-vis du MCU, `VREF_ADC` n'est pas isolée.** Elle vient de la référence du C2000 par un simple suiveur (U8, TLV9151, sur le
+powershield). Ce suiveur évite que les quatre amplis chargent la référence ; il n'apporte aucune isolation. `GND_CTRL` est la masse
+du MCU, reliée par J2 et J4.
 
-Côté powershield, la référence envoyée sur la nappe sort d'un suiveur (U8, TLV9151) : la charge des quatre amplis ne perturbe pas
-la référence du C2000. L'isoler une seconde fois créerait un écart entre les amplis et l'ADC, qui doivent partager la même.
+**Vis-à-vis de la puissance, la barrière est dans les amplis U7, U9, U11 et U22 :**
+
+| Côté puissance | Barrière | Côté MCU |
+|---|---|---|
+| entrée, VDD1, GND1 (broches 1 à 4) | dans l'ampli | `REFIN` (6), sortie (7), `3V3_ISO` (8), `GND_CTRL` (5) |
+
+`REFIN` et la sortie de mesure sont du même côté, avec la même masse, et la sortie va à l'ADC par de simples résistances. Isoler `VREF_ADC` du MCU ne
+protégerait donc rien de plus : la sortie resterait reliée. Cela ajouterait en revanche un écart entre la référence des amplis et celle
+de l'ADC, qui doivent être la même.
+
+La sécurité repose sur la distance entre ce net et la puissance : sur la carte B, son cuivre est à plus de 7 mm du début de la
+barrière, et les 3,6 mm entre les deux domaines sont contrôlés.
+
+Attention au nom `3V3_ISO` : cette alimentation est isolée de l'entrée du powershield, **pas du MCU**, dont elle partage la masse.
 
 ## 8. Lexique des signaux
 
@@ -246,7 +258,7 @@ Un nom qui commence par `~` est **actif à 0** : au repos il vaut 1.
 | `V_RAMPE` | rampe de compensation | 0 à 1,1 V | – |
 | `SOMME_REG` | courant + rampe | 0 à 0,95 V | – |
 | `I_CONSIGNE` | consigne de courant crête | 0 à 0,88 V | TP28 |
-| `VREF_ADC` | référence des amplis isolés, **côté contrôle** (masse `GND_CTRL`) | tension de référence de l'ADC | TP27 |
+| `VREF_ADC` | référence du C2000 pour les amplis, **côté MCU, non isolée de lui** (masse `GND_CTRL`) | tension de référence de l'ADC | TP27 |
 | `BIAS_SENSE` | image de la polarisation | 1/48 de `HV_BIAS_OUT` | TP26 |
 | `BIAS_SW_PRI`, `BIAS_SW_SEC` | nœuds de découpage de l'élévateur | **jusqu'à environ 50 V et 100 V** | TP24, TP25 |
 | `HV_BIAS_OUT` | sortie de l'élévateur | **jusqu'à 90 V** | TP4 |
