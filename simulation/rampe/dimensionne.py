@@ -8,6 +8,7 @@
 Sortie : rampe_resultats.json.
 """
 import itertools, json, math, pathlib, sys
+from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 ICI = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(ICI.parent / "etape0"))
@@ -17,7 +18,8 @@ import rampe                              # noqa: E402
 from rampe import Rampe, point, TD, T      # noqa: E402
 
 CAND = {
-    "A": dict(ra=1.8e3, rb=6.8e3, rr=5.6e3, cr=1.5e-9),
+    "A": dict(ra=2.7e3, rb=10e3, rr=8.2e3, cr=1e-9),      # retenu : condensateur de décade
+    "E": dict(ra=1.8e3, rb=6.8e3, rr=5.6e3, cr=1.5e-9),
     "B": dict(ra=2.2e3, rb=5.6e3, rr=4.7e3, cr=3.3e-9),
     "C": dict(ra=2.2e3, rb=6.8e3, rr=3.9e3, cr=3.3e-9),
     "D": dict(ra=1.5e3, rb=5.6e3, rr=3.9e3, cr=2.2e-9),
@@ -80,18 +82,27 @@ def resume(ms):
             f"consigne max {max(m['u_A'] for m in ms):.2f} A")
 
 
+def evalue(x):
+    """Un candidat (None = pente constante) : lancé dans son propre processus."""
+    n, c = x
+    if c is None:
+        return n, c, None, None, None, marges_boucle(None)
+    q = Rampe(**c)
+    return n, c, q, *pire(c), marges_boucle(q)
+
+
 def main():
     rep = {}
-    ref = marges_boucle(None)
-    print("pente constante 0,63 A/µs :", resume(ref))
-    rep["reference"] = ref
-    for n, c in CAND.items():
-        q = Rampe(**c)
+    with ProcessPoolExecutor(6) as ex:
+        res = list(ex.map(evalue, [("reference", None), *CAND.items()]))
+    for n, c, q, lo, hi, ms in res:
+        if c is None:
+            print("pente constante 0,63 A/µs :", resume(ms))
+            rep[n] = ms
+            continue
         p = point(11, 12.6, 8.4)
         a = q.alpha(p["t_trip"], p["ival"], p["m1"], p["m2"])
-        lo, hi = pire(c)
         tau_off = (47 + 25) * c["cr"]
-        ms = marges_boucle(q)
         rep[n] = dict(c, a=q.a, alpha_coin=a, pire_alpha=lo, marges=ms)
         print(f"\n{n} {c}\n  a = {q.a:.3f}, Se coin {q.se(p['t_trip'], p['ival'], p['m1'])/1e6:.3f} A/µs, "
               f"pente initiale {q.se(0, p['ival'], p['m1'])/1e6:.3f}, α coin {a:.3f}"

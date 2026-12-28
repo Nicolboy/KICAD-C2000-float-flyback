@@ -32,5 +32,5 @@ ax[2].axhline(0, color="#777", lw=0.8)
 ax[2].set(title="Perturbation du courant de vallée", xlabel="cycle", ylabel="écart restant (% de l'écart initial)")
 for q in ax:
     q.grid(alpha=0.25); q.legend(fontsize=9, frameon=False)
-fig.suptitle("Compensation de pente par rampe RC (1,8 k / 6,8 k / 5,6 k / 1,5 nF)", fontsize=13)
+fig.suptitle("Compensation de pente par rampe RC (2,7 k / 10 k / 8,2 k / 1 nF)", fontsize=13)
 fig.tight_layout(); fig.savefig(ICI / "figures/fig_rampe.png")

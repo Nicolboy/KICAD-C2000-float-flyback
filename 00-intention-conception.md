@@ -552,10 +552,10 @@ Côté primaire (control, GND-référencé) :
 en parallèle de R14 sur demande explicite de l'utilisateur (compense la
 réponse HF du pont) :
 ```
-R13 = 51k (haut)   R14 = 10k (bas)   ratio = 10/61 = 0,1639
-Vout=13V (spec max)    → INP=2,13V   (< 2,25V linéaire, marge 0,12V)
-Vout=12,6V (coin réel) → INP=2,07V
-Vout=6,3V  (coin réel) → INP=1,03V
+R13 = 56k (haut)   R14 = 10k (bas)   ratio = 10/66 = 0,1515   (51k jusqu'au 2026-12-28, E12 depuis)
+Vout=13V (spec max)    → INP=1,97V   (< 2,25V linéaire, marge 0,28V)
+Vout=12,6V (coin réel) → INP=1,91V
+Vout=6,3V  (coin réel) → INP=0,95V
 ```
 
 **Filtre RC de sortie** (R15=100Ω série, C24=1nF vers GND, sur demande de

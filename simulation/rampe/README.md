@@ -9,9 +9,9 @@ tolérances calculées, et les correcteurs restent valables sans retouche.**
 ## Le montage
 
 ```
-PWM_PRI_OUT ──R_R 5,6k──┬──── v_C ────R_B 6,8k────┬──── COMP_REG, entrée +
+PWM_PRI_OUT ──R_R 8,2k──┬──── v_C ────R_B 10k ────┬──── COMP_REG, entrée +
                         │                         │
-                   C_R 1,5 nF                R_A 1,8k
+                   C_R 1 nF                  R_A 2,7k
                         │                         │
                        GND                   ISNS_AMP (U14)
 
@@ -23,17 +23,17 @@ v_C ──R_D 47 Ω── sortie du 74LVC1G07 (drain ouvert), entrée = PWM_PRI_
   talon de tension pendant la remise à zéro.
 - **Sans tampon** (concepteur, 2026-12-16). R_A + R_B
   charge C_R ; cette charge est dans le calcul. Un tampon sur v_C amortirait
-  un peu mieux (α = −0,31 au lieu de −0,41 au coin 11 V / 12,6 V, calculé),
+  un peu mieux (α = −0,30 au lieu de −0,40 au coin 11 V / 12,6 V, calculé),
   au prix d'un circuit de plus. Les deux conviennent.
 - **U16 (protection) reste branché sur ISNS_AMP brut** : son seuil de 8,43 A
   ne bouge pas.
 
 | Repère | Valeur | Remarque |
 |---|---|---|
-| R_A, R_B | 1,8 kΩ, 6,8 kΩ, 1 % | divise le courant par 1,26 : 87 mV/A à COMP_REG |
-| R_R | 5,6 kΩ, 1 % | 0,6 mA au plus sur PWM_PRI_OUT |
-| C_R | 1,5 nF, **C0G 5 %** | tolérance prise dans le calcul du pire cas |
-| R_D | 47 Ω | limite le courant de décharge ; remise à zéro en 11 constantes de temps sur 1,25 µs |
+| R_A, R_B | 2,7 kΩ, 10 kΩ, 1 % | divise le courant par 1,27 : 87 mV/A à COMP_REG |
+| R_R | 8,2 kΩ, 1 % | 0,4 mA au plus sur PWM_PRI_OUT |
+| C_R | 1 nF, **C0G 5 %** | tolérance prise dans le calcul du pire cas |
+| R_D | 47 Ω | limite le courant de décharge ; remise à zéro en 17 constantes de temps sur 1,25 µs |
 
 ## Ce que ça donne
 
@@ -50,10 +50,10 @@ réel à la place de la rampe idéale ([`verifie_rampe.py`](verifie_rampe.py)) :
 
 | Point | α calculé | α simulé | Rampe idéale (étape 2) |
 |---|---|---|---|
-| 11 V / 12,6 V | −0,421 | −0,424 | −0,364 |
-| 15 V / 12,6 V | −0,315 | −0,318 | −0,296 |
-| 25 V / 12,6 V (premier rapport) | −0,187 | −0,195 | — |
-| **11 V / 13 V, L −20 %** | −0,555 | −0,559 | — |
+| 11 V / 12,6 V | −0,406 | −0,409 | −0,364 |
+| 15 V / 12,6 V | −0,302 | −0,303 | −0,296 |
+| 25 V / 12,6 V (premier rapport) | −0,178 | −0,185 | — |
+| **11 V / 13 V, L −20 %** | −0,541 | −0,543 | — |
 
 ![rampe](figures/fig_rampe.png)
 
@@ -63,31 +63,31 @@ est lu sur le premier rapport, et non par régression.
 
 - **Tolérances** (L ±20 %, C ±5 %, R ±1 %, alimentation ±5 %, gain de mesure
   ±3 %, retard de coupure de 80 à 124 ns, grille CCM de 11 à 25 V et 5,5 à
-  13 V) : le pire α calculé vaut −0,60, à 11 V / 13 V.
+  13 V) : le pire α calculé vaut −0,59, à 11 V / 13 V.
 - **Boucle de tension** : modèle échantillonné de l'étape 0, correcteurs R1
   et R2 inchangés, 24 points ([`dimensionne.py`](dimensionne.py)). Les
   marges montent partout : MP de 0,1 à 2,1°, MG de 0,1 à 0,7 dB. La fréquence
-  de coupure baisse de 1 à 7 %. Les minima restent 50,2° et 8,0 dB.
+  de coupure baisse de 1 à 7 %. Les minima restent 50,5° et 8,0 dB.
 
 ## La chaîne de consigne, adaptée à cette rampe
 
 Le pont R_A/R_B réduit le gain. Pour garder la pleine échelle de 10,12 A des
-étapes 0 à 7, donc les mêmes correcteurs, il faut 0,880 V
+étapes 0 à 7, donc les mêmes correcteurs, il faut 0,877 V
 ([`consigne.py`](consigne.py)).
 
 | Élément | Valeur | Résultat |
 |---|---|---|
-| Pont après le tampon 2,5 V | 3,3 kΩ / 1,8 kΩ | 0,882 V, soit 10,14 A |
-| Filtre RC-RC | 8,2 nF sur le pont, puis 10 kΩ et 1 nF | −14,8° à 2 kHz (−15,2° pour l'idéal 2 × 15 kHz) ; ondulation 42 mA crête |
+| Pont après le tampon 2,5 V | 3,3 kΩ / 1,8 kΩ | 0,882 V, soit 10,19 A |
+| Filtre RC-RC | 10 nF sur le pont, puis 8,2 kΩ et 1 nF | −15,0° à 2 kHz (−15,2° pour l'idéal 2 × 15 kHz) ; ondulation 43 mA crête |
 | **R30** | **680 Ω au lieu de 1 kΩ** | à pleine consigne, 1 kΩ ne laisse plus rien à l'ATL431 ; 680 Ω lui laisse 0,19 mA au pire cas, tampon compris, pour 35 µA requis |
-| Découplage du tampon sur V_REF25 | **moins de 10 nF** (4,7 nF) | au-delà, et jusqu'à quelques µF, l'ATL431 est instable (fiche p.7, fig. 5-14) |
+| Découplage du tampon sur V_REF25 | **moins de 10 nF** (1 nF) | au-delà, et jusqu'à quelques µF, l'ATL431 est instable (fiche p.7, fig. 5-14) |
 
 - La consigne à fond commande 8,2 à 8,8 A selon le point : c'est proche du
   seuil de protection de 8,43 A. Les deux viennent de la même référence, donc
   une dérive de l'ATL431 les déplace ensemble.
 - Le courant d'entrée du LMV7219 (2 µA max de −40 à 85 °C,
   fiche p.5, tbl 6.5, lu sur l'image) décale
-  la consigne de 0,22 A au plus. La boucle de tension le corrige. C'est ce
+  la consigne de 0,17 A au plus. La boucle de tension le corrige. C'est ce
   qui interdit un second étage de filtre à plus de 10 kΩ.
 
 ## Les connecteurs ajoutés

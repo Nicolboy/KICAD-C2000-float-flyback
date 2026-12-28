@@ -4155,7 +4155,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "4.7n"
+		(property "Value" "1n"
 			(at 118.872 154.94 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4398,7 +4398,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "8.2n"
+		(property "Value" "10n"
 			(at 153.162 190.5 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4478,7 +4478,7 @@
 				)
 			)
 		)
-		(property "Value" "10k"
+		(property "Value" "8.2k"
 			(at 165.1 188.976 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4728,7 +4728,7 @@
 				)
 			)
 		)
-		(property "Value" "5.6k"
+		(property "Value" "8.2k"
 			(at 260.35 152.146 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4808,7 +4808,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "1.5n"
+		(property "Value" "1n"
 			(at 309.372 153.67 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4969,7 +4969,7 @@
 				)
 			)
 		)
-		(property "Value" "6.8k"
+		(property "Value" "10k"
 			(at 321.31 152.146 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5048,7 +5048,7 @@
 				)
 			)
 		)
-		(property "Value" "1.8k"
+		(property "Value" "2.7k"
 			(at 321.31 169.926 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7087,7 +7087,7 @@
 				)
 			)
 		)
-		(property "Value" "1k"
+		(property "Value" "220"
 			(at 39.37 46.736 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7244,7 +7244,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "22p"
+		(property "Value" "100p"
 			(at 52.832 52.07 0)
 			(show_name no)
 			(do_not_autoplace no)

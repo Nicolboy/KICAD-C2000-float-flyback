@@ -58,8 +58,8 @@ Cim  im 0 1n ic=2.5
 Rim  im 0 1g
 * ---- shunt 10 mohms, filtre R27 C47, ampli gain 11 (50 MHz / 11)
 Bsh  sh 0 V = 0.01*v(im)*v(q1)
-R27  sh inp 1k
-C47  inp 0 22p
+R27  sh inp 220
+C47  inp 0 100p
 * D5 BAT54S : 10 pF max par diode ; 10 pF au total poses en typique, 20 pF en max
 Cd5  inp 0 {cd5}
 Bamp ao 0 V = min(3.25, 11*v(inp))
@@ -72,13 +72,13 @@ E16  d16 0 isns vth 1
 R33  pwm leb 5.6k
 C52  leb 0 100p ic=0
 * ---- regulation : rampe R16 C17, remise a zero U6 R17, somme R20 R36
-R16  pwm vr 5.6k
-C17  vr 0 1.5n ic=0
+R16  pwm vr 8.2k
+C17  vr 0 1n ic=0
 R17  vr raz 47
 Sraz raz 0 vraz 0 sod
 .model sod sw(vt=0.5 vh=0.1 ron=12 roff=10meg)
-R20  vr som 6.8k
-R36  isns som 1.8k
+R20  vr som 10k
+R36  isns som 2.7k
 Csom som 0 5p
 E2   d2 0 som cons 1
 * ---- presence du PWM : R39 D3 C30 R38 U25

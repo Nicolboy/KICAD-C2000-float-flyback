@@ -1,70 +1,70 @@
 {
  "typ": {
   "cycles de dépassement": [
-   12.086,
-   23.426,
-   24.464
+   12.085,
+   23.432,
+   24.459
   ],
   "FAULT monte au cycle": [
-   24.474
+   24.469
   ],
   "FAULT retombe après l'arrêt (µs)": [
-   116.9
+   117.1
   ],
-  "crête en régulation (A)": 4.74,
+  "crête en régulation (A)": 4.69,
   "crêtes, coeur saturé (A)": [
-   10.9
+   10.8
   ],
   "crêtes, consigne perdue (A)": [
-   8.65,
-   8.65
+   8.63,
+   8.63
   ],
   "retard seuil -> Q1 ouvert (ns)": [
-   144,
-   144
+   134,
+   134
   ],
   "Q1 ou grille actifs pendant le défaut": false,
   "V_RAMPE crête, résidu (V)": [
-   1.071,
-   4e-05
+   1.091,
+   3e-05
   ],
-  "SOMME_REG max (V)": 0.921,
+  "SOMME_REG max (V)": 0.922,
   "masquage, 1er cycle puis établi (ns)": [
-   519,
-   415
+   515,
+   416
   ],
   "CONFORME": true
  },
  "max": {
   "cycles de dépassement": [
-   12.1,
-   23.424,
-   24.464
+   12.097,
+   23.429,
+   24.46
   ],
   "FAULT monte au cycle": [
-   24.476
+   24.471
   ],
   "FAULT retombe après l'arrêt (µs)": [
-   116.9
+   117.1
   ],
-  "crête en régulation (A)": 4.87,
+  "crête en régulation (A)": 4.8,
   "crêtes, coeur saturé (A)": [
-   11.2
+   11.1
   ],
   "crêtes, consigne perdue (A)": [
-   8.76,
-   8.76
+   8.74,
+   8.73
   ],
   "retard seuil -> Q1 ouvert (ns)": [
-   218,
-   221
+   203,
+   201
   ],
   "Q1 ou grille actifs pendant le défaut": false,
   "V_RAMPE crête, résidu (V)": [
-   1.073,
-   4e-05
+   1.093,
+   3e-05
   ],
-  "SOMME_REG max (V)": 0.933,
+  "SOMME_REG max (V)": 0.934,
   "masquage, 1er cycle puis établi (ns)": [
    517,
    418
@@ -73,63 +73,63 @@
  },
  "raide": {
   "cycles de dépassement": [
-   22.551,
-   23.218
+   22.552,
+   23.217
   ],
   "FAULT monte au cycle": [
    23.224
   ],
   "FAULT retombe après l'arrêt (µs)": [
-   116.9
+   117.1
   ],
-  "crête en régulation (A)": 5.61,
+  "crête en régulation (A)": 5.55,
   "crêtes, coeur saturé (A)": [],
   "crêtes, consigne perdue (A)": [
-   9.08,
-   9.08
+   9.03,
+   9.04
   ],
   "retard seuil -> Q1 ouvert (ns)": [
-   206,
-   205
+   190,
+   195
   ],
   "Q1 ou grille actifs pendant le défaut": false,
   "V_RAMPE crête, résidu (V)": [
-   1.059,
-   4e-05
+   1.079,
+   3e-05
   ],
-  "SOMME_REG max (V)": 0.964,
+  "SOMME_REG max (V)": 0.967,
   "masquage, 1er cycle puis établi (ns)": [
-   521,
+   519,
    418
   ],
   "CONFORME": true
  },
  "alterne": {
   "cycles de dépassement": [
-   6.1,
-   8.107,
-   10.106,
-   12.106,
-   14.107,
-   16.107
+   6.097,
+   8.105,
+   10.103,
+   12.104,
+   14.104,
+   16.104
   ],
   "FAULT monte au cycle": [],
   "FAULT retombe après l'arrêt (µs)": [],
-  "crête en régulation (A)": 4.87,
+  "crête en régulation (A)": 4.8,
   "crêtes, coeur saturé (A)": [
-   11.2,
-   10.6,
-   10.5,
-   10.5,
-   10.5,
-   10.5
+   11.1,
+   10.3,
+   10.3,
+   10.3,
+   10.3,
+   10.3
   ],
   "Q1 ou grille actifs pendant le défaut": false,
   "V_RAMPE crête, résidu (V)": [
-   1.073,
-   4e-05
+   1.093,
+   3e-05
   ],
-  "SOMME_REG max (V)": 0.859,
+  "SOMME_REG max (V)": 0.875,
   "masquage, 1er cycle puis établi (ns)": [
    517,
    418
@@ -138,26 +138,26 @@
  },
  "double": {
   "cycles de dépassement": [
-   12.1,
-   13.065
+   12.097,
+   13.063
   ],
   "FAULT monte au cycle": [
    13.088
   ],
   "FAULT retombe après l'arrêt (µs)": [
-   116.9
+   117.1
   ],
-  "crête en régulation (A)": 4.87,
+  "crête en régulation (A)": 4.8,
   "crêtes, coeur saturé (A)": [
-   11.2,
-   15.2
+   11.1,
+   15.1
   ],
   "Q1 ou grille actifs pendant le défaut": false,
   "V_RAMPE crête, résidu (V)": [
-   1.073,
-   4e-05
+   1.093,
+   3e-05
   ],
-  "SOMME_REG max (V)": 1.209,
+  "SOMME_REG max (V)": 1.218,
   "masquage, 1er cycle puis établi (ns)": [
    517,
    418

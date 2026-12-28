@@ -6207,7 +6207,7 @@
 				)
 			)
 		)
-		(property "Value" "1k"
+		(property "Value" "470"
 			(at 308.61 136.906 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6812,7 +6812,7 @@
 				)
 			)
 		)
-		(property "Value" "1k"
+		(property "Value" "470"
 			(at 138.43 136.906 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7549,7 +7549,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "47n"
+		(property "Value" "100n"
 			(at 153.162 138.43 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8173,7 +8173,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "51k"
+		(property "Value" "56k"
 			(at 35.306 194.31 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8568,7 +8568,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "47n"
+		(property "Value" "100n"
 			(at 323.342 138.43 0)
 			(show_name no)
 			(do_not_autoplace no)

@@ -13,22 +13,22 @@ Vst  st 0 PULSE(0 1 0.000000000e+00 1e-12 1e-12 1e-08 5.000000e-06)
 * réseau de la rampe : R_R depuis PWM_PRI_OUT, C_R, porte à drain ouvert, sommation
 Bisn isn 0 V = 0.11 * v(cf)
 Vpwm pwm 0 PULSE(0 3.3 0 1e-09 1e-09 3.749000000e-06 5.000000e-06)
-RR   pwm vcr 5600
-CR   vcr 0 1.5e-09 ic=0
+RR   pwm vcr 8200
+CR   vcr 0 1e-09 ic=0
 RD   vcr od 47
 Sod  od 0 0 pwm SWOD
-RB   vcr p 6800
-RA   isn p 1800
-CIN  p 0 5e-12 ic=0.014054
-Brmp rmp 0 V = v(vcr) * 2.406417112
-Bcs  cs 0 V = v(p) / 0.086976744
+RB   vcr p 10000
+RA   isn p 2700
+CIN  p 0 5e-12 ic=0.013996
+Brmp rmp 0 V = v(vcr) * 2.454545455
+Bcs  cs 0 V = v(p) / 0.086614173
 .model SWOD SW(Ron=25 Roff=100meg Vt=-1.65 Vh=0)
 * U14 : passe-bas du 1er ordre, tau = 46 ns, sur la mesure de courant seule
 B14  i14 0 V = i(Vsh)
 R14  i14 cf 1
 C14  cf 0 4.6e-08 ic=0.161585
 Bcr  csr 0 V = i(Vsh) + v(rmp)
-Bd   cmpa 0 V = v(cs) - 5.432940
+Bd   cmpa 0 V = v(cs) - 5.490267
 Aadc [cmpa] [dcmp] adc0
 Aads [st] [dst] adc5
 Asr  dst dcmp un zero zero arm armn bascule

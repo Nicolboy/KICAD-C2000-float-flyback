@@ -15,7 +15,7 @@ from rampe import Rampe, point, G_I, T                     # noqa: E402
 g2, gd, lire = c4.g2, c4.gd, c4.lire
 print = functools.partial(print, flush=True)
 
-RC = dict(ra=1.8e3, rb=6.8e3, rr=5.6e3, cr=1.5e-9, rd=47.0)
+RC = dict(ra=2.7e3, rb=10e3, rr=8.2e3, cr=1e-9, rd=47.0)
 RON, CIN = 25.0, 5e-12          # POSÉS : R_on du 74LVC1G07, entrée du LMV7219 + piste
 T_ON, T_OFF, TAU = 43e-9, 78e-9, 46e-9      # étape 4b
 POINTS = {"coin_11V_12V6": (11, 12.6, 8.4, 10e-6), "R1_15V_12V6": (15, 12.6, 8.4, 10e-6),

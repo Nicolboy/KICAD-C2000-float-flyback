@@ -15,7 +15,7 @@ rp_rs         = "aucune : ni Rds, ni R19, ni DCR (banc idéal)"
 vin_v  = 11
 vout_v = 12.6
 fsw_hz = 200e3
-commande = "PCMC, consigne fixe Ic = 6.6342 A (1 V/A), rampe RC réelle, pente locale 6.31e+05 A/s"
+commande = "PCMC, consigne fixe Ic = 6.7159 A (1 V/A), rampe RC réelle, pente locale 6.52e+05 A/s"
 duty   = 0.533898          # attendu, non imposé : D = Vout/(Vin + Vout)
 dvdt_v_ns = 23600
 justification_vitesse = "interrupteur idéal ; fenêtre de conduction et sortie de la bascule à fronts de 1 ps, comme à l'étape 1 : l'allumage tombe sur un point de rupture, l'ouverture sur le front du dac_bridge, placé à la ps près"
@@ -28,7 +28,7 @@ fenetre_s = 1.200e-04
 
 [mesurande]
 grandeur = "rapport α de la perturbation du courant de vallée d'un cycle au suivant ; dépassement du courant au-delà du seuil pendant le retard"
-reference = "α = −(m₂ − Se)/(m₁ + Se) = -0.4208 ; dépassement m₁·t_d = 0.1364 A"
+reference = "α = −(m₂ − Se)/(m₁ + Se) = -0.4057 ; dépassement m₁·t_d = 0.1364 A"
 tolerance = 0.03
 controles = "α à ±0,03 ; dépassement à 10 % ; mode CCM : vallée > 0 (attendu 1.7500 A)"
 regime   = "transitoire"

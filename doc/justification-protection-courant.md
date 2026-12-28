@@ -1,8 +1,8 @@
 # Protection de courant et limitation cycle par cycle : justification
 
 **En bref.** Trois raisons peuvent couper Q1 : la régulation, le dépassement de 8,43 A et le défaut franc. Elles passent toutes
-par le même chemin, `~PRE` puis `Q_TRIP`. Le calcul et la simulation s'accordent : Q1 s'ouvre 144 ns après le seuil avec
-des retards typiques, 220 ns avec les retards maximaux des fiches. Un dépassement isolé coupe le cycle en cours et rien de plus ;
+par le même chemin, `~PRE` puis `Q_TRIP`. Le calcul et la simulation s'accordent : Q1 s'ouvre 134 ns après le seuil avec
+des retards typiques, 203 ns avec les retards maximaux des fiches. Un dépassement isolé coupe le cycle en cours et rien de plus ;
 deux dépassements de suite verrouillent l'arrêt.
 
 Rien n'est encore mesuré sur une carte. Schéma : feuille `limitation-courant`. Chiffres : [`calculs.py`](../simulation/protection/calculs.py)
@@ -54,15 +54,15 @@ Ajouter une rampe l'amortit (démonstration et tolérances : [`simulation/rampe`
 
 **Charge.** C17 voit R16 vers 3,3 V, et R20 + R36 vers `ISNS_AMP` :
 
-$$\Large \tau = C_{17}\,\big(R_{16} \parallel (R_{20}+R_{36})\big) = 1{,}5\,\text{nF} \times 3{,}39\,\text{k}\Omega = 5{,}1\,\mu\text{s}$$
+$$\Large \tau = C_{17}\,\big(R_{16} \parallel (R_{20}+R_{36})\big) = 1\,\text{nF} \times 4{,}98\,\text{k}\Omega = 5{,}0\,\mu\text{s}$$
 
-La rampe monte à 1,07 V en 3,75 µs (simulé). R16 ne prend que 0,6 mA sur `PWM_PRI_OUT`.
+La rampe monte à 1,09 V en 3,75 µs (simulé). R16 ne prend que 0,4 mA sur `PWM_PRI_OUT`.
 
 **Décharge.** Il reste 1,25 µs au plus court (rapport cyclique de 75 %) :
 
-$$\Large \tau_d = C_{17}\,(R_{17}+R_{on}) \approx 1{,}5\,\text{nF} \times 59\,\Omega = 88\,\text{ns} \quad\Rightarrow\quad \frac{1{,}25\,\mu\text{s}}{\tau_d} = 14$$
+$$\Large \tau_d = C_{17}\,(R_{17}+R_{on}) \approx 1\,\text{nF} \times 59\,\Omega = 59\,\text{ns} \quad\Rightarrow\quad \frac{1{,}25\,\mu\text{s}}{\tau_d} = 21$$
 
-C17 est vide à chaque départ (0,04 mV simulé). **Sans U6**, C17 garderait 78 % de sa charge : la rampe ne repartirait jamais de 0.
+C17 est vide à chaque départ (0,03 mV simulé). **Sans U6**, C17 garderait 78 % de sa charge : la rampe ne repartirait jamais de 0.
 R17 limite le courant de décharge à 19 mA environ ($R_{on}$ = 12 Ω posé, pas lu dans une fiche).
 
 **Somme.** R20 et R36 font la moyenne pondérée des deux tensions :
@@ -73,12 +73,29 @@ En marche normale, `SOMME_REG` reste sous 0,95 V, loin de la limite d'entrée de
 
 ## 3. Dimensionnement
 
+### Valeurs retenues
+
+Règle : condensateurs MLCC en décades (100 pF, 1 nF, 10 nF…), résistances en E12. Origine des changements et effets :
+[`condensateurs-decades.md`](condensateurs-decades.md).
+
+| Fonction | Composants | Constante de temps |
+|---|---|---|
+| Filtre du courant | R27 220 Ω, C47 100 pF | 22 ns |
+| Rampe : charge | R16 8,2 kΩ, C17 1 nF, chargé par R20 + R36 | 5,0 µs |
+| Rampe : décharge | R17 47 Ω, C17 | 59 ns |
+| Somme courant + rampe | R20 10 kΩ, R36 2,7 kΩ | – |
+| Seuil de protection | R31 5,6 kΩ, R32 3,3 kΩ, C50 1 nF | 2,1 µs |
+| Masquage | R33 5,6 kΩ, C52 100 pF | 0,56 µs |
+| Filtre de consigne | R3 3,3 kΩ, R4 1,8 kΩ, C8 10 nF, puis R6 8,2 kΩ, C11 1 nF | 11,1 et 23,9 kHz |
+| Référence 2,5 V | R30 680 Ω, C7 1 nF | – |
+| Présence du PWM | R39 470 Ω, R38 100 kΩ, C30 1 nF | 0,5 µs et 100 µs |
+
 ### Mesure du courant (R19, R27, C47, U14)
 
 $$\Large G = 1+\frac{R_{29}}{R_{28}} = 11 \qquad k = G \times 10\,\text{m}\Omega = 0{,}11\,\text{V/A}$$
 
-L'ampli sature à 30 A : il reste de la marge au-dessus du seuil. R27·C47 filtre à 22 ns. La diode de
-protection D5 ajoute 10 à 20 pF sur le même nœud, soit 32 à 42 ns en tout. La bande de U14 ajoute 35 ns.
+L'ampli sature à 30 A : il reste de la marge au-dessus du seuil. R27·C47 (220 Ω, 100 pF) filtre à 22 ns. La diode de
+protection D5 ajoute 10 à 20 pF sur le même nœud, soit 24 à 26 ns en tout. La bande de U14 ajoute 35 ns.
 
 ### Seuil de protection (U15, R31, R32, C50)
 
@@ -106,24 +123,36 @@ seuil bas de U8 et U17 (0,84 V) : le masquage se réarme donc bien à chaque cyc
 
 $$\Large V_{CONS,max} = 2{,}5 \times \frac{1{,}8}{3{,}3+1{,}8} = 0{,}882\,\text{V}$$
 
-Cela fait 10,1 A sans la rampe, et 8,2 à 8,8 A avec elle selon le point de fonctionnement. C'est proche du seuil de 8,43 A : le
-logiciel doit limiter la consigne à 80 % (8,1 A), voir [`simulation/defaut`](../simulation/defaut/README.md).
+Cela fait 10,2 A sans la rampe, et 8,2 à 8,8 A avec elle selon le point de fonctionnement. C'est proche du seuil de 8,43 A : le
+logiciel doit limiter la consigne à 80 % (environ 8,15 A), voir [`simulation/defaut`](../simulation/defaut/README.md).
+
+**Filtre.** Le PWM de consigne à 200 kHz passe par deux étages RC : 11,1 et 23,9 kHz. Il reste 43 mA crête d'ondulation à rapport cyclique
+de 50 %, pour un retard de phase de 15,0° à 2 kHz. Les correcteurs avaient été calculés avec 15,2°.
+
+### Référence de 2,5 V (U15, R30, C7)
+
+R30 doit alimenter l'ATL431, le pont R31/R32 et la consigne à pleine échelle. Au pire cas (3,3 V −3 %, référence et R30 +1 %) :
+
+$$\Large I_{R30} = \frac{3{,}20-2{,}525}{687\,\Omega} = 0{,}98\,\text{mA} \qquad I_{ATL431} = 0{,}98-0{,}28-0{,}51 = 0{,}19\,\text{mA}$$
+
+L'ATL431 en demande 0,035 mA au moins : la marge est suffisante. **C7 reste à 1 nF** : de 10 nF à quelques µF, l'ATL431 est instable
+(fiche p. 7, fig. 5-14).
 
 ### Retard entre le seuil et l'ouverture de Q1
 
 | Étape | Typique | Maximum |
 |---|---|---|
-| Filtre R27 C47, avec D5 | 32 ns | 42 ns |
+| Filtre R27 C47, avec D5 | 24 ns | 26 ns |
 | Ampli U14 | 35 ns | 35 ns |
 | Hystérésis de U16 (à 1,5 A/µs) | 23 ns | 23 ns |
 | Comparateur U16 | 10 ns | 20 ns |
 | U17, U13, U26, U18 | 10 ns | 19 ns |
 | Driver U1 | 13 ns | 30 ns |
 | Grille de Q1 (posé, à mesurer) | 20 ns | 50 ns |
-| **Total calculé** | **143 ns** | **219 ns** |
-| **Simulé** | **144 ns** | **218 à 221 ns** |
-| Crête du courant à 1,5 A/µs (15 V, 10 µH), simulée | 8,65 A | 8,76 A |
-| Crête à 3,1 A/µs (25 V, L −20 %), simulée | – | 9,08 A |
+| **Total calculé** | **135 ns** | **203 ns** |
+| **Simulé** | **134 ns** | **201 à 203 ns** |
+| Crête du courant à 1,5 A/µs (15 V, 10 µH), simulée | 8,63 A | 8,74 A |
+| Crête à 3,1 A/µs (25 V, L −20 %), simulée | – | 9,04 A |
 
 Le calcul et la simulation partent des mêmes hypothèses : leur accord vérifie le câblage et le modèle, pas les valeurs des fiches.
 À ces crêtes s'ajoute l'écart du seuil, ±0,48 A : **compter 9,6 A au pire**, hors saturation du cœur. Le retard maximal de U16 est donné
@@ -192,8 +221,8 @@ ouvert, sans impulsion parasite au front suivant du PWM (vérifié en simulation
 ## 6. Ce que la protection ne fait pas
 
 - **Rien ne coupe pendant le masquage.** Avec un cœur très saturé (22 A/µs), le courant atteint 11 A au premier cycle et 15 A
-  au deuxième, avant le verrouillage (simulé). Un court-circuit encore plus raide monterait plus haut. Le masquage pourra être raccourci (R33 plus petite) quand le vrai pic
-  de commutation aura été mesuré.
+  au deuxième, avant le verrouillage (simulé). Un court-circuit encore plus raide monterait plus haut.
+  Le masquage pourra être raccourci (R33 plus petite) quand le vrai pic de commutation aura été mesuré.
 - **Au-dessus de 18 A environ**, `ISNS_AMP` dépasse la plage d'entrée de U16 (2,0 V). Sa sortie reste juste tant que
   l'autre entrée (`V_TH`) est dans la plage ; seul son retard augmente (fiche LMV7219, p. 11).
 - La simulation remplace l'étage de puissance par la pente du courant. Elle prouve la logique et les retards, pas la tenue de Q1
@@ -263,7 +292,7 @@ Un nom qui commence par `~` est **actif à 0** : au repos il vaut 1.
 | `BIAS_SW_PRI`, `BIAS_SW_SEC` | nœuds de découpage de l'élévateur | **jusqu'à environ 50 V et 100 V** | TP24, TP25 |
 | `HV_BIAS_OUT` | sortie de l'élévateur | **jusqu'à 90 V** | TP4 |
 
-**À la sonde.** `ISNS_AMP_P` (TP29) est un point sensible : les 10 pF d'une sonde ralentissent le filtre d'environ 10 ns, donc
+**À la sonde.** `ISNS_AMP_P` (TP29) est un point sensible : les 10 pF d'une sonde ralentissent le filtre d'environ 2 ns, donc
 retardent la coupure. Préférer TP30. Ne jamais relier la masse d'une sonde à la fois à `GND` et à `GND_CTRL` : cela
 court-circuite l'isolation.
 
