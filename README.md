@@ -149,6 +149,7 @@ git `avant-etude-regulation`. Rien n'est encore mesuré sur une carte (CEM,
 | Redressement synchrone (KiCad)        | implémenté — UCC24612 (U12) + clamp D4 |
 | Régulation : tension (VMC) ou courant crête (PCMC) | simulée — [étape 6](simulation/etape6/README.md), [étape 7](simulation/etape7/README.md) |
 | Protection de courant        | calculée et simulée — [justification](doc/justification-protection-courant.md) |
+| Court-circuit, démarrage, CEM conduite | simulés avec le cuivre du PCB — [étape 8](simulation/etape8/README.md) |
 | Placement + routage PCB     | fait par Claude Opus 5.6 (DRC : 0 erreur, 2026-12-28) |
 | Prototype                   | à fabriquer                            |
 | Mesures au banc             | à faire                                |
@@ -229,6 +230,36 @@ Une version interactive montre aussi la régulation normale, le dépassement
 isolé, le réarmement et le défaut un cycle sur deux, étape par étape :
 [`chronogramme.html`](simulation/protection/chronogramme.html), à télécharger
 puis à ouvrir dans un navigateur.
+
+### La carte dessinée, simulée avec son cuivre
+
+Les inductances et les capacités du cuivre sont calculées à partir du fichier du
+PCB (méthode PEEC, quatre couches), puis placées dans la simulation LTspice de
+l'alimentation. La boucle de puissance primaire fait 4,8 nH, la secondaire 6,1 nH.
+
+<p align="center">
+  <img src="simulation/etape8/figures/champ_proche.png" alt="Courant dans le cuivre du dessus, courant de retour dans la couche interne, et champ magnétique au-dessus de la carte" width="100%">
+</p>
+
+Le bruit renvoyé dans les fils d'alimentation est relevé par une RSIL simulée
+(50 µH / 50 Ω) et comparé à la limite CISPR 32 classe B, prise comme repère :
+
+<p align="center">
+  <img src="simulation/etape8/figures/cem_conduite.png" alt="Émissions conduites simulées : mode commun et différentiel, effet de la masse, des hypothèses et d'un filtre" width="100%">
+</p>
+
+- **Carte seule** : 47 dB au-dessus du repère vers 6,8 MHz, par mode commun à
+  travers T1. Relier `VOUT_N` à `GND` ramène l'écart à 34 dB.
+- **Avec un filtre d'entrée et un amortisseur sur Q2** (absents de la carte
+  actuelle) : environ 11 dB au-dessus, vers 26 MHz.
+
+C'est une estimation, pas un essai de conformité. Elle dépend de valeurs supposées,
+d'abord la capacité entre enroulements de T1 (30 pF).
+
+La même étude couvre le démarrage (aucun déclenchement), le pic d'allumage et le
+court-circuit en sortie : la protection coupe à 15 et 25 V. À 11 V, la coupure
+n'est pas garantie et le C2000 doit surveiller la tension de sortie.
+Méthode, limites et valeurs supposées : [étape 8](simulation/etape8/README.md).
 
 ### Linéarisation HV_BIAS (étage d'origine, remplacé)
 

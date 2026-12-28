@@ -1,0 +1,126 @@
+{
+ "etapes": [
+  {
+   "nom": "Relevé de l'existant et modèle de l'inductance",
+   "debut": "2026-12-28T21:53:47+01:00",
+   "fin": "2026-12-28T21:57:27+01:00"
+  },
+  {
+   "nom": "Parasites du PCB (calcul du champ dans le cuivre)",
+   "debut": "2026-12-28T21:57:27+01:00",
+   "fin": "2026-12-28T22:07:54+01:00"
+  },
+  {
+   "nom": "Banc complet : assemblage et validation",
+   "debut": "2026-12-28T22:07:54+01:00",
+   "fin": "2026-12-28T22:27:13+01:00"
+  },
+  {
+   "nom": "Court-circuit en sortie",
+   "debut": "2026-12-28T22:27:13+01:00",
+   "fin": "2026-12-28T22:41:23+01:00"
+  },
+  {
+   "nom": "Démarrage en boucle fermée",
+   "debut": "2026-12-28T22:41:23+01:00",
+   "fin": "2026-12-28T23:09:04+01:00"
+  },
+  {
+   "nom": "Démarrage et émissions conduites (calculs en file)",
+   "debut": "2026-12-28T23:09:04+01:00",
+   "fin": "2026-12-28T23:29:42+01:00"
+  },
+  {
+   "nom": "Reprise du court-circuit après relecture",
+   "debut": "2026-12-28T23:29:42+01:00",
+   "fin": "2026-12-28T23:42:53+01:00"
+  },
+  {
+   "nom": "Page de résultats et README",
+   "debut": "2026-12-28T23:42:53+01:00",
+   "fin": "2026-12-28T23:46:47+01:00"
+  }
+ ],
+ "calculs": [
+  {
+   "etape": "Court-circuit en sortie",
+   "nom": "9 courts-circuits",
+   "s": 372.7
+  },
+  {
+   "etape": "Court-circuit en sortie",
+   "nom": "1 courts-circuits",
+   "s": 13.7
+  },
+  {
+   "etape": "Court-circuit en sortie",
+   "nom": "9 courts-circuits",
+   "s": 105.3
+  },
+  {
+   "etape": "Court-circuit en sortie",
+   "nom": "6 courts-circuits",
+   "s": 185.1
+  },
+  {
+   "etape": "Démarrage en boucle fermée",
+   "nom": "1 démarrages",
+   "s": 5.2
+  },
+  {
+   "etape": "Démarrage en boucle fermée",
+   "nom": "8 pics d'allumage",
+   "s": 45.8
+  },
+  {
+   "etape": "Démarrage en boucle fermée",
+   "nom": "15 pics d'allumage",
+   "s": 219.3
+  },
+  {
+   "etape": "Démarrage en boucle fermée",
+   "nom": "4 CEM conduite",
+   "s": 100.5
+  },
+  {
+   "etape": "Démarrage en boucle fermée",
+   "nom": "3 CEM conduite",
+   "s": 18.2
+  },
+  {
+   "etape": "Démarrage et émissions conduites (calculs en file)",
+   "nom": "6 démarrages",
+   "s": 697.2
+  },
+  {
+   "etape": "Démarrage et émissions conduites (calculs en file)",
+   "nom": "2 courts-circuits",
+   "s": 67.7
+  },
+  {
+   "etape": "Reprise du court-circuit après relecture",
+   "nom": "1 démarrages",
+   "s": 169.0
+  },
+  {
+   "etape": "Reprise du court-circuit après relecture",
+   "nom": "17 courts-circuits",
+   "s": 321.8
+  },
+  {
+   "etape": "Reprise du court-circuit après relecture",
+   "nom": "3 CEM conduite",
+   "s": 75.7
+  },
+  {
+   "etape": "Reprise du court-circuit après relecture",
+   "nom": "15 pics d'allumage",
+   "s": 39.2
+  },
+  {
+   "etape": "Page de résultats et README",
+   "nom": "2 courts-circuits",
+   "s": 300.0
+  }
+ ]
+}

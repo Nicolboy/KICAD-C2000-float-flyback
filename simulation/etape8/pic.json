@@ -1,0 +1,329 @@
+{
+ "11V": {
+  "conduction (µs)": 2.752,
+  "pic du shunt, masqué (A)": 3.56,
+  "pic vu par l'ampli, masqué (A)": 3.56,
+  "vraie rampe à 0,42 µs (A)": 1.85,
+  "ISNS_AMP max après masquage (mV)": 521,
+  "marge de la fin de rampe au seuil nominal (%)": 44,
+  "marge du pic masqué, seuil nominal puis seuil bas 7,95 A (%)": [
+   58,
+   55
+  ],
+  "régulation : marge mini juste après le masquage (mV)": 214,
+  "puissance dans l'amortisseur (W)": null,
+  "dépassements": 0,
+  "conduction, 8 derniers cycles (ns) : moyenne, étendue": [
+   2751,
+   3
+  ]
+ },
+ "15V": {
+  "conduction (µs)": 2.446,
+  "pic du shunt, masqué (A)": 3.08,
+  "pic vu par l'ampli, masqué (A)": 2.87,
+  "vraie rampe à 0,42 µs (A)": 1.19,
+  "ISNS_AMP max après masquage (mV)": 502,
+  "marge de la fin de rampe au seuil nominal (%)": 46,
+  "marge du pic masqué, seuil nominal puis seuil bas 7,95 A (%)": [
+   66,
+   64
+  ],
+  "régulation : marge mini juste après le masquage (mV)": 218,
+  "puissance dans l'amortisseur (W)": null,
+  "dépassements": 0,
+  "conduction, 8 derniers cycles (ns) : moyenne, étendue": [
+   2326,
+   269
+  ]
+ },
+ "25V": {
+  "conduction (µs)": 1.712,
+  "pic du shunt, masqué (A)": 3.3,
+  "pic vu par l'ampli, masqué (A)": 3.0,
+  "vraie rampe à 0,42 µs (A)": 1.12,
+  "ISNS_AMP max après masquage (mV)": 517,
+  "marge de la fin de rampe au seuil nominal (%)": 44,
+  "marge du pic masqué, seuil nominal puis seuil bas 7,95 A (%)": [
+   64,
+   62
+  ],
+  "régulation : marge mini juste après le masquage (mV)": 176,
+  "puissance dans l'amortisseur (W)": null,
+  "dépassements": 0,
+  "conduction, 8 derniers cycles (ns) : moyenne, étendue": [
+   1702,
+   122
+  ]
+ },
+ "25V_6V3": {
+  "conduction (µs)": 1.003,
+  "pic du shunt, masqué (A)": 4.55,
+  "pic vu par l'ampli, masqué (A)": 4.51,
+  "vraie rampe à 0,42 µs (A)": 2.77,
+  "ISNS_AMP max après masquage (mV)": 557,
+  "marge de la fin de rampe au seuil nominal (%)": 40,
+  "marge du pic masqué, seuil nominal puis seuil bas 7,95 A (%)": [
+   46,
+   43
+  ],
+  "régulation : marge mini juste après le masquage (mV)": 28,
+  "puissance dans l'amortisseur (W)": null,
+  "dépassements": 0,
+  "conduction, 8 derniers cycles (ns) : moyenne, étendue": [
+   1046,
+   134
+  ]
+ },
+ "25V_6V3_sans_cuivre": {
+  "conduction (µs)": 1.111,
+  "pic du shunt, masqué (A)": 4.64,
+  "pic vu par l'ampli, masqué (A)": 4.53,
+  "vraie rampe à 0,42 µs (A)": 2.8,
+  "ISNS_AMP max après masquage (mV)": 573,
+  "marge de la fin de rampe au seuil nominal (%)": 38,
+  "marge du pic masqué, seuil nominal puis seuil bas 7,95 A (%)": [
+   46,
+   43
+  ],
+  "régulation : marge mini juste après le masquage (mV)": 5,
+  "puissance dans l'amortisseur (W)": null,
+  "dépassements": 0,
+  "conduction, 8 derniers cycles (ns) : moyenne, étendue": [
+   1050,
+   125
+  ]
+ },
+ "25V_6V3_shunt_0": {
+  "conduction (µs)": 1.019,
+  "pic du shunt, masqué (A)": 5.08,
+  "pic vu par l'ampli, masqué (A)": 3.78,
+  "vraie rampe à 0,42 µs (A)": 3.29,
+  "ISNS_AMP max après masquage (mV)": 560,
+  "marge de la fin de rampe au seuil nominal (%)": 40,
+  "marge du pic masqué, seuil nominal puis seuil bas 7,95 A (%)": [
+   55,
+   52
+  ],
+  "régulation : marge mini juste après le masquage (mV)": 23,
+  "puissance dans l'amortisseur (W)": null,
+  "dépassements": 0,
+  "conduction, 8 derniers cycles (ns) : moyenne, étendue": [
+   1069,
+   130
+  ]
+ },
+ "25V_6V3_shunt_1nH": {
+  "conduction (µs)": 0.984,
+  "pic du shunt, masqué (A)": 4.1,
+  "pic vu par l'ampli, masqué (A)": 5.65,
+  "vraie rampe à 0,42 µs (A)": 2.34,
+  "ISNS_AMP max après masquage (mV)": 587,
+  "marge de la fin de rampe au seuil nominal (%)": 37,
+  "marge du pic masqué, seuil nominal puis seuil bas 7,95 A (%)": [
+   33,
+   29
+  ],
+  "régulation : marge mini juste après le masquage (mV)": 6,
+  "puissance dans l'amortisseur (W)": null,
+  "dépassements": 0,
+  "conduction, 8 derniers cycles (ns) : moyenne, étendue": [
+   1036,
+   135
+  ]
+ },
+ "25V_6V3_shunt_2nH": {
+  "conduction (µs)": 0.683,
+  "pic du shunt, masqué (A)": 2.19,
+  "pic vu par l'ampli, masqué (A)": 5.76,
+  "vraie rampe à 0,42 µs (A)": 0.88,
+  "ISNS_AMP max après masquage (mV)": 619,
+  "marge de la fin de rampe au seuil nominal (%)": 33,
+  "marge du pic masqué, seuil nominal puis seuil bas 7,95 A (%)": [
+   32,
+   28
+  ],
+  "régulation : marge mini juste après le masquage (mV)": -1,
+  "puissance dans l'amortisseur (W)": null,
+  "dépassements": 0,
+  "conduction, 8 derniers cycles (ns) : moyenne, étendue": [
+   667,
+   537
+  ]
+ },
+ "25V_6V3_shunt_5nH": {
+  "verrouillé en défaut en marche normale": true,
+  "à (µs)": 5.9
+ },
+ "25V_6V3_filtre": {
+  "conduction (µs)": 1.008,
+  "pic du shunt, masqué (A)": 4.94,
+  "pic vu par l'ampli, masqué (A)": 4.1,
+  "vraie rampe à 0,42 µs (A)": 3.15,
+  "ISNS_AMP max après masquage (mV)": 561,
+  "marge de la fin de rampe au seuil nominal (%)": 39,
+  "marge du pic masqué, seuil nominal puis seuil bas 7,95 A (%)": [
+   51,
+   48
+  ],
+  "régulation : marge mini juste après le masquage (mV)": 25,
+  "puissance dans l'amortisseur (W)": null,
+  "dépassements": 0,
+  "conduction, 8 derniers cycles (ns) : moyenne, étendue": [
+   1056,
+   132
+  ]
+ },
+ "25V_6V3_amorti": {
+  "conduction (µs)": 1.069,
+  "pic du shunt, masqué (A)": 5.24,
+  "pic vu par l'ampli, masqué (A)": 5.34,
+  "vraie rampe à 0,42 µs (A)": 3.31,
+  "ISNS_AMP max après masquage (mV)": 547,
+  "marge de la fin de rampe au seuil nominal (%)": 41,
+  "marge du pic masqué, seuil nominal puis seuil bas 7,95 A (%)": [
+   37,
+   33
+  ],
+  "régulation : marge mini juste après le masquage (mV)": 31,
+  "puissance dans l'amortisseur (W)": 0.36,
+  "dépassements": 0,
+  "conduction, 8 derniers cycles (ns) : moyenne, étendue": [
+   1069,
+   1
+  ]
+ },
+ "25V_6V3_filtre_amorti": {
+  "conduction (µs)": 1.071,
+  "pic du shunt, masqué (A)": 5.3,
+  "pic vu par l'ampli, masqué (A)": 4.57,
+  "vraie rampe à 0,42 µs (A)": 3.38,
+  "ISNS_AMP max après masquage (mV)": 548,
+  "marge de la fin de rampe au seuil nominal (%)": 41,
+  "marge du pic masqué, seuil nominal puis seuil bas 7,95 A (%)": [
+   46,
+   43
+  ],
+  "régulation : marge mini juste après le masquage (mV)": 31,
+  "puissance dans l'amortisseur (W)": 0.36,
+  "dépassements": 0,
+  "conduction, 8 derniers cycles (ns) : moyenne, étendue": [
+   1071,
+   0
+  ]
+ },
+ "25V_6V3_2nH_filtre_amorti": {
+  "conduction (µs)": 1.06,
+  "pic du shunt, masqué (A)": 4.94,
+  "pic vu par l'ampli, masqué (A)": 9.0,
+  "vraie rampe à 0,42 µs (A)": 3.01,
+  "ISNS_AMP max après masquage (mV)": 547,
+  "marge de la fin de rampe au seuil nominal (%)": 41,
+  "marge du pic masqué, seuil nominal puis seuil bas 7,95 A (%)": [
+   -7,
+   -13
+  ],
+  "régulation : marge mini juste après le masquage (mV)": 34,
+  "puissance dans l'amortisseur (W)": 0.36,
+  "dépassements": 0,
+  "conduction, 8 derniers cycles (ns) : moyenne, étendue": [
+   1061,
+   2
+  ]
+ },
+ "15V_filtre_amorti": {
+  "conduction (µs)": 2.344,
+  "pic du shunt, masqué (A)": 3.66,
+  "pic vu par l'ampli, masqué (A)": 3.05,
+  "vraie rampe à 0,42 µs (A)": 1.7,
+  "ISNS_AMP max après masquage (mV)": 498,
+  "marge de la fin de rampe au seuil nominal (%)": 46,
+  "marge du pic masqué, seuil nominal puis seuil bas 7,95 A (%)": [
+   64,
+   62
+  ],
+  "régulation : marge mini juste après le masquage (mV)": 254,
+  "puissance dans l'amortisseur (W)": 0.31,
+  "dépassements": 0,
+  "conduction, 8 derniers cycles (ns) : moyenne, étendue": [
+   2344,
+   0
+  ]
+ },
+ "11V_filtre_amorti": {
+  "conduction (µs)": 2.766,
+  "pic du shunt, masqué (A)": 4.01,
+  "pic vu par l'ampli, masqué (A)": 3.5,
+  "vraie rampe à 0,42 µs (A)": 2.23,
+  "ISNS_AMP max après masquage (mV)": 520,
+  "marge de la fin de rampe au seuil nominal (%)": 44,
+  "marge du pic masqué, seuil nominal puis seuil bas 7,95 A (%)": [
+   59,
+   56
+  ],
+  "régulation : marge mini juste après le masquage (mV)": 271,
+  "puissance dans l'amortisseur (W)": 0.23,
+  "dépassements": 0,
+  "conduction, 8 derniers cycles (ns) : moyenne, étendue": [
+   2762,
+   23
+  ]
+ },
+ "11V_amorti": {
+  "conduction (µs)": 2.765,
+  "pic du shunt, masqué (A)": 3.98,
+  "pic vu par l'ampli, masqué (A)": 4.06,
+  "vraie rampe à 0,42 µs (A)": 2.2,
+  "ISNS_AMP max après masquage (mV)": 520,
+  "marge de la fin de rampe au seuil nominal (%)": 44,
+  "marge du pic masqué, seuil nominal puis seuil bas 7,95 A (%)": [
+   52,
+   49
+  ],
+  "régulation : marge mini juste après le masquage (mV)": 272,
+  "puissance dans l'amortisseur (W)": 0.23,
+  "dépassements": 0,
+  "conduction, 8 derniers cycles (ns) : moyenne, étendue": [
+   2761,
+   22
+  ]
+ },
+ "15V_amorti": {
+  "conduction (µs)": 2.343,
+  "pic du shunt, masqué (A)": 3.62,
+  "pic vu par l'ampli, masqué (A)": 3.58,
+  "vraie rampe à 0,42 µs (A)": 1.66,
+  "ISNS_AMP max après masquage (mV)": 498,
+  "marge de la fin de rampe au seuil nominal (%)": 46,
+  "marge du pic masqué, seuil nominal puis seuil bas 7,95 A (%)": [
+   58,
+   55
+  ],
+  "régulation : marge mini juste après le masquage (mV)": 253,
+  "puissance dans l'amortisseur (W)": 0.31,
+  "dépassements": 0,
+  "conduction, 8 derniers cycles (ns) : moyenne, étendue": [
+   2343,
+   0
+  ]
+ },
+ "25V_amorti": {
+  "conduction (µs)": 1.704,
+  "pic du shunt, masqué (A)": 3.67,
+  "pic vu par l'ampli, masqué (A)": 3.42,
+  "vraie rampe à 0,42 µs (A)": 1.27,
+  "ISNS_AMP max après masquage (mV)": 496,
+  "marge de la fin de rampe au seuil nominal (%)": 46,
+  "marge du pic masqué, seuil nominal puis seuil bas 7,95 A (%)": [
+   59,
+   57
+  ],
+  "régulation : marge mini juste après le masquage (mV)": 191,
+  "puissance dans l'amortisseur (W)": 0.39,
+  "dépassements": 0,
+  "conduction, 8 derniers cycles (ns) : moyenne, étendue": [
+   1704,
+   0
+  ]
+ }
+}

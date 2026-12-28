@@ -1,0 +1,197 @@
+{
+ "15V": {
+  "dépassement maxi (dB)": 46.7,
+  "à (MHz)": 6.8,
+  "niveau 200 kHz (dBµV)": 83.5,
+  "200 kHz : différentiel, commun": [
+   81.0,
+   74.0
+  ],
+  "raies au-dessus de la limite": 149,
+  "bosse 5-10 MHz : différentiel, commun": [
+   69.0,
+   96.7
+  ],
+  "plancher entre raies": 13.5
+ },
+ "25V_6V3": {
+  "dépassement maxi (dB)": 42.3,
+  "à (MHz)": 6.8,
+  "niveau 200 kHz (dBµV)": 80.3,
+  "200 kHz : différentiel, commun": [
+   78.6,
+   70.7
+  ],
+  "raies au-dessus de la limite": 150,
+  "bosse 5-10 MHz : différentiel, commun": [
+   64.2,
+   92.2
+  ],
+  "plancher entre raies": 45.0
+ },
+ "15V_sans_cuivre": {
+  "dépassement maxi (dB)": 45.7,
+  "à (MHz)": 6.8,
+  "niveau 200 kHz (dBµV)": 80.8,
+  "200 kHz : différentiel, commun": [
+   76.0,
+   74.0
+  ],
+  "raies au-dessus de la limite": 150,
+  "bosse 5-10 MHz : différentiel, commun": [
+   62.0,
+   95.6
+  ],
+  "plancher entre raies": 53.8
+ },
+ "15V_cw10": {
+  "dépassement maxi (dB)": 40.3,
+  "à (MHz)": 6.8,
+  "niveau 200 kHz (dBµV)": 82.1,
+  "200 kHz : différentiel, commun": [
+   81.0,
+   67.4
+  ],
+  "raies au-dessus de la limite": 148,
+  "bosse 5-10 MHz : différentiel, commun": [
+   68.5,
+   90.2
+  ],
+  "plancher entre raies": 7.8
+ },
+ "25V": {
+  "dépassement maxi (dB)": 40.9,
+  "à (MHz)": 7.2,
+  "niveau 200 kHz (dBµV)": 82.6,
+  "200 kHz : différentiel, commun": [
+   79.2,
+   75.6
+  ],
+  "raies au-dessus de la limite": 150,
+  "bosse 5-10 MHz : différentiel, commun": [
+   64.9,
+   90.8
+  ],
+  "plancher entre raies": 55.8
+ },
+ "15V_relie": {
+  "dépassement maxi (dB)": 34.2,
+  "à (MHz)": 2.0,
+  "niveau 200 kHz (dBµV)": 81.1,
+  "200 kHz : différentiel, commun": [
+   81.1,
+   26.5
+  ],
+  "raies au-dessus de la limite": 122,
+  "bosse 5-10 MHz : différentiel, commun": [
+   69.3,
+   55.1
+  ],
+  "plancher entre raies": -3.4
+ },
+ "15V_cw100": {
+  "dépassement maxi (dB)": 52.2,
+  "à (MHz)": 6.8,
+  "niveau 200 kHz (dBµV)": 85.8,
+  "200 kHz : différentiel, commun": [
+   81.5,
+   80.0
+  ],
+  "raies au-dessus de la limite": 150,
+  "bosse 5-10 MHz : différentiel, commun": [
+   70.0,
+   102.2
+  ],
+  "plancher entre raies": 20.6
+ },
+ "15V_filtre_Y_amorti": {
+  "dépassement maxi (dB)": 9.5,
+  "à (MHz)": 26.6,
+  "niveau 200 kHz (dBµV)": 45.9,
+  "200 kHz : différentiel, commun": [
+   44.2,
+   35.6
+  ],
+  "raies au-dessus de la limite": 57,
+  "bosse 5-10 MHz : différentiel, commun": [
+   -13.3,
+   57.7
+  ],
+  "plancher entre raies": -3.9
+ },
+ "15V_relie_filtre_amorti": {
+  "dépassement maxi (dB)": 10.9,
+  "à (MHz)": 26.2,
+  "niveau 200 kHz (dBµV)": 44.3,
+  "200 kHz : différentiel, commun": [
+   44.2,
+   1.6
+  ],
+  "raies au-dessus de la limite": 60,
+  "bosse 5-10 MHz : différentiel, commun": [
+   -9.3,
+   45.9
+  ],
+  "plancher entre raies": -1.2
+ },
+ "15V_pas_fin": {
+  "dépassement maxi (dB)": 46.7,
+  "à (MHz)": 6.8,
+  "niveau 200 kHz (dBµV)": 83.5,
+  "200 kHz : différentiel, commun": [
+   81.0,
+   74.0
+  ],
+  "raies au-dessus de la limite": 149,
+  "bosse 5-10 MHz : différentiel, commun": [
+   69.0,
+   96.7
+  ],
+  "plancher entre raies": 8.9
+ },
+ "15V_amorti": {
+  "dépassement maxi (dB)": 40.0,
+  "à (MHz)": 6.8,
+  "niveau 200 kHz (dBµV)": 84.0,
+  "200 kHz : différentiel, commun": [
+   81.8,
+   74.0
+  ],
+  "raies au-dessus de la limite": 150,
+  "bosse 5-10 MHz : différentiel, commun": [
+   66.4,
+   89.7
+  ],
+  "plancher entre raies": 21.7
+ },
+ "15V_Y": {
+  "dépassement maxi (dB)": 34.1,
+  "à (MHz)": 2.0,
+  "niveau 200 kHz (dBµV)": 81.1,
+  "200 kHz : différentiel, commun": [
+   81.1,
+   31.8
+  ],
+  "raies au-dessus de la limite": 96,
+  "bosse 5-10 MHz : différentiel, commun": [
+   69.3,
+   60.5
+  ],
+  "plancher entre raies": -26.8
+ },
+ "15V_sans_sonde": {
+  "dépassement maxi (dB)": 45.6,
+  "à (MHz)": 6.8,
+  "niveau 200 kHz (dBµV)": 83.2,
+  "200 kHz : différentiel, commun": [
+   81.0,
+   73.0
+  ],
+  "raies au-dessus de la limite": 149,
+  "bosse 5-10 MHz : différentiel, commun": [
+   69.0,
+   95.6
+  ],
+  "plancher entre raies": 9.4
+ }
+}

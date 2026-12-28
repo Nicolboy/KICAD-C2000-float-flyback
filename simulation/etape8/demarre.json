@@ -1,0 +1,15 @@
+{
+ "11V_froid": {
+  "durée simulée (ms)": 8.0,
+  "I magnétisant max (A)": 6.45,
+  "I shunt max (A)": 7.06,
+  "ISNS_AMP max (A)": 7.05,
+  "consigne max (A)": 8.1,
+  "dépassements": 0,
+  "défaut franc (ms)": null,
+  "Vout max (V)": 4.91,
+  "Vout final (V)": 4.91,
+  "Vds Q1 max (V)": 53.8,
+  "98 % de Vout à (ms)": null
+ }
+}
