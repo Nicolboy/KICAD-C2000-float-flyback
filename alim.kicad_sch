@@ -3398,7 +3398,7 @@
 				)
 			)
 		)
-		(property "Value" "2A-T"
+		(property "Value" "3.15A-T"
 			(at 34.29 31.242 90)
 			(show_name no)
 			(do_not_autoplace no)

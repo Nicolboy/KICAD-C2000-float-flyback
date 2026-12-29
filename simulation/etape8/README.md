@@ -101,6 +101,34 @@ calculs, et le réchauffement du filament n'est pas simulé.
   25 ns, pour 0,2 à 0,4 W. La marge du pic baisse un peu (46 à 37 % à 25 V / 6,3 V). Le modèle ne contient pas les pertes HF de T1 : la
   vraie oscillation sera plus faible. À décider à l'oscilloscope.
 
+## Choisir R27 d'après l'inductance du shunt
+
+L'inductance de R19 ajoute une tension qui ressemble à du courant. Le filtre
+R27 – C47 l'annule quand sa constante de temps égale celle du shunt :
+
+$$\Large R_{27}\,(C_{47} + C_{D5}) = \frac{L_{R19}}{R_{19}}$$
+
+Avec $C_{47} + C_{D5}$ ≈ 110 pF. Simulé à 25 V, le pire point (`shunt_r27.py` en
+marche normale à 6,3 V / 3 A, `court_r27.py` en court-circuit, seuil haut) :
+
+| Shunt | R27 | Marge du pic, sans / avec amortisseur | Court-circuit : verrouillage, crête |
+|---|---|---|---|
+| 0,5 nH | 220 Ω | 46 / 37 % | 70 µs, 10,2 A |
+| 0,5 nH | 470 Ω | 51 / 46 % | 70 µs, 10,2 A |
+| 0,5 nH | 1,8 kΩ | – / 65 % | **aucun en 89 µs, 13,0 A** |
+| 1 nH | 220 Ω | 33 % / – | – |
+| 1 nH | 470 Ω | 42 / 29 % | – |
+| 2 nH | 220 Ω | 32 / −29 % | – |
+| 2 nH | 1,8 kΩ | 49 / 44 % | 70 µs, 10,3 A |
+| 5 nH | 220 Ω | verrouillé en marche normale / −25 % | – |
+| 5 nH | 4,7 kΩ | 50 / 46 % | – |
+
+- **Trop faible**, R27 laisse passer un faux pic : arrêts intempestifs.
+- **Trop forte**, elle fait lire un courant trop bas : la protection réagit trop tard.
+- 470 Ω convient jusqu'à 1 nH et ne retarde pas la protection. Même avec un shunt
+  sans inductance, le verrouillage a lieu en 75 µs, à 10,8 A.
+- Au-delà de 1 nH, il faut mesurer le shunt avant de choisir.
+
 ## Émissions conduites
 
 ![Émissions conduites](figures/cem_conduite.png)
@@ -166,6 +194,7 @@ python extrait.py entree 0.5 10e6
 python capa.py 0.5
 python t_chaine.py ; python t_banc.py ; python t_conv.py
 python court.py ; python demarre.py ; python mes_demarre.py ; python pic.py
+python shunt_r27.py ; python court_r27.py
 python cem.py ; python mes_cem.py ; python boucles.py
 python fig_court.py ; python fig_demarre.py ; python fig_pic.py ; python fig_cem.py ; python fig_champ.py ; python rayonne.py
 ```

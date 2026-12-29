@@ -841,7 +841,7 @@ parenthèses.
 
 | Repère | Fonction | Valeur | État |
 |---|---|---|---|
-| F1 (**fait**, même repère) | fusible d'entrée, en série avec In1 | **`2A-T`, lu dans `alim.kicad_sch` (2026-11-14) — pas `3A`** comme écrit ici et au §20 de `00-intention-conception.md` avant cette relecture | posé dans `alim.kicad_sch` |
+| F1 (**fait**, même repère) | fusible d'entrée, en série avec In1 | **`2A-T`, lu dans `alim.kicad_sch` (2026-11-14) — pas `3A`** comme écrit ici et au §20 de `00-intention-conception.md` avant cette relecture. **Depuis le 2026-12-29 : `3.15A-T`**, car l'entrée consomme environ 2 A en continu à 11 V et pleine puissance | posé dans `alim.kicad_sch` |
 | D5 → D8 | TVS sur `VIN`, en aval de F1 | SMCJ28A ou SMCJ30A | **décidé absent** — protection prise au niveau système sur `KICAD-C2000-powershield`, pas un oubli (voir §20 de `00-intention-conception.md`). `D8` existe bien dans le projet mais sur `polarisation.kicad_sch`, sans rapport (`SMBJ100`, autre fonction) |
 | D6 → **D2** (fait, repère différent) | TVS sur `RAIL_8V25` | **`SMBJ9`, lu dans `alim.kicad_sch` (2026-11-14) — pas `SMCJ10A`** comme écrit ici avant cette relecture | posé dans `alim.kicad_sch` |
 | D7 (déjà fait avant ce plan, même repère par coïncidence) | TVS sur `RAIL_3V3_PRI` | **`SMBJ05`, lu dans `alim.kicad_sch` (2026-11-14) — pas `SMCJ04A`** comme écrit ici avant cette relecture | posé depuis `c535024` |

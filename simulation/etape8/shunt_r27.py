@@ -6,7 +6,7 @@ P.d = P.ICI / "runs/r27"; P.d.mkdir(parents=True, exist_ok=True); P.ICI = P.d; P
 p, s = P.P25, P.SN
 P.CAS = {"2nH_1k8": {**p, "lsh": 2e-9, "r27": 1800}, "2nH_1k8_amorti": {**p, **s, "lsh": 2e-9, "r27": 1800}, "2nH_220_amorti": {**p, **s, "lsh": 2e-9},
          "5nH_4k7_amorti": {**p, **s, "lsh": 5e-9, "r27": 4700}, "5nH_4k7": {**p, "lsh": 5e-9, "r27": 4700}, "5nH_220_amorti": {**p, **s, "lsh": 5e-9},
-         "0n5_1k8_amorti": {**p, **s, "r27": 1800}, "2nH_1k8_amorti_11V": {**P.V11, **s, "lsh": 2e-9, "r27": 1800}}
+         "0n5_1k8_amorti": {**p, **s, "r27": 1800}, "1nH_470_amorti": {**p, **s, "lsh": 1e-9, "r27": 470}, "1nH_470": {**p, "lsh": 1e-9, "r27": 470}, "2nH_1k8_amorti_11V": {**P.V11, **s, "lsh": 2e-9, "r27": 1800}}
 P.CHOIX = ["2nH_1k8_amorti"] if "temoin" in mode else [k for k in P.CAS if not (P.d / f"{k}.raw").exists()]      # ne recalcule pas un cas déjà fait
 if "temoin" in mode: P.CAS = {k: P.CAS[k] for k in P.CHOIX}
 if __name__ == "__main__":
