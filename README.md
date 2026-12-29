@@ -231,7 +231,7 @@ isolé, le réarmement et le défaut un cycle sur deux, étape par étape :
 [`chronogramme.html`](simulation/protection/chronogramme.html), à télécharger
 puis à ouvrir dans un navigateur.
 
-### La carte dessinée, simulée avec son cuivre
+### Étape 8 : la carte dessinée, simulée avec son cuivre
 
 Les inductances et les capacités du cuivre sont calculées à partir du fichier du
 PCB (méthode PEEC, quatre couches), puis placées dans la simulation LTspice de
@@ -240,6 +240,20 @@ l'alimentation. La boucle de puissance primaire fait 4,8 nH, la secondaire 6,1 n
 <p align="center">
   <img src="simulation/etape8/figures/champ_proche.png" alt="Courant dans le cuivre du dessus, courant de retour dans la couche interne, et champ magnétique au-dessus de la carte" width="100%">
 </p>
+
+**Lire cette figure**, à 25 V → 6,3 V / 3 A (plus c'est clair, plus c'est intense) :
+
+- **À gauche**, le courant alternatif sur la face du dessus : il reste groupé autour
+  de T1, Q1, Q2 et de leurs condensateurs.
+- **Au centre**, la première couche interne : le courant de retour passe juste sous
+  le courant aller. C'est ce qui garde les boucles petites.
+- **À droite**, le champ magnétique 10 mm au-dessus : 25 A/m environ au plus fort, à
+  côté de T1. Ce maximum est approché : le courant est supposé traverser T1 en ligne
+  droite, et le champ de fuite de T1 n'est pas compté.
+
+**Outils** : Python (NumPy, SciPy) pour le calcul du cuivre, avec un solveur PEEC écrit
+pour ce projet et vérifié sur trois cas de solution connue (1,8 % d'écart au pire) ;
+KiCad pour lire la géométrie ; LTspice pour les courants ; Matplotlib pour le tracé.
 
 Le bruit renvoyé dans les fils d'alimentation est relevé par une RSIL simulée
 (50 µH / 50 Ω) et comparé à la limite CISPR 32 classe B, prise comme repère :
