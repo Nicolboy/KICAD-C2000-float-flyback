@@ -251,9 +251,29 @@ l'alimentation. La boucle de puissance primaire fait 4,8 nH, la secondaire 6,1 n
   côté de T1. Ce maximum est approché : le courant est supposé traverser T1 en ligne
   droite, et le champ de fuite de T1 n'est pas compté.
 
+**Le champ électrique**, à 15 V → 12,6 V / 1,5 A, suit les tensions et non les courants :
+
+<p align="center">
+  <img src="simulation/etape8/figures/champ_electrique.png" alt="Champ électrique efficace 10 mm au-dessus de la carte" width="60%">
+</p>
+
+Le maximum, 230 V/m environ à 10 mm, est au-dessus de Q1, dont le drain commute. Toute
+la zone secondaire apparaît aussi : sa masse est isolée et bouge de 17 V crête à crête.
+
+**À 3 m, ce sont les câbles qui rayonnent, pas la carte.** Les tensions entre les masses
+excitent les câbles, qui servent d'antennes : 66 dBµV/m vers 53 MHz, pour un repère de
+40. Les boucles de puissance seules restent sous 0 dBµV/m. C'est un ordre de grandeur,
+sans mesure pour le confirmer, avec une longueur de câbles supposée.
+
+<p align="center">
+  <img src="simulation/etape8/figures/champ_lointain.png" alt="Champ calculé à 3 m : câbles et boucles de la carte, face au repère CISPR 32 classe B" width="100%">
+</p>
+
 **Outils** : Python (NumPy, SciPy) pour le calcul du cuivre, avec un solveur PEEC écrit
 pour ce projet et vérifié sur trois cas de solution connue (1,8 % d'écart au pire) ;
-KiCad pour lire la géométrie ; LTspice pour les courants ; Matplotlib pour le tracé.
+KiCad pour lire la géométrie ; LTspice pour les courants et les tensions ; Matplotlib
+pour le tracé. Les inductances et la capacité de `SW_PRI` sont recoupées à 5 % près par
+[kicad2ems](https://github.com/lowprocess/kicad2ems), un solveur indépendant.
 
 Le bruit renvoyé dans les fils d'alimentation est relevé par une RSIL simulée
 (50 µH / 50 Ω) et comparé à la limite CISPR 32 classe B, prise comme repère :

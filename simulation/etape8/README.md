@@ -28,14 +28,14 @@ Rien n'est encore mesuré sur une carte. Résultats illustrés :
    chaque fil d'alimentation. Raies relevées sur 40 périodes, après 10 périodes
    d'établissement. Le mode différentiel est recoupé par une formule, à partir de l'ondulation sur C9
    (`controle_cem.py`) : 0,0 dB d'écart à 200 kHz, 0,9 dB à 2 MHz.
-6. **Rayonnement** (`boucles.py`, `fig_champ.py`, `rayonne.py`) : le courant
-   simulé est appliqué aux courants calculés dans le cuivre.
-
-$$\Large E_{\text{câble}} \approx \frac{\mu_0\, f\, I_{MC}\, \ell}{2\,r} \times 2 \qquad E_{\text{boucle}} \approx \frac{\eta_0\, k^2\, m}{4\pi\, r} \times 2$$
-
-$I_{MC}$ : courant de mode commun, $\ell$ : longueur utile du câble (1 m, bornée à
-une demi-onde), $m$ : moment magnétique calculé sur le cuivre, $r$ = 3 m. Le
-facteur 2 est la réflexion du sol.
+6. **Champ magnétique proche** (`boucles.py`, `fig_champ.py`) : le courant simulé est
+   appliqué aux courants calculés dans le cuivre.
+7. **Champ électrique et champ à 3 m** (étude décrite dans `rayonnement.toml`, calculée
+   par le skill `sim-emi-rayonnee`). Les charges du cuivre, FR4 compris, donnent le
+   champ électrique. À 3 m, les câbles sont des fils minces au-dessus d'un sol
+   conducteur, excités par les tensions simulées entre les masses. Le calcul est
+   vérifié sur 17 cas connus (dipôle demi-onde, ligne au-dessus d'un sol, bilan de
+   puissance…).
 
 ## Ce que donne le cuivre
 
@@ -46,8 +46,18 @@ facteur 2 est la réflexion du sol.
 | Boucle de grille de Q1 | 11,2 nH |
 | Boucle secondaire par C3 | 6,1 nH |
 | Couplage de la boucle de puissance vers la mesure du shunt | 0,06 nH |
-| Capacité primaire – secondaire | 23 pF |
-| Capacité primaire – commande | 6,4 pF |
+| Capacité primaire – secondaire | 19 à 20 pF |
+| Capacité primaire – commande | 2,1 pF |
+
+Ces deux capacités tiennent compte du FR4 réel. Les simulations CEM ont utilisé 23 et
+6,4 pF, calculées en supposant du FR4 partout (`capa.py`) : le mode commun y est un
+peu surestimé. Elles n'ont pas été refaites, car la capacité supposée de T1 (30 pF)
+pèse davantage.
+
+[kicad2ems](https://github.com/lowprocess/kicad2ems), un solveur indépendant, donne les
+mêmes inductances de boucle et la même capacité de `SW_PRI` à 5 % près, à contact égal
+(1 mm au centre des pastilles). Répartir le courant sur toute la pastille, comme dans le
+tableau, change l'inductance de 10 à 20 %.
 
 Le raffinement des mailles change ces inductances de 2 à 5 % (jusqu'à 9 % pour
 les accès de C43 et C44).
@@ -158,16 +168,41 @@ modèle à consigne figée n'est pas périodique : un relevé raie par raie n'y 
   40 à 52 dB au-dessus du repère.
 - Diviser le pas de calcul par deux change le spectre de 0,4 dB au plus.
 
-## Rayonnement
+## Champ électrique proche
 
-![Rayonnement](figures/rayonne.png)
+![Champ électrique](figures/champ_electrique.png)
 
-Ordre de grandeur seulement : au-dessus de 30 MHz, le banc n'est plus fiable en
-valeur absolue. Le classement, lui, est net : le câble d'alimentation (jusqu'à
-75 dBµV/m, pour un repère de 40) domine très largement les boucles de puissance du
-PCB (1 dBµV/m). Le filtre d'entrée n'y change presque rien. Une ferrite de mode
-commun sur le câble est une piste, non simulée. Ne sont pas comptés : le champ de
-T1, les boucles d'écrêteur et de grille, le câble de sortie.
+À 15 V → 12,6 V / 1,5 A, secondaire flottant : 230 V/m efficaces au plus fort, 10 mm
+au-dessus de Q1. La zone secondaire suit, parce que sa masse bouge de 17 V crête à
+crête par rapport à la terre. Cette tension dépend de la capacité supposée de T1.
+
+## Champ à 3 m
+
+![Champ à 3 m](figures/champ_lointain.png)
+
+Ordre de grandeur seulement, à ±10 dB au mieux : aucune mesure ne le confirme. Le
+classement, lui, est net.
+
+| Cas | Câbles, maximum à 3 m |
+|---|---|
+| Carte sur table, commande reliée à un PC par USB | 66 dBµV/m à 53 MHz |
+| `VOUT_N` reliée à `GND` | 66 dBµV/m à 44 MHz |
+| Même montage, filtre d'entrée et amortisseur | 66 dBµV/m à 44 MHz |
+
+Repère CISPR 32 classe B : 40 dBµV/m. Les boucles de puissance seules donnent
+−12 dBµV/m au plus.
+
+- **Les câbles dominent.** Retoucher les boucles du PCB ne changerait rien à 3 m.
+- **La liaison des masses et le filtre d'entrée n'y changent rien** : la tension entre
+  le primaire et le côté commande, relié au PC, reste.
+- Une ferrite de mode commun sur les câbles est une piste, non simulée.
+- Les câbles sont supposés : alimentation 0,8 m puis RSIL au sol, USB 0,5 m puis la
+  terre, filament 0,5 m à bout libre, table de 80 cm. L'alimentation entre 0,5 et 1,2 m
+  change le maximum de 3 dB.
+- Le courant commun du câble d'alimentation est environ 10 dB plus faible que dans
+  LTspice, qui suppose 0,8 µH par fil : un câble à 80 cm du sol a une inductance de
+  mode commun environ trois fois plus grande.
+- Ne sont pas comptés : le champ de fuite de T1, les boucles d'écrêteur et de grille.
 
 ## Valeurs posées, à mesurer
 
@@ -199,5 +234,13 @@ python t_chaine.py ; python t_banc.py ; python t_conv.py
 python court.py ; python demarre.py ; python mes_demarre.py ; python pic.py
 python shunt_r27.py ; python court_r27.py
 python cem.py ; python mes_cem.py ; python boucles.py
-python fig_court.py ; python fig_demarre.py ; python fig_pic.py ; python fig_cem.py ; python fig_champ.py ; python rayonne.py
+python fig_court.py ; python fig_demarre.py ; python fig_pic.py ; python fig_cem.py ; python fig_champ.py
+```
+
+Champ électrique et champ à 3 m, avec le skill `sim-emi-rayonnee` (il n'est pas dans ce
+dépôt) :
+
+```
+python <skill>/scripts/etude_emi.py rayonnement.toml
+python <skill>/scripts/controle_kicad2ems.py rayonnement.toml
 ```

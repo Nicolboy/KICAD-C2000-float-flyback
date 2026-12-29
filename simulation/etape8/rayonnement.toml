@@ -1,0 +1,86 @@
+# Étude de rayonnement de KICAD-HT (flyback isolé, 200 kHz). Chemins relatifs à ce fichier.
+carte = "../../KICAD-HT.kicad_pcb"
+sortie = "runs/emi"
+pas_capa = 0.5                      # mm
+
+# --- signaux LTspice : tensions PAR RAPPORT À LA TERRE (pe) et courants des boucles
+[simulation.cem]
+raw = "runs/cem/15V.raw"
+f_decoupage = 200e3
+pas = 0.5e-9
+
+# --- conducteurs au même potentiel alternatif. Tout grand cuivre doit être dans un groupe.
+[groupe."masse primaire"]
+nets = ["GND", "RAIL_3V3_PRI", "VIN", "RAIL_8V25", "RAIL_3V3_BIAS", "Net-(In1-Pin_1)"]
+tension = "V(c9_2)-V(pe)"
+[groupe.SW_PRI]
+nets = ["SW_PRI"]
+tension = "V(t1_3)-V(pe)"
+[groupe."masse secondaire"]
+nets = ["VOUT_N", "VOUT_P", "RAIL_3V3_SEC", "V_HT_OUT", "ISNS_P"]
+tension = "V(q2_3)-V(pe)"
+[groupe.SW_SEC]
+nets = ["SW_SEC"]
+tension = "V(t1_2)-V(pe)"
+[groupe."masse commande"]
+nets = ["GND_CTRL", "3V3_ISO"]
+tension = "V(gc)-V(pe)"
+
+# --- cuivre retenu pour les courants
+[cuivre]
+fenetre = [128, 86, 186, 138]       # mm, repère KiCad
+pas = 0.4
+f = 10e6
+nets = ["VIN", "SW_PRI", "ISENSE_P", "GND", "SW_SEC", "VOUT_N", "VOUT_P", "RAIL_3V3_PRI", "RAIL_8V25"]
+fins = ["ISENSE_P"]
+
+# --- boucles : morceaux de cuivre dans l'ordre du courant ; entre deux morceaux, on traverse un composant
+[boucle.primaire]
+cuivre = [["C9.1", "T1.1"], ["T1.3", "Q1.2"], ["Q1.3", "R19.2"], ["R19.4", "C9.2"]]
+courant = "I(Vl1)"
+[boucle.secondaire]
+cuivre = [["Q2.2", "T1.2"], ["T1.4", "C3.1"], ["C3.2", "Q2.3"]]
+courant = "I(Vs2)"
+
+[hauteur_composant]                 # mm, trajet supposé du courant au-dessus de la carte (défaut 1)
+T1 = 5
+
+[proche]
+simulation = "cem"
+hauteur_mm = 10
+marge_mm = 20
+f = [30e6]
+reperes = ["T1", "Q1", "Q2"]
+
+# --- champ à 3 m, carte sur une table de 80 cm au-dessus d'un sol conducteur
+[loin]
+simulation = "cem"
+bande = [30e6, 200e6]
+hauteur_table = 0.8
+liaisons = [["primaire", "secondaire"], ["primaire", "commande"]]   # entre deux masses : tension imposée, lue dans LTspice
+[loin.ilot.primaire]
+pastille = "In1.2"
+groupes = ["masse primaire", "SW_PRI"]
+[loin.ilot.secondaire]
+pastille = "Out1.2"
+groupes = ["masse secondaire", "SW_SEC"]
+[loin.ilot.commande]
+pastille = "J2.10"
+groupes = ["masse commande"]
+[loin.cable.alimentation]           # POSÉ : 0,8 m à plat puis descente au sol, RSIL = 2 x 50 ohms en parallèle
+ilot = "primaire"
+points = [[0.8, 0, 0]]
+bout = "sol"
+impedance = 25
+rayon_mm = 1.5
+courant_ltspice = "(V(mp)+V(mn)-2*V(pe))/50"   # contrôle : même courant commun attendu
+[loin.cable.filament]               # POSÉ : 0,5 m à plat, bout libre
+ilot = "secondaire"
+points = [[-0.5, 0, 0]]
+rayon_mm = 1.5
+[loin.cable.usb]                    # POSÉ : la commande est reliée au PC (0,5 m à plat, puis la terre), comme dans 15V.raw
+ilot = "commande"
+points = [[-0.4, 0.4, 0]]
+bout = "sol"
+impedance = 1
+rayon_mm = 1.5

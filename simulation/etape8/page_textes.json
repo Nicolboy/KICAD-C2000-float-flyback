@@ -27,7 +27,7 @@
   ],
   [
    "Rayonnement",
-   "Le câble d'alimentation domine très largement les boucles de puissance."
+   "À 3 m, les câbles dominent très largement les boucles de puissance."
   ]
  ],
  "blocs": [
@@ -113,20 +113,25 @@
   },
   {
    "id": "rayonne",
-   "titre": "5. Rayonnement (ordre de grandeur)",
+   "titre": "5. Champ électrique et rayonnement (ordre de grandeur)",
    "etat": "att",
-   "verdict": "Des deux sources modélisées, le câble d'alimentation domine très largement.",
+   "verdict": "À 3 m, ce sont les câbles qui rayonnent, pas la carte.",
    "figures": [
     [
-     "rayonne.png",
-     "Champ rayonné estimé"
+     "champ_lointain.png",
+     "Champ calculé à 3 m, câbles et boucles"
+    ],
+    [
+     "champ_electrique.png",
+     "Champ électrique 10 mm au-dessus de la carte"
     ]
    ],
    "points": [
-    "Boucles du PCB : 1 dBµV/m. Câble : jusqu'à 75 dBµV/m, pour un repère de 40.",
-    "Le filtre d'entrée n'aide presque pas ici. Une ferrite de mode commun sur le câble est une piste, non simulée.",
-    "Non comptés : le champ de T1, les boucles d'écrêteur et de grille, le câble de sortie.",
-    "Au-dessus de 30 MHz le modèle n'est plus fiable en valeur absolue : retenir le classement, pas les chiffres."
+    "Câbles : 66 dBµV/m vers 53 MHz, pour un repère de 40. Boucles du PCB : sous 0 dBµV/m.",
+    "Champ électrique : 230 V/m au plus fort à 10 mm, au-dessus de Q1. La zone secondaire suit, sa masse étant isolée.",
+    "Relier VOUT_N à GND ou filtrer l'entrée n'y change rien : la tension entre le primaire et la commande reste. Une ferrite de mode commun sur les câbles est une piste, non simulée.",
+    "Non comptés : le champ de fuite de T1, les boucles d'écrêteur et de grille. Longueurs de câbles supposées.",
+    "Valeurs à ±10 dB au mieux, sans mesure : retenir le classement, pas les chiffres."
    ]
   }
  ],
