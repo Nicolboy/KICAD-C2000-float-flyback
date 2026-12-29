@@ -80,7 +80,7 @@ Règle : condensateurs MLCC en décades (100 pF, 1 nF, 10 nF…), résistances e
 
 | Fonction | Composants | Constante de temps |
 |---|---|---|
-| Filtre du courant | R27 220 Ω, C47 100 pF | 22 ns |
+| Filtre du courant | R27 470 Ω, C47 100 pF | 47 ns |
 | Rampe : charge | R16 8,2 kΩ, C17 1 nF, chargé par R20 + R36 | 5,0 µs |
 | Rampe : décharge | R17 47 Ω, C17 | 59 ns |
 | Somme courant + rampe | R20 10 kΩ, R36 2,7 kΩ | – |
@@ -94,8 +94,10 @@ Règle : condensateurs MLCC en décades (100 pF, 1 nF, 10 nF…), résistances e
 
 $$\Large G = 1+\frac{R_{29}}{R_{28}} = 11 \qquad k = G \times 10\,\text{m}\Omega = 0{,}11\,\text{V/A}$$
 
-L'ampli sature à 30 A : il reste de la marge au-dessus du seuil. R27·C47 (220 Ω, 100 pF) filtre à 22 ns. La diode de
-protection D5 ajoute 10 à 20 pF sur le même nœud, soit 24 à 26 ns en tout. La bande de U14 ajoute 35 ns.
+L'ampli sature à 30 A : il reste de la marge au-dessus du seuil. R27·C47 (470 Ω, 100 pF) filtre à 47 ns. La diode de
+protection D5 ajoute 10 à 20 pF sur le même nœud, soit 52 à 56 ns en tout. Ce
+filtre annule la surtension d'un shunt de 0,5 nH (50 ns) : le choix est expliqué dans
+[`simulation/etape8`](../simulation/etape8/README.md). La bande de U14 ajoute 35 ns.
 
 ### Seuil de protection (U15, R31, R32, C50)
 
@@ -142,17 +144,20 @@ L'ATL431 en demande 0,035 mA au moins : la marge est suffisante. **C7 reste à 1
 
 | Étape | Typique | Maximum |
 |---|---|---|
-| Filtre R27 C47, avec D5 | 24 ns | 26 ns |
+| Filtre R27 C47, avec D5 (shunt supposé sans inductance) | 52 ns | 56 ns |
 | Ampli U14 | 35 ns | 35 ns |
 | Hystérésis de U16 (à 1,5 A/µs) | 23 ns | 23 ns |
 | Comparateur U16 | 10 ns | 20 ns |
 | U17, U13, U26, U18 | 10 ns | 19 ns |
 | Driver U1 | 13 ns | 30 ns |
 | Grille de Q1 (posé, à mesurer) | 20 ns | 50 ns |
-| **Total calculé** | **135 ns** | **203 ns** |
-| **Simulé** | **134 ns** | **201 à 203 ns** |
+| **Total calculé** | **163 ns** | **233 ns** |
+| Avec l'ancienne R27 de 220 Ω : calculé | 135 ns | 203 ns |
+| Avec l'ancienne R27 de 220 Ω : simulé | 134 ns | 201 à 203 ns |
 | Crête du courant à 1,5 A/µs (15 V, 10 µH), simulée | 8,63 A | 8,74 A |
 | Crête à 3,1 A/µs (25 V, L −20 %), simulée | – | 9,04 A |
+
+Les crêtes ci-dessus ont été simulées avec 220 Ω. Les 470 Ω ajoutent au plus 30 ns, soit 0,05 A à 1,5 A/µs et 0,09 A à 3,1 A/µs.
 
 Le calcul et la simulation partent des mêmes hypothèses : leur accord vérifie le câblage et le modèle, pas les valeurs des fiches.
 À ces crêtes s'ajoute l'écart du seuil, ±0,48 A : **compter 9,6 A au pire**, hors saturation du cœur. Le retard maximal de U16 est donné

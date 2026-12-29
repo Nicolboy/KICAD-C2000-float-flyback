@@ -129,6 +129,9 @@ marche normale à 6,3 V / 3 A, `court_r27.py` en court-circuit, seuil haut) :
   sans inductance, le verrouillage a lieu en 75 µs, à 10,8 A.
 - Au-delà de 1 nH, il faut mesurer le shunt avant de choisir.
 
+**La carte porte 470 Ω depuis le 2026-12-29.** Les autres résultats de cette page ont
+été calculés avec 220 Ω, la valeur précédente.
+
 ## Émissions conduites
 
 ![Émissions conduites](figures/cem_conduite.png)

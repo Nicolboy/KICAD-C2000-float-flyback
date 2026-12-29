@@ -5,7 +5,7 @@ Les trois chimiques (C1 470 µF, C3 et C4 330 µF) ne sont pas concernés : la b
 
 | Fonction | Avant | Après | Constante de temps | Effet |
 |---|---|---|---|---|
-| Filtre du courant de Q1 | C47 22 pF, R27 1 kΩ | **100 pF, 220 Ω** | 22 ns, inchangée | mieux : D5 et une sonde ralentissent moins ce filtre |
+| Filtre du courant de Q1 | C47 22 pF, R27 1 kΩ | **100 pF, 220 Ω** | 22 ns, inchangée | mieux : D5 et une sonde ralentissent moins ce filtre. **R27 est passée à 470 Ω le 2026-12-29**, voir [`simulation/etape8`](../simulation/etape8/README.md) |
 | Rampe | C17 1,5 nF, R16 5,6 kΩ, R20 6,8 kΩ, R36 1,8 kΩ | **1 nF, 8,2 kΩ, 10 kΩ, 2,7 kΩ** | 5,1 → 5,0 µs | α au pire −0,60 → −0,59 |
 | Filtre de consigne | C8 8,2 nF, R6 10 kΩ | **10 nF, 8,2 kΩ** | phase à 2 kHz −14,8 → −15,0° | pleine échelle 10,14 → 10,19 A |
 | Mesures `I_Shunt_ht`, `I_Out_ht` | C33, C60 47 nF, R18, R26 1 kΩ | **100 nF, 470 Ω** | 47 µs, inchangée | voir plus bas |

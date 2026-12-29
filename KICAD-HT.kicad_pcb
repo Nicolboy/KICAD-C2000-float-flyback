@@ -19347,7 +19347,7 @@
 				)
 			)
 		)
-		(property "Value" "220"
+		(property "Value" "470"
 			(at 0 1.65 0)
 			(layer "F.Fab")
 			(uuid "a8ff3e17-4c33-4f7f-ac65-79bc28116412")
@@ -22716,14 +22716,14 @@
 				)
 			)
 		)
-		(property "Value" "2A-T"
+		(property "Value" "3.15A-T"
 			(at 13 2.5 0)
 			(layer "F.SilkS")
 			(uuid "8e8497dd-91a3-46f6-9401-8a4e3663749e")
 			(effects
 				(font
-					(size 1 1)
-					(thickness 0.15)
+					(size 0.8 0.8)
+					(thickness 0.12)
 				)
 			)
 		)

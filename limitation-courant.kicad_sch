@@ -7087,7 +7087,7 @@
 				)
 			)
 		)
-		(property "Value" "220"
+		(property "Value" "470"
 			(at 39.37 46.736 90)
 			(show_name no)
 			(do_not_autoplace no)
