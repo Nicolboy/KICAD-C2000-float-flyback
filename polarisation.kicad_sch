@@ -2830,7 +2830,7 @@
 		(uuid "1cfa93e0-e954-4dd0-9236-fe4846b600bf")
 	)
 	(junction
-		(at 187.96 109.22)
+		(at 170.18 109.22)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "218d7c17-3bb8-4020-8d0a-cb8d2491fccd")
@@ -2926,13 +2926,19 @@
 		(uuid "78cf6e0d-7a84-48e1-af09-e9ca1d365907")
 	)
 	(junction
-		(at 218.44 109.22)
+		(at 212.09 109.22)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "7a9de5f8-f6e2-4b49-847d-a3ed0f1f1077")
 	)
 	(junction
-		(at 168.91 109.22)
+		(at 226.06 109.22)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "78dcc8e9-a2e4-4d18-ac91-6d3565c1913f")
+	)
+	(junction
+		(at 194.31 109.22)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "874faebe-1b37-4209-970b-e0738427cb90")
@@ -2992,7 +2998,7 @@
 		(uuid "e613c9b8-367d-461a-bac6-27e1a3570c8a")
 	)
 	(junction
-		(at 237.49 109.22)
+		(at 242.57 109.22)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "f5116dab-be5f-490c-87a5-e57ce6e248c6")
@@ -3085,7 +3091,7 @@
 	)
 	(wire
 		(pts
-			(xy 168.91 109.22) (xy 187.96 109.22)
+			(xy 190.5 109.22) (xy 194.31 109.22)
 		)
 		(stroke
 			(width 0)
@@ -3145,7 +3151,7 @@
 	)
 	(wire
 		(pts
-			(xy 187.96 109.22) (xy 200.66 109.22)
+			(xy 170.18 109.22) (xy 182.88 109.22)
 		)
 		(stroke
 			(width 0)
@@ -3275,7 +3281,7 @@
 	)
 	(wire
 		(pts
-			(xy 151.13 109.22) (xy 168.91 109.22)
+			(xy 151.13 109.22) (xy 170.18 109.22)
 		)
 		(stroke
 			(width 0)
@@ -3285,7 +3291,7 @@
 	)
 	(wire
 		(pts
-			(xy 208.28 109.22) (xy 218.44 109.22)
+			(xy 194.31 109.22) (xy 212.09 109.22)
 		)
 		(stroke
 			(width 0)
@@ -3295,13 +3301,23 @@
 	)
 	(wire
 		(pts
-			(xy 237.49 109.22) (xy 246.38 109.22)
+			(xy 226.06 109.22) (xy 242.57 109.22)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
 		(uuid "63e315fa-9da9-4819-9e21-0e170f4d2a7a")
+	)
+	(wire
+		(pts
+			(xy 242.57 109.22) (xy 246.38 109.22)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "3d5a8fbf-446d-4afe-a915-9e418c0bc593")
 	)
 	(wire
 		(pts
@@ -3595,7 +3611,7 @@
 	)
 	(wire
 		(pts
-			(xy 218.44 109.22) (xy 237.49 109.22)
+			(xy 212.09 109.22) (xy 226.06 109.22)
 		)
 		(stroke
 			(width 0)
@@ -3615,7 +3631,7 @@
 	)
 	(wire
 		(pts
-			(xy 237.49 116.84) (xy 237.49 124.46)
+			(xy 242.57 116.84) (xy 242.57 124.46)
 		)
 		(stroke
 			(width 0)
@@ -3645,7 +3661,7 @@
 	)
 	(wire
 		(pts
-			(xy 187.96 116.84) (xy 187.96 124.46)
+			(xy 170.18 116.84) (xy 170.18 124.46)
 		)
 		(stroke
 			(width 0)
@@ -5121,7 +5137,7 @@
 	)
 	(symbol
 		(lib_id "Device:C")
-		(at 168.91 113.03 0)
+		(at 212.09 113.03 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -5131,7 +5147,7 @@
 		(dnp no)
 		(uuid "2e92733e-d8fb-4717-84a4-22fbbf02ef8a")
 		(property "Reference" "C79"
-			(at 172.212 111.76 0)
+			(at 215.392 111.76 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5141,8 +5157,8 @@
 				(justify left)
 			)
 		)
-		(property "Value" "1u 250V X7R"
-			(at 172.212 114.3 0)
+		(property "Value" "1u 250V"
+			(at 215.392 114.3 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5152,8 +5168,8 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_1210_3225Metric"
-			(at 168.91 113.03 0)
+		(property "Footprint" "Capacitor_SMD:C_1812_4532Metric"
+			(at 212.09 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5164,7 +5180,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 168.91 113.03 0)
+			(at 212.09 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5174,8 +5190,8 @@
 				)
 			)
 		)
-		(property "Description" "MLCC, premier condensateur du filtre RC de sortie, apres D12 (prototype : 2 uF film)"
-			(at 168.91 113.03 0)
+		(property "Description" "MLCC Walsin 1812B105K251CT, 1 uF 250 V X7R, reservoir de la sortie apres R70"
+			(at 212.09 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5195,6 +5211,164 @@
 			(project "KICAD-HT"
 				(path "/c8449ac7-87b3-4a93-889f-06dd686c5aff/94a61bea-1545-4ab4-b296-7d1dc7a0de10"
 					(reference "C79")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:C")
+		(at 226.06 113.03 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "e8f0c3cd-0e03-44bb-9071-6caaa6b15599")
+		(property "Reference" "C82"
+			(at 229.362 111.76 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "1u 250V"
+			(at 229.362 114.3 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_1812_4532Metric"
+			(at 226.06 113.03 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 226.06 113.03 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "MLCC Walsin 1812B105K251CT, 1 uF 250 V X7R, reservoir de la sortie apres R70"
+			(at 226.06 113.03 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "1f5e433b-d648-4380-be07-a01840d94faf")
+		)
+		(pin "2"
+			(uuid "f9dba767-41ef-41d9-941b-b6acac4082eb")
+		)
+		(instances
+			(project "KICAD-HT"
+				(path "/c8449ac7-87b3-4a93-889f-06dd686c5aff/94a61bea-1545-4ab4-b296-7d1dc7a0de10"
+					(reference "C82")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 226.06 116.84 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "0fd91178-741f-4b34-bcd3-a1bd8398dd87")
+		(property "Reference" "#PWR0119"
+			(at 226.06 123.19 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 226.06 120.65 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 226.06 116.84 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 226.06 116.84 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 226.06 116.84 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "4c515acd-490a-4ace-a188-8ad7869c83d5")
+		)
+		(instances
+			(project "KICAD-HT"
+				(path "/c8449ac7-87b3-4a93-889f-06dd686c5aff/94a61bea-1545-4ab4-b296-7d1dc7a0de10"
+					(reference "#PWR0119")
 					(unit 1)
 				)
 			)
@@ -5833,7 +6007,7 @@
 	)
 	(symbol
 		(lib_id "Device:R")
-		(at 204.47 109.22 90)
+		(at 186.69 109.22 90)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -5843,7 +6017,7 @@
 		(dnp no)
 		(uuid "5e6387ae-1283-4566-80cc-3e14371349ff")
 		(property "Reference" "R70"
-			(at 204.47 105.664 90)
+			(at 186.69 105.664 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5853,7 +6027,7 @@
 			)
 		)
 		(property "Value" "1k"
-			(at 204.47 112.776 90)
+			(at 186.69 112.776 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5863,7 +6037,7 @@
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_1206_3216Metric"
-			(at 204.47 109.22 0)
+			(at 186.69 109.22 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5874,7 +6048,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 204.47 109.22 0)
+			(at 186.69 109.22 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5885,7 +6059,7 @@
 			)
 		)
 		(property "Description" "Resistance du filtre RC en cascade de la sortie : 1k x 1u, pole 160 Hz, -56 dB a 100 kHz"
-			(at 204.47 109.22 0)
+			(at 186.69 109.22 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6620,7 +6794,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 168.91 116.84 0)
+		(at 212.09 116.84 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -6630,7 +6804,7 @@
 		(dnp no)
 		(uuid "721870ce-d9b1-4c06-9c52-01654cbb21f2")
 		(property "Reference" "#PWR0114"
-			(at 168.91 123.19 0)
+			(at 212.09 123.19 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6641,7 +6815,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 168.91 120.65 0)
+			(at 212.09 120.65 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -6651,7 +6825,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 168.91 116.84 0)
+			(at 212.09 116.84 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6662,7 +6836,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 168.91 116.84 0)
+			(at 212.09 116.84 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6673,7 +6847,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 168.91 116.84 0)
+			(at 212.09 116.84 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6778,7 +6952,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 218.44 116.84 0)
+		(at 194.31 116.84 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -6788,7 +6962,7 @@
 		(dnp no)
 		(uuid "74d57647-fc02-4563-b1fe-94b52055feda")
 		(property "Reference" "#PWR0115"
-			(at 218.44 123.19 0)
+			(at 194.31 123.19 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6799,7 +6973,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 218.44 120.65 0)
+			(at 194.31 120.65 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -6809,7 +6983,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 218.44 116.84 0)
+			(at 194.31 116.84 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6820,7 +6994,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 218.44 116.84 0)
+			(at 194.31 116.84 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6831,7 +7005,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 218.44 116.84 0)
+			(at 194.31 116.84 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7009,7 +7183,7 @@
 	)
 	(symbol
 		(lib_id "Device:R")
-		(at 237.49 128.27 0)
+		(at 242.57 128.27 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -7019,7 +7193,7 @@
 		(dnp no)
 		(uuid "7dcbde85-28e5-48e2-a058-42e88c7c35a8")
 		(property "Reference" "R69"
-			(at 239.776 127 0)
+			(at 244.856 127 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -7030,7 +7204,7 @@
 			)
 		)
 		(property "Value" "100k"
-			(at 239.776 129.54 0)
+			(at 244.856 129.54 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -7041,7 +7215,7 @@
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0805_2012Metric"
-			(at 237.49 128.27 0)
+			(at 242.57 128.27 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7052,7 +7226,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 237.49 128.27 0)
+			(at 242.57 128.27 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7063,7 +7237,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 237.49 128.27 0)
+			(at 242.57 128.27 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7869,7 +8043,7 @@
 	)
 	(symbol
 		(lib_id "Device:R")
-		(at 237.49 113.03 0)
+		(at 242.57 113.03 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -7879,7 +8053,7 @@
 		(dnp no)
 		(uuid "976bf7df-ae0e-4214-bbdf-a3d6418cbe45")
 		(property "Reference" "R68"
-			(at 239.776 111.76 0)
+			(at 244.856 111.76 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -7890,7 +8064,7 @@
 			)
 		)
 		(property "Value" "100k"
-			(at 239.776 114.3 0)
+			(at 244.856 114.3 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -7901,7 +8075,7 @@
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0805_2012Metric"
-			(at 237.49 113.03 0)
+			(at 242.57 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7912,7 +8086,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 237.49 113.03 0)
+			(at 242.57 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7923,7 +8097,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 237.49 113.03 0)
+			(at 242.57 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8108,7 +8282,7 @@
 	)
 	(symbol
 		(lib_id "Diode:BZX84Cxx")
-		(at 187.96 113.03 270)
+		(at 170.18 113.03 270)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -8118,7 +8292,7 @@
 		(dnp no)
 		(uuid "a6998290-daa6-4607-9f5f-30b915673df2")
 		(property "Reference" "D13"
-			(at 190.5 111.76 90)
+			(at 172.72 111.76 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -8129,7 +8303,7 @@
 			)
 		)
 		(property "Value" "BZX84C62"
-			(at 190.5 114.3 90)
+			(at 172.72 114.3 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -8140,7 +8314,7 @@
 			)
 		)
 		(property "Footprint" "Package_TO_SOT_SMD:SOT-23"
-			(at 187.96 113.03 0)
+			(at 170.18 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8151,7 +8325,7 @@
 			)
 		)
 		(property "Datasheet" "https://diotec.com/tl_files/diotec/files/pdf/datasheets/bzx84c2v4.pdf"
-			(at 187.96 113.03 0)
+			(at 170.18 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8162,7 +8336,7 @@
 			)
 		)
 		(property "Description" "Ecreteur de HV_BIAS_RECT, 2 Zener SOT-23 en serie (remplacent le SMBJ120A)"
-			(at 187.96 113.03 0)
+			(at 170.18 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8192,7 +8366,7 @@
 	)
 	(symbol
 		(lib_id "Diode:BZX84Cxx")
-		(at 187.96 128.27 270)
+		(at 170.18 128.27 270)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -8202,7 +8376,7 @@
 		(dnp no)
 		(uuid "aa39ee7c-a934-4d97-ae18-17c4e00828ee")
 		(property "Reference" "D14"
-			(at 190.5 127 90)
+			(at 172.72 127 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -8213,7 +8387,7 @@
 			)
 		)
 		(property "Value" "BZX84C62"
-			(at 190.5 129.54 90)
+			(at 172.72 129.54 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -8224,7 +8398,7 @@
 			)
 		)
 		(property "Footprint" "Package_TO_SOT_SMD:SOT-23"
-			(at 187.96 128.27 0)
+			(at 170.18 128.27 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8235,7 +8409,7 @@
 			)
 		)
 		(property "Datasheet" "https://diotec.com/tl_files/diotec/files/pdf/datasheets/bzx84c2v4.pdf"
-			(at 187.96 128.27 0)
+			(at 170.18 128.27 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8246,7 +8420,7 @@
 			)
 		)
 		(property "Description" "Ecreteur de HV_BIAS_RECT, 2 Zener SOT-23 en serie (remplacent le SMBJ120A)"
-			(at 187.96 128.27 0)
+			(at 170.18 128.27 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8525,7 +8699,7 @@
 	)
 	(symbol
 		(lib_id "Device:C")
-		(at 218.44 113.03 0)
+		(at 194.31 113.03 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -8535,7 +8709,7 @@
 		(dnp no)
 		(uuid "c180e782-947d-47bf-80a8-aa21fa915776")
 		(property "Reference" "C80"
-			(at 221.742 111.76 0)
+			(at 197.612 111.76 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -8545,8 +8719,8 @@
 				(justify left)
 			)
 		)
-		(property "Value" "1u 250V X7R"
-			(at 221.742 114.3 0)
+		(property "Value" "100n 250V"
+			(at 197.612 114.3 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -8556,8 +8730,8 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_1210_3225Metric"
-			(at 218.44 113.03 0)
+		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
+			(at 194.31 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8568,7 +8742,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 218.44 113.03 0)
+			(at 194.31 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8578,8 +8752,8 @@
 				)
 			)
 		)
-		(property "Description" "MLCC, second condensateur du filtre RC de sortie, apres R70"
-			(at 218.44 113.03 0)
+		(property "Description" "MLCC pres de R70, pour les hautes frequences (meme piece que C78)"
+			(at 194.31 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9476,7 +9650,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 237.49 132.08 0)
+		(at 242.57 132.08 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -9486,7 +9660,7 @@
 		(dnp no)
 		(uuid "f7713a5c-13e2-4c93-8da5-7cf650859eea")
 		(property "Reference" "#PWR0116"
-			(at 237.49 138.43 0)
+			(at 242.57 138.43 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9497,7 +9671,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 237.49 135.89 0)
+			(at 242.57 135.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -9507,7 +9681,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 237.49 132.08 0)
+			(at 242.57 132.08 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9518,7 +9692,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 237.49 132.08 0)
+			(at 242.57 132.08 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9529,7 +9703,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 237.49 132.08 0)
+			(at 242.57 132.08 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9553,7 +9727,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 187.96 132.08 0)
+		(at 170.18 132.08 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -9563,7 +9737,7 @@
 		(dnp no)
 		(uuid "f9969137-0ab6-4cd2-8bdc-7f00cc2fc8c2")
 		(property "Reference" "#PWR0112"
-			(at 187.96 138.43 0)
+			(at 170.18 138.43 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9574,7 +9748,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 187.96 135.89 0)
+			(at 170.18 135.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -9584,7 +9758,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 187.96 132.08 0)
+			(at 170.18 132.08 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9595,7 +9769,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 187.96 132.08 0)
+			(at 170.18 132.08 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9606,7 +9780,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 187.96 132.08 0)
+			(at 170.18 132.08 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
